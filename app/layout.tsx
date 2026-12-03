@@ -42,7 +42,7 @@ export default async function RootLayout({ children }: LayoutProps) {
   const [locale, profile] = await Promise.all([getServerLocale(), getPublicProfile()]);
 
   return (
-    <html lang={locale} data-scroll-behavior="instant" suppressHydrationWarning className={`h-full antialiased ${bodoni.variable} ${dmSans.variable}`}>
+    <html lang={locale} data-theme="light" data-scroll-behavior="instant" suppressHydrationWarning className={`h-full antialiased ${bodoni.variable} ${dmSans.variable}`}>
       <body className="min-h-full flex flex-col">
         <Script
           id="theme-initializer"

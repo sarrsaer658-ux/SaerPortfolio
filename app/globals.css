@@ -1104,18 +1104,18 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
 .maintenance-page .brand { color: var(--orange); }
 .maintenance-icon { display: grid; width: 66px; height: 66px; place-items: center; margin-top: 24px; border-radius: 50%; background: var(--beige); color: var(--orange); font-size: 30px; }
 
-[data-theme="light"] .home-hero { background: var(--paper); color: var(--ink); }
-[data-theme="light"] .home-hero::after { background: linear-gradient(90deg, transparent 0 56%, rgba(22,22,19,.035) 56.05%, transparent 56.1% 100%); }
-[data-theme="light"] .home-hero-topline { border-color: var(--line); color: var(--muted); }
-[data-theme="light"] .home-hero-topline span:first-child { color: var(--ink); }
-[data-theme="light"] .home-hero h1 em { color: var(--orange); }
-[data-theme="light"] .home-kicker { color: var(--text-secondary); }
-[data-theme="light"] .home-role { color: var(--brown); }
-[data-theme="light"] .home-intro { color: var(--text-secondary); }
-[data-theme="light"] .home-status { border-color: var(--line); color: var(--ink); }
-[data-theme="light"] .home-actions .button-secondary { border-color: var(--line); color: var(--ink); }
-[data-theme="light"] .home-actions .button-text { color: var(--text-secondary); }
-[data-theme="light"] .home-portrait { border-color: var(--line); box-shadow: var(--shadow-soft); }
+:root:not([data-theme="dark"]) .home-hero { background: var(--paper); color: var(--ink); }
+:root:not([data-theme="dark"]) .home-hero::after { background: linear-gradient(90deg, transparent 0 56%, rgba(22,22,19,.035) 56.05%, transparent 56.1% 100%); }
+:root:not([data-theme="dark"]) .home-hero-topline { border-color: var(--line); color: var(--muted); }
+:root:not([data-theme="dark"]) .home-hero-topline span:first-child { color: var(--ink); }
+:root:not([data-theme="dark"]) .home-hero h1 em { color: var(--orange); }
+:root:not([data-theme="dark"]) .home-kicker { color: var(--text-secondary); }
+:root:not([data-theme="dark"]) .home-role { color: var(--brown); }
+:root:not([data-theme="dark"]) .home-intro { color: var(--text-secondary); }
+:root:not([data-theme="dark"]) .home-status { border-color: var(--line); color: var(--ink); }
+:root:not([data-theme="dark"]) .home-actions .button-secondary { border-color: var(--line); color: var(--ink); }
+:root:not([data-theme="dark"]) .home-actions .button-text { color: var(--text-secondary); }
+:root:not([data-theme="dark"]) .home-portrait { border-color: var(--line); box-shadow: var(--shadow-soft); }
 .maintenance-page .eyebrow { margin: 0; color: var(--brown); font-size: 11px; font-weight: 800; letter-spacing: .14em; }
 .maintenance-page h1 { max-width: 760px; margin: 0; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: clamp(42px, 7vw, 76px); font-weight: 400; line-height: 1.05; }
 .maintenance-page > p:last-child { max-width: 520px; margin: 0; color: var(--text-secondary); line-height: 1.7; }
