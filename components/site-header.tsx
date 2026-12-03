@@ -23,7 +23,7 @@ export default function SiteHeader() {
     const theme = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = theme;
     try {
-      window.localStorage.setItem("saer-theme", theme);
+      window.localStorage.setItem("saer-theme-v2", theme);
     } catch (error) {
       console.warn("The selected theme could not be saved.", error);
     }

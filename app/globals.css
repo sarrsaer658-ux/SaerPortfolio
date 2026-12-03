@@ -1,36 +1,6 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  --ink: #f3efe8;
-  --paper: #080909;
-  --beige: #171817;
-  --orange: #ee7658;
-  --brown: #f0a184;
-  --white: #FFFFFF;
-  --line: #343431;
-  --muted: #aaa49b;
-  --text-secondary: #c2bdb5;
-  --header-background: rgba(8,9,9,.84);
-  --solid-background: #ee7658;
-  --solid-foreground: #080909;
-  --button-primary-foreground: #080909;
-  --card-background: #111211;
-  --logo-surface: #f4f0e8;
-  --portrait-background: #171817;
-  --contrast-background: #111211;
-  --contrast-foreground: #f3efe8;
-  --contrast-secondary: #aaa49b;
-  --contrast-accent: #f0a184;
-  --contrast-line: rgba(255,255,255,.14);
-  --accent-text: #f0a184;
-  --surface-raised: #111211;
-  --shadow-soft: 0 22px 70px rgba(0,0,0,.28);
-  --radius-card: 4px;
-  --ease: cubic-bezier(.22, 1, .36, 1);
-}
-
-[data-theme="light"] {
   color-scheme: light;
   --ink: #161613;
   --paper: #FBF8F2;
@@ -56,6 +26,36 @@
   --accent-text: #8E462F;
   --surface-raised: #F2EDE6;
   --shadow-soft: 0 18px 50px rgba(22,22,19,.12);
+  --radius-card: 4px;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f3efe8;
+  --paper: #080909;
+  --beige: #171817;
+  --orange: #ee7658;
+  --brown: #f0a184;
+  --white: #FFFFFF;
+  --line: #343431;
+  --muted: #aaa49b;
+  --text-secondary: #c2bdb5;
+  --header-background: rgba(8,9,9,.84);
+  --solid-background: #ee7658;
+  --solid-foreground: #080909;
+  --button-primary-foreground: #080909;
+  --card-background: #111211;
+  --logo-surface: #f4f0e8;
+  --portrait-background: #171817;
+  --contrast-background: #111211;
+  --contrast-foreground: #f3efe8;
+  --contrast-secondary: #aaa49b;
+  --contrast-accent: #f0a184;
+  --contrast-line: rgba(255,255,255,.14);
+  --accent-text: #f0a184;
+  --surface-raised: #111211;
+  --shadow-soft: 0 22px 70px rgba(0,0,0,.28);
 }
 
 * { box-sizing: border-box; }
@@ -278,6 +278,7 @@ img { object-fit: cover; }
 .home-hero-grid { min-height: 650px; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(360px, .88fr); align-items: stretch; }
 .home-hero-copy { display: flex; flex-direction: column; justify-content: center; padding: 70px 64px 70px 0; }
 .home-brand-logo { display: block; width: 190px; height: auto; margin: 0 0 22px; object-fit: contain; background: transparent; }
+.brand-logo-pair.brand-mark, .brand-logo-pair.home-brand-logo { display: grid; }
 .home-kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 24px; color: var(--text-secondary); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; }
 .home-kicker span { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 5px rgba(184,100,70,.12); }
 .home-hero h1 { margin: 0; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: clamp(82px, 9vw, 132px); line-height: .78; letter-spacing: -.075em; font-weight: 400; }
@@ -1102,6 +1103,19 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
 .maintenance-page { min-height: 100vh; display: grid; align-content: center; justify-items: center; gap: 20px; padding: 32px 24px; background: var(--paper); color: var(--ink); text-align: center; }
 .maintenance-page .brand { color: var(--orange); }
 .maintenance-icon { display: grid; width: 66px; height: 66px; place-items: center; margin-top: 24px; border-radius: 50%; background: var(--beige); color: var(--orange); font-size: 30px; }
+
+[data-theme="light"] .home-hero { background: var(--paper); color: var(--ink); }
+[data-theme="light"] .home-hero::after { background: linear-gradient(90deg, transparent 0 56%, rgba(22,22,19,.035) 56.05%, transparent 56.1% 100%); }
+[data-theme="light"] .home-hero-topline { border-color: var(--line); color: var(--muted); }
+[data-theme="light"] .home-hero-topline span:first-child { color: var(--ink); }
+[data-theme="light"] .home-hero h1 em { color: var(--orange); }
+[data-theme="light"] .home-kicker { color: var(--text-secondary); }
+[data-theme="light"] .home-role { color: var(--brown); }
+[data-theme="light"] .home-intro { color: var(--text-secondary); }
+[data-theme="light"] .home-status { border-color: var(--line); color: var(--ink); }
+[data-theme="light"] .home-actions .button-secondary { border-color: var(--line); color: var(--ink); }
+[data-theme="light"] .home-actions .button-text { color: var(--text-secondary); }
+[data-theme="light"] .home-portrait { border-color: var(--line); box-shadow: var(--shadow-soft); }
 .maintenance-page .eyebrow { margin: 0; color: var(--brown); font-size: 11px; font-weight: 800; letter-spacing: .14em; }
 .maintenance-page h1 { max-width: 760px; margin: 0; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: clamp(42px, 7vw, 76px); font-weight: 400; line-height: 1.05; }
 .maintenance-page > p:last-child { max-width: 520px; margin: 0; color: var(--text-secondary); line-height: 1.7; }

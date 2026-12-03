@@ -26,7 +26,7 @@ export function AdminShell({ email, children }: { email: string; children: React
     const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = nextTheme;
     try {
-      window.localStorage.setItem("saer-theme", nextTheme);
+      window.localStorage.setItem("saer-theme-v2", nextTheme);
     } catch (error) {
       console.warn("The selected theme could not be saved.", error);
     }

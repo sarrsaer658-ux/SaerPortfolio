@@ -48,7 +48,7 @@ export default async function RootLayout({ children }: LayoutProps) {
           id="theme-initializer"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `document.documentElement.classList.add("js-enabled"); document.documentElement.dataset.theme = "dark"; try { const savedTheme = window.localStorage.getItem("saer-theme"); if (savedTheme === "dark" || savedTheme === "light") document.documentElement.dataset.theme = savedTheme; } catch (error) { console.warn("Le thème enregistré n’a pas pu être lu.", error); }`,
+            __html: `document.documentElement.classList.add("js-enabled"); document.documentElement.dataset.theme = "light"; try { const savedTheme = window.localStorage.getItem("saer-theme-v2"); if (savedTheme === "dark" || savedTheme === "light") document.documentElement.dataset.theme = savedTheme; } catch (error) { console.warn("Le thème enregistré n’a pas pu être lu.", error); }`,
           }}
         />
         <LocaleProvider initialLocale={locale} initialProfile={profile}>
