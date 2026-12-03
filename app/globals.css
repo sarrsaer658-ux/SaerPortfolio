@@ -277,7 +277,7 @@ img { object-fit: cover; }
 .home-hero { width: min(1180px, calc(100% - 48px)); margin: 0 auto; border-bottom: 1px solid var(--line); }
 .home-hero-grid { min-height: 650px; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(360px, .88fr); align-items: stretch; }
 .home-hero-copy { display: flex; flex-direction: column; justify-content: center; padding: 70px 64px 70px 0; }
-.home-brand-logo { display: block; width: 190px; height: auto; margin: 0 0 22px; object-fit: contain; background: var(--logo-surface); }
+.home-brand-logo { display: block; width: 190px; height: auto; margin: 0 0 22px; object-fit: contain; background: transparent; }
 .home-kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 24px; color: var(--text-secondary); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; }
 .home-kicker span { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 5px rgba(184,100,70,.12); }
 .home-hero h1 { margin: 0; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: clamp(82px, 9vw, 132px); line-height: .78; letter-spacing: -.075em; font-weight: 400; }
@@ -714,7 +714,7 @@ footer .brand-mark { width: 132px; }
 /* Editorial motion system — public portfolio */
 body { font-size: 15px; background: var(--paper); }
 .site-header { width: min(1440px, calc(100% - 64px)); border-color: color-mix(in srgb, var(--line) 76%, transparent); }
-.site-header .brand { background: var(--logo-surface); border-radius: 2px; padding: 5px 8px; }
+.site-header .brand { background: transparent; border-radius: 0; padding: 0; }
 .nav-links { gap: clamp(18px, 2.4vw, 36px); }
 .nav-links a { color: var(--text-secondary); font-size: 13px; }
 .nav-links a.active, .nav-links a:hover { color: var(--ink); }
