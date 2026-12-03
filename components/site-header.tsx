@@ -72,6 +72,7 @@ export default function SiteHeader() {
         <Link className="nav-cta" href="/contact">{messages.common.contactCta}</Link>
       </div>
       <nav id="primary-navigation" className={`mobile-navigation${menuOpen ? " is-open" : ""}`} aria-label={messages.common.navigationLabel} inert={!menuOpen}>
+        <Link className="mobile-navigation-brand" href="/" aria-label={messages.common.homeLabel} onClick={() => setMenuOpen(false)}><BrandLogo className="mobile-navigation-logo" /></Link>
         {navigation.map(({ href, label }) => (
           <Link href={href} className={isActive(href) ? "active" : undefined} aria-current={isActive(href) ? "page" : undefined} onClick={() => setMenuOpen(false)} key={href}>
             {label}<span aria-hidden="true">↗</span>

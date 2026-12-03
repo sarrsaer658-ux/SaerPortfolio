@@ -7,7 +7,6 @@ import { useLocale } from "@/components/locale-provider";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
 import { getAboutContent } from "@/components/profile-content";
-import { HeroParticleField } from "@/components/hero-particle-field";
 import { ProjectLinkIcon } from "@/components/project-link-icon";
 import type { PortfolioService, ProjectLinkType, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
 
@@ -111,9 +110,7 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
       <SiteHeader />
 
       <main>
-        <section className="home-hero" id="top">
-          <HeroParticleField />
-          <div className="home-hero-topline"><span>SAËR SARR</span><span>{locale === "fr" ? "CRÉATIF DIGITAL · DAKAR" : "DIGITAL CREATIVE · DAKAR"}</span><span>01 / 06</span></div>
+        <section className="home-hero" id="top">          <div className="home-hero-topline"><span>SAËR SARR</span><span>{locale === "fr" ? "CRÉATIF DIGITAL · DAKAR" : "DIGITAL CREATIVE · DAKAR"}</span><span>01 / 06</span></div>
           <div className="home-hero-grid">
             <div className="home-hero-copy reveal">
               <BrandLogo className="home-brand-logo" />
@@ -123,7 +120,7 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
               <p className="home-intro">{about?.lead ?? messages.about.lead}</p>
               {profile?.professionalStatus && statusLabels[profile.professionalStatus] && <p className="home-status"><span aria-hidden="true" />{statusLabels[profile.professionalStatus][locale]}</p>}
               <div className="home-actions">
-                <Link className="button button-primary magnetic" href="/projects">{messages.home.projectsCta} <span>↗</span></Link>
+                <Link className="button button-primary" href="/projects">{messages.home.projectsCta} <span>↗</span></Link>
                 <a className="button button-secondary" href={profile?.cvUrl ?? "/CV_Saer_Sarr.pdf"} target="_blank" rel="noopener noreferrer">{messages.home.cvCta} <span>↓</span></a>
                 <Link className="button button-text" href="/contact">{messages.home.contactCta} <span>↗</span></Link>
               </div>
@@ -237,7 +234,7 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
           <div className="reveal">
             <p>{messages.home.contactEyebrow}</p>
             <h2>{messages.home.contactTitleFirst}<br /><em>{messages.home.contactTitleSecond}</em></h2>
-            <a className="contact-link magnetic" href={`mailto:${email}`}>{email} <span>↗</span></a>
+            <a className="contact-link" href={`mailto:${email}`}>{email} <span>↗</span></a>
             <Link className="contact-open-link" href="/contact">{locale === "fr" ? "Ouvrir la page contact" : "Open contact page"} <span aria-hidden="true">↓</span></Link>
           </div>
         </section>

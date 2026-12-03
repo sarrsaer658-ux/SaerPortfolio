@@ -3,7 +3,6 @@ import Script from "next/script";
 import { Bodoni_Moda, DM_Sans } from "next/font/google";
 import { LocaleProvider } from "@/components/locale-provider";
 import { DevelopmentBrandBadge } from "@/components/development-brand-badge";
-import { CreativeInteractions } from "@/components/creative-interactions";
 import { getServerLocale } from "@/components/locale-server";
 import { getSeoMetadata } from "@/components/seo-metadata";
 import { getPublicProfile } from "@/lib/portfolio-data";
@@ -43,7 +42,7 @@ export default async function RootLayout({ children }: LayoutProps) {
   const [locale, profile] = await Promise.all([getServerLocale(), getPublicProfile()]);
 
   return (
-    <html lang={locale} data-scroll-behavior="smooth" suppressHydrationWarning className={`h-full antialiased ${bodoni.variable} ${dmSans.variable}`}>
+    <html lang={locale} data-scroll-behavior="instant" suppressHydrationWarning className={`h-full antialiased ${bodoni.variable} ${dmSans.variable}`}>
       <body className="min-h-full flex flex-col">
         <Script
           id="theme-initializer"
@@ -53,7 +52,6 @@ export default async function RootLayout({ children }: LayoutProps) {
           }}
         />
         <LocaleProvider initialLocale={locale} initialProfile={profile}>
-          <CreativeInteractions />
           {children}
           {process.env.NODE_ENV === "development" && <DevelopmentBrandBadge />}
         </LocaleProvider>
