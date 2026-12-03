@@ -1,0 +1,183 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import ProjectDetailContent from "@/components/project-detail-content";
+import { getServerLocale } from "@/components/locale-server";
+import { getProjectSeoMetadata } from "@/components/seo-metadata";
+import type { Messages } from "@/components/translations";
+import type { ProjectDetail } from "@/components/project-detail-types";
+import { getPublicProjectLinks, getPublicProjects } from "@/lib/portfolio-data";
+
+const projects: ProjectDetail[] = [
+  {
+    slug: "digijef-agency",
+    title: "DIGIJËF AGENCY",
+    category: "Expérience professionnelle",
+    introduction: "Expérience en branding, Community Management et coordination d’équipe.",
+    image: "/projects/digijef-agency/logo.png",
+    imageAlt: "Logo DIGIJËF AGENCY",
+    imageDimensions: { width: 76, height: 47 },
+    period: "Août – septembre 2026",
+    role: "Chef d’équipe",
+    responsibilities: ["Branding", "Community Management", "Coordination d’équipe"],
+    sourceNote: "Aucune charte graphique DIGIJËF n’a été fournie. Seul le logo fourni est présenté ; les couleurs, typographies et variantes ne sont pas extrapolées.",
+  },
+  {
+    slug: "toktok",
+    title: "TOKTOK",
+    category: "Projet de formation · Identité de marque",
+    introduction: "Identité de marque d’une plateforme fictive de restauration : logo, moodboard, univers graphique, charte graphique et applications.",
+    image: "/projects/toktok/logo.png",
+    imageAlt: "Symbole TOKTOK fourni",
+    palette: [
+      { name: "Bleu principal", value: "#00A0E2" },
+      { name: "Noir", value: "#000000" },
+      { name: "Blanc cassé", value: "#F5F5F5" },
+      { name: "Bleu nuit", value: "#090978" },
+      { name: "Lavande", value: "#BCBCFF" },
+      { name: "Bleu violet", value: "#5353CD" },
+      { name: "Gris chaud", value: "#E4DEDD" },
+    ],
+    typography: ["Danson — logo", "R-Flex — typographie d’accompagnement"],
+    tools: ["Adobe Illustrator", "Adobe Photoshop", "Figma"],
+    charter: { path: "/projects/toktok/charte.pdf", title: "Charte graphique TOKTOK" },
+  },
+  {
+    slug: "dakar-2026",
+    title: "DAKAR 2026",
+    category: "Branding · Identité visuelle",
+    subtitle: "Identité visuelle & communication",
+    introduction: "Participation à un projet de branding et de communication visuelle autour des Jeux Olympiques de la Jeunesse Dakar 2026.",
+    image: "/projects/dakar-2026/logo-officiel-transparent.png",
+    imageAlt: "Logo officiel DAKAR 2026",
+    palette: [
+      { name: "Jaune", value: "#F5C700" },
+      { name: "Rouge", value: "#E30613" },
+      { name: "Vert", value: "#308215" },
+      { name: "Noir", value: "#000000" },
+    ],
+    typography: ["Montserrat — typographie principale", "Clofie — typographie secondaire"],
+    charter: { path: "/projects/dakar-2026/charte.pdf", title: "Charte graphique DAKAR 2026" },
+    dakarCaseStudy: {
+      context: "Projet collectif de formation consacré à l’identité visuelle et aux supports de communication de Dakar 2026. La fiche projet existante indique une organisation collaborative selon Scrum.",
+      concept: "La charte indique que le logo DAKAR 2026 incarne les valeurs des Jeux Olympiques de la Jeunesse. Les significations détaillées des formes et éléments sont renvoyées au document officiel pour éviter toute interprétation non vérifiée.",
+      values: "La charte relie le logo aux valeurs des Jeux Olympiques de la Jeunesse. Leur énumération détaillée reste à transcrire depuis la section d’introduction du document officiel.",
+      graphicSystem: ["Logo et variantes", "Colorimétrie", "Typographie", "Iconographie", "Imagerie", "Mascotte", "Patterns"],
+      applications: ["Applications de la marque", "Supports de communication"],
+      contribution: [
+        { label: "Rôle personnel", value: "À préciser" },
+        { label: "Responsabilités", value: "À préciser" },
+        { label: "Livrables individuels", value: "À préciser" },
+      ],
+      galleryNote: "La charte officielle contient les visuels de déclinaisons et d’applications présentés dans le lecteur ci-dessous. Aucun mockup individuel distinct de la charte n’a été fourni ; aucune réalisation supplémentaire n’est présentée comme réelle.",
+    },
+  },
+  {
+    slug: "max-it",
+    title: "MAX IT",
+    category: "Hackathon · Conception UI/UX",
+    introduction: "Maquettes UI, structuration des interfaces et parcours utilisateurs, harmonisation des composants avec l’identité de marque et prototypes interactifs.",
+    tools: ["Figma"],
+  },
+  {
+    slug: "ina-store",
+    title: "INA STORE",
+    category: "UI Design Challenge · E-commerce",
+    introduction: "Expérience e-commerce éditoriale et premium : accueil, catalogue, cartes produits, panier, newsletter, avis et pied de page.",
+    image: "/ina-store.png",
+    imageAlt: "Visuel du projet INA STORE",
+  },
+  {
+    slug: "ndaje",
+    title: "NDAJE",
+    category: "Projet UX Research / UX/UI",
+    introduction: "Plateforme pour découvrir des activités de loisirs à Dakar selon les intérêts, le budget, la localisation et les disponibilités. Enquête auprès de 49 répondants et 15 entretiens.",
+    image: "/projects/ndaje/logo.svg",
+    imageAlt: "Logo NDAJE",
+  },
+  {
+    slug: "pub-lab",
+    title: "PUB LAB",
+    category: "Projet audiovisuel de formation",
+    introduction: "Publicité créative, script, storyboard, tournage, postproduction, montage, sound design, correction colorimétrique et déclinaisons réseaux sociaux.",
+  },
+  {
+    slug: "karitediema",
+    title: "KARITÉDIEMA",
+    category: "Production audiovisuelle",
+    introduction: "Conception, direction artistique, réalisation audiovisuelle complète et montage d’une publicité.",
+    video: "/karitediema.mp4",
+  },
+];
+
+type ProjectPageProps = { params: Promise<{ slug: string }> };
+const metadataKeyBySlug: Record<string, keyof Messages["seo"]["details"]> = {
+  "dakar-2026": "dakar",
+  toktok: "toktok",
+  "digijef-agency": "digijef",
+  "max-it": "maxIt",
+  "ina-store": "inaStore",
+  ndaje: "ndaje",
+  "pub-lab": "pubLab",
+  karitediema: "karitediema",
+};
+
+export const instant = false;
+
+export function generateStaticParams() {
+  return projects.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const [locale, cmsProjects] = await Promise.all([getServerLocale(), getPublicProjects()]);
+  const cmsProject = cmsProjects?.find((item) => item.slug === slug);
+
+  if (cmsProjects && !cmsProject) notFound();
+  if (cmsProject) {
+    const title = `${cmsProject.title} — SAËR`;
+    const description = locale === "fr" ? cmsProject.description_fr : cmsProject.description_en;
+    return {
+      title,
+      description,
+      openGraph: { title, description, type: "article" },
+      twitter: { card: "summary_large_image", title, description },
+    };
+  }
+
+  const metadataKey = metadataKeyBySlug[slug];
+
+  if (!metadataKey) notFound();
+  return getProjectSeoMetadata(locale, metadataKey);
+}
+
+export default async function ProjectDetailPage({ params }: ProjectPageProps) {
+  const [{ slug }, cmsProjects] = await Promise.all([params, getPublicProjects()]);
+  const cmsProject = cmsProjects?.find((item) => item.slug === slug);
+
+  if (cmsProjects && !cmsProject) notFound();
+  const projectLinks = cmsProject ? await getPublicProjectLinks(cmsProject.id) : [];
+  const existingProject = projects.find((item) => item.slug === slug);
+  const project: ProjectDetail | undefined = cmsProject
+    ? {
+      ...(existingProject ?? {
+        slug: cmsProject.slug,
+        title: cmsProject.title,
+        category: cmsProject.category_fr,
+        introduction: cmsProject.description_fr,
+      }),
+      title: cmsProject.title,
+      image: cmsProject.coverUrl ?? existingProject?.image,
+      video: cmsProject.videoUrl ?? existingProject?.video,
+      imageDimensions: cmsProject.cover_path === existingProject?.image ? existingProject?.imageDimensions : undefined,
+      localizedCopy: {
+        fr: { category: cmsProject.category_fr, description: cmsProject.description_fr, detail: cmsProject.detail_fr, status: cmsProject.status_fr },
+        en: { category: cmsProject.category_en, description: cmsProject.description_en, detail: cmsProject.detail_en, status: cmsProject.status_en },
+      },
+      gallery: cmsProject.galleryUrls,
+      links: projectLinks,
+    }
+    : existingProject;
+
+  if (!project) notFound();
+  return <ProjectDetailContent project={project} />;
+}

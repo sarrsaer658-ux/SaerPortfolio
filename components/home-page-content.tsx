@@ -1,0 +1,254 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+import { useLocale } from "@/components/locale-provider";
+import SiteHeader from "@/components/site-header";
+import { BrandLogo } from "@/components/brand-logo";
+import { getAboutContent } from "@/components/profile-content";
+import { HeroParticleField } from "@/components/hero-particle-field";
+import { ProjectLinkIcon } from "@/components/project-link-icon";
+import type { PortfolioService, ProjectLinkType, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
+
+type RecentProject = {
+  title: string;
+  category: string;
+  image?: string;
+  imageFit?: "contain";
+  video?: string;
+  wide: boolean;
+  href?: string;
+  description?: string;
+  externalLinks?: { id: string; label: string; url: string; link_type: ProjectLinkType }[];
+  key?: "dakar" | "toktok" | "karitediema";
+};
+
+const fallbackRecentProjects: RecentProject[] = [
+  {
+    title: "DAKAR 2026",
+    category: "Branding · Identité visuelle",
+    image: "/projects/dakar-2026/logo-officiel-transparent.png",
+    imageFit: "contain",
+    wide: true,
+    href: "/projects/dakar-2026",
+    description: "Participation à un projet de branding et de communication visuelle autour des Jeux Olympiques de la Jeunesse Dakar 2026.",
+    key: "dakar",
+  },
+  { title: "TOKTOK", category: "Identité de marque", image: "/toktok.png", wide: false, href: "/projects/toktok", key: "toktok" },
+  { title: "KARITÉDIEMA", category: "Production audiovisuelle", video: "/karitediema.mp4", wide: false, href: "/projects/karitediema", key: "karitediema" },
+];
+
+function useReveal() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const targets = root.querySelectorAll<HTMLElement>(".reveal");
+    if (!("IntersectionObserver" in window)) {
+      targets.forEach((target) => target.classList.add("visible"));
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
+  return ref;
+}
+
+export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProjects: PublicPortfolioProjectWithLinks[] | null; cmsServices: PortfolioService[] | null }) {
+  const wrap = useReveal();
+  const { locale, messages, profile } = useLocale();
+  const disciplines = messages.home.disciplines;
+  const about = getAboutContent(profile, locale);
+  const nameParts = profile?.professional_name.trim().split(/\s+/) ?? ["Saer", "Sarr"];
+  const firstName = nameParts[0] ?? "Saer";
+  const lastName = nameParts.slice(1).join(" ");
+  const email = profile?.email ?? "saersarr.digital@gmail.com";
+  const statusLabels: Record<string, { fr: string; en: string }> = {
+    in_position: { fr: "En poste", en: "Employed" },
+    internship: { fr: "En stage", en: "Internship" },
+    available: { fr: "Disponible", en: "Available" },
+    freelance: { fr: "Disponible en freelance", en: "Available for freelance" },
+  };
+  const experience = about?.experience ?? [{
+    period: messages.about.experiencePeriod,
+    role: messages.about.experienceRole,
+    company: "DIGIJËF AGENCY",
+    description: messages.about.experienceDescription,
+  }];
+  const services = cmsServices?.length
+    ? cmsServices.map((service) => ({ title: locale === "fr" ? service.title_fr : service.title_en, description: locale === "fr" ? service.description_fr : service.description_en }))
+    : messages.services.items;
+  const recentProjects: RecentProject[] = cmsRecentProjects
+    ? cmsRecentProjects.map((project, index) => ({
+      title: project.title,
+      category: locale === "fr" ? project.category_fr : project.category_en,
+      image: project.coverUrl ?? undefined,
+      video: project.videoUrl ?? undefined,
+      imageFit: ["dakar-2026", "ndaje"].includes(project.slug) ? "contain" : undefined,
+      wide: index === 0,
+      href: `/projects/${project.slug}`,
+      description: locale === "fr" ? project.description_fr : project.description_en,
+      externalLinks: project.externalLinks,
+    }))
+    : fallbackRecentProjects.map((project) => ({
+      ...project,
+      category: project.key === "dakar"
+        ? messages.home.dakarCategory
+        : project.key === "toktok" ? messages.home.toktokCategory : messages.home.karitediemaCategory,
+    }));
+
+  return (
+    <div ref={wrap} className="portfolio-experience">
+      <SiteHeader />
+
+      <main>
+        <section className="home-hero" id="top">
+          <HeroParticleField />
+          <div className="home-hero-topline"><span>SAËR SARR</span><span>{locale === "fr" ? "CRÉATIF DIGITAL · DAKAR" : "DIGITAL CREATIVE · DAKAR"}</span><span>01 / 06</span></div>
+          <div className="home-hero-grid">
+            <div className="home-hero-copy reveal">
+              <BrandLogo className="home-brand-logo" />
+              <p className="home-kicker"><span /> {messages.home.heroKicker}</p>
+              <h1 aria-label={`${firstName} ${lastName}`}><span className="hero-name-line hero-name-first">{firstName}</span><span className="hero-name-line hero-name-last"><em>{lastName}</em><i aria-hidden="true">.</i></span></h1>
+              <p className="home-role">{profile ? (locale === "fr" ? profile.professional_title_fr : profile.professional_title_en) : messages.home.heroRole}</p>
+              <p className="home-intro">{about?.lead ?? messages.about.lead}</p>
+              {profile?.professionalStatus && statusLabels[profile.professionalStatus] && <p className="home-status"><span aria-hidden="true" />{statusLabels[profile.professionalStatus][locale]}</p>}
+              <div className="home-actions">
+                <Link className="button button-primary magnetic" href="/projects">{messages.home.projectsCta} <span>↗</span></Link>
+                <a className="button button-secondary" href={profile?.cvUrl ?? "/CV_Saer_Sarr.pdf"} target="_blank" rel="noopener noreferrer">{messages.home.cvCta} <span>↓</span></a>
+                <Link className="button button-text" href="/contact">{messages.home.contactCta} <span>↗</span></Link>
+              </div>
+            </div>
+
+            <div className="home-portrait reveal">
+              {profile?.profilePhotoUrl?.startsWith("http") ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="home-portrait-image" src={profile.profilePhotoUrl} alt={profile.professional_name} />
+              ) : (
+                <Image src={profile?.profilePhotoUrl ?? "/saer-professionnel.png"} alt={profile?.professional_name ?? "Saer Sarr"} fill priority sizes="(max-width: 900px) 100vw, 42vw" />
+              )}
+              <span className="home-portrait-index">SAËR SARR · 2026</span>
+              <span className="home-portrait-mark">S<span>®</span></span>
+              <span className="home-portrait-caption">{locale === "fr" ? "Créer · raconter · connecter" : "Create · tell stories · connect"}</span>
+            </div>
+          </div>
+          <a className="home-scroll-indicator" href="#expertise"><span>{locale === "fr" ? "DÉFILER POUR EXPLORER" : "SCROLL TO EXPLORE"}</span><i aria-hidden="true">↓</i></a>
+        </section>
+
+        <section className="discipline-section" id="expertise" aria-label={messages.home.expertiseAria}>
+          <div className="discipline-heading reveal">
+            <p>{messages.home.expertiseEyebrow}</p>
+            <span>{messages.home.expertiseTagline}</span>
+          </div>
+          <div className="discipline-grid">
+            {disciplines.map((discipline, index) => (
+              <article className="discipline-item reveal" key={discipline}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <h2>{discipline}</h2>
+                <i aria-hidden="true" />
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="projects section" id="projects">
+          <div className="projects-heading">
+            <div className="section-heading reveal">
+              <p>{messages.home.projectsEyebrow}</p>
+              <h2>{messages.home.projectsTitle}</h2>
+            </div>
+            <Link className="text-link" href="/projects">{messages.home.allProjectsCta} <span>↗</span></Link>
+          </div>
+          <p className="project-rail-hint">{locale === "fr" ? "Faites glisser pour parcourir" : "Drag to explore"}<span aria-hidden="true">→</span></p>
+          <div className="project-track" tabIndex={0} aria-label={messages.home.projectRailLabel}>
+            {recentProjects.map((project, index) => (
+              <article className={`project-card ${project.wide ? "project-card-wide" : ""}${project.imageFit === "contain" ? " project-card-dakar" : ""} reveal`} key={project.title}>
+                <Link href={project.href ?? "/projects"} className="project-card-main">
+                <div className="project-preview">
+                  {project.video ? (
+                    <video className="project-video" src={project.video} muted loop playsInline preload="none" aria-hidden="true" onPointerEnter={(event) => { void event.currentTarget.play().catch(() => undefined); }} onPointerLeave={(event) => event.currentTarget.pause()} />
+                  ) : project.image ? (
+                    project.image.startsWith("/") ? (
+                      <Image src={project.image} alt="" fill sizes="(max-width: 640px) 100vw, 50vw" className={project.imageFit === "contain" ? "project-logo-image" : undefined} unoptimized={project.imageFit === "contain"} />
+                    ) : (
+                      // Uploaded media is served from the configured Supabase project.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={project.image} alt="" className={`project-card-upload-image${project.imageFit === "contain" ? " project-logo-image" : ""}`} />
+                    )
+                  ) : null}
+                </div>
+                <div className="project-meta">
+                  <div>
+                    <p>{project.category}</p>
+                    <h3>{project.title}</h3>
+                    {project.description && <p className="project-card-description">{project.key === "dakar" && !cmsRecentProjects ? messages.home.dakarDescription : project.description}</p>}
+                    <span className="project-card-cta">{messages.home.discoverProject} <span aria-hidden="true">↗</span></span>
+                  </div>
+                  <span className="project-arrow">↗</span>
+                </div>
+                </Link>
+                {project.externalLinks?.length ? <div className="project-external-links">{project.externalLinks.map((externalLink) => <a href={externalLink.url} key={externalLink.id} target="_blank" rel="noopener noreferrer" aria-label={`${externalLink.label} · ${project.title}`}><ProjectLinkIcon type={externalLink.link_type} /><span>{externalLink.label}</span><i aria-hidden="true">↗</i></a>)}</div> : <Link className="project-direct-visit" href={project.href ?? "/projects"}>{messages.home.discoverProject} <span aria-hidden="true">↗</span></Link>}
+                <span className="project-card-number">{String(index + 1).padStart(2, "0")} / {String(recentProjects.length).padStart(2, "0")}</span>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="home-about section" id="about">
+          <div className="home-about-index"><span>02</span><span>{messages.home.aboutEyebrow}</span></div>
+          <div className="section-heading reveal">
+            <p>{messages.home.aboutEyebrow}</p>
+            <h2>{messages.home.aboutTitleFirst}<br /><em>{messages.home.aboutTitleSecond}</em></h2>
+          </div>
+          <div className="about-grid">
+            <p className="about-lead reveal">{about?.lead ?? messages.home.aboutLead}</p>
+            <div className="about-body reveal">
+              <p>{about?.paragraphs[0] ?? messages.home.aboutText}</p>
+              <div className="skills">
+                {(about?.skills.map((skill) => skill.name) ?? messages.home.skillTags).map((skill) => <span key={skill}>{skill}</span>)}
+              </div>
+              <Link className="text-link" href="/about">{messages.home.aboutCta} <span>↗</span></Link>
+            </div>
+          </div>
+        </section>
+
+        <section className="home-experience section" id="experience">
+          <div className="home-experience-heading reveal"><p>{messages.about.experienceEyebrow}</p><h2>{messages.about.experienceTitle}</h2><Link className="text-link" href="/about">{messages.home.aboutCta} <span>↗</span></Link></div>
+          <div className="home-experience-track" tabIndex={0} aria-label={messages.about.experienceTitle}>
+            {experience.map((item, index) => <article className="home-experience-item reveal" key={`${item.period}-${item.role}`}><span className="home-experience-number">0{index + 1}</span><span className="timeline-period">{item.period}</span><h3>{item.role}</h3><p className="timeline-company">{item.company}</p><p className="timeline-desc">{item.description}</p></article>)}
+          </div>
+        </section>
+
+        <section className="home-services section" id="services">
+          <div className="home-services-heading reveal"><p>{messages.services.eyebrow}</p><h2>{messages.services.titleFirst}<br /><em>{messages.services.titleSecond}</em></h2><Link className="text-link" href="/services">{messages.services.ctaButton} <span>↗</span></Link></div>
+          <div className="home-service-list">{services.map(({ title, description }, index) => <article className="home-service-item reveal" key={title}><span>{String(index + 1).padStart(2, "0")}</span><h3>{title}</h3><p>{description}</p><i aria-hidden="true">↗</i></article>)}</div>
+        </section>
+
+        <section className="contact section" id="contact">
+          <div className="reveal">
+            <p>{messages.home.contactEyebrow}</p>
+            <h2>{messages.home.contactTitleFirst}<br /><em>{messages.home.contactTitleSecond}</em></h2>
+            <a className="contact-link magnetic" href={`mailto:${email}`}>{email} <span>↗</span></a>
+            <Link className="contact-open-link" href="/contact">{locale === "fr" ? "Ouvrir la page contact" : "Open contact page"} <span aria-hidden="true">↓</span></Link>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link>
+        <p className="footer-signoff">{locale === "fr" ? "Design · stratégie · mouvement" : "Design · strategy · motion"}</p>
+        <p>{messages.common.footerRights}</p>
+        <Link href="#top">{messages.common.backToTop}</Link>
+      </footer>
+    </div>
+  );
+}
