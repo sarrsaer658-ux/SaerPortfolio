@@ -1,9 +1,14 @@
 import "server-only";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function getAuthenticatedAdmin() {
+  const cookieStore = await cookies();
+  const hasAuthCookie = cookieStore.getAll().some(({ name }) => name.includes("-auth-token"));
+  if (!hasAuthCookie) return null;
+
   const supabase = await createSupabaseServerClient();
   const {
     data: { user },
