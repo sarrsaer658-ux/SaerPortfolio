@@ -235,6 +235,69 @@
   color: var(--text-secondary);
 }
 
+.admin-analytics-panel {
+  margin-bottom: 22px;
+}
+
+.admin-analytics-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.admin-analytics-heading h2 {
+  margin-bottom: 0;
+}
+
+.admin-analytics-eyebrow {
+  margin: 0 0 6px !important;
+  color: var(--accent-text) !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.admin-visit-chart {
+  height: 220px;
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(4px, 1.4vw, 16px);
+  padding: 14px 4px 0;
+  border-bottom: 1px solid var(--line);
+  background: repeating-linear-gradient(to top, transparent 0, transparent calc(25% - 1px), var(--line) 25%, transparent calc(25% + 1px));
+}
+
+.admin-visit-day {
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.admin-visit-bar {
+  width: min(100%, 28px);
+  min-height: 4px;
+  border-radius: 6px 6px 2px 2px;
+  background: var(--orange);
+}
+
+.admin-visit-day small {
+  min-height: 18px;
+  color: var(--muted);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-analytics-empty {
+  margin: 14px 0 0;
+}
+
 .admin-editor-list {
   display: grid;
   gap: 12px;
@@ -687,6 +750,19 @@
   .admin-stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+  }
+
+  .admin-analytics-heading {
+    flex-direction: column;
+  }
+
+  .admin-visit-chart {
+    height: 190px;
+    gap: 3px;
+  }
+
+  .admin-visit-day small {
+    font-size: 9px;
   }
 
   .admin-stat-card {

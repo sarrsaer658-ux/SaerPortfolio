@@ -211,6 +211,40 @@ export async function getAdminDashboardStats() {
   };
 }
 
+export async function getAdminPageViewStats() {
+  const supabase = await createSupabaseServerClient();
+  const start = new Date();
+  start.setUTCHours(0, 0, 0, 0);
+  start.setUTCDate(start.getUTCDate() - 13);
+
+  const { data, error } = await supabase
+    .from("portfolio_page_views")
+    .select("created_at")
+    .gte("created_at", start.toISOString())
+    .order("created_at", { ascending: true })
+    .limit(10000);
+
+  if (error) {
+    if (error.code === "42P01" || error.code === "PGRST205") return null;
+    throw new Error(`Could not load portfolio page views: ${error.message}`);
+  }
+
+  const counts = new Map<string, number>();
+  for (const view of data ?? []) {
+    const day = view.created_at.slice(0, 10);
+    counts.set(day, (counts.get(day) ?? 0) + 1);
+  }
+
+  const days = Array.from({ length: 14 }, (_, index) => {
+    const date = new Date(start);
+    date.setUTCDate(start.getUTCDate() + index);
+    const key = date.toISOString().slice(0, 10);
+    return { date: key, views: counts.get(key) ?? 0 };
+  });
+
+  return { total: days.reduce((sum, day) => sum + day.views, 0), days };
+}
+
 export function getMediaPublicUrl(path: string) {
   if (path.startsWith("/")) return path;
   const supabase = createServerClientForPublicUrl();
