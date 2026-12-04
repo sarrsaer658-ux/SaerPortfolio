@@ -3,6 +3,12 @@ import SiteHeader from "@/components/site-header";
 import { getServerLocale } from "@/components/locale-server";
 import { getPublicLearningResources } from "@/lib/portfolio-data";
 
+export const metadata = {
+  title: "Ressources pédagogiques — SAËR",
+  description: "Supports, tutoriels et ressources sélectionnés par Saer Sarr, Référent digital à Dakar.",
+  alternates: { canonical: "/resources" },
+};
+
 export const instant = false;
 
 export default async function ResourcesPage() {

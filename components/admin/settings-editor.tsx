@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { adminCopy } from "@/components/admin/admin-copy";
 import { useLocale } from "@/components/locale-provider";
 import { saveSettingsAction } from "@/app/admin/actions";
@@ -22,6 +22,8 @@ export function SettingsEditor({ profile }: { profile: PortfolioProfile | null }
   const { locale } = useLocale();
   const copy = adminCopy[locale];
   const [state, action, pending] = useActionState(saveSettingsAction, {});
+  const [seoTitle, setSeoTitle] = useState(profile?.seo_title_fr ?? "");
+  const [seoDescription, setSeoDescription] = useState(profile?.seo_description_fr ?? "");
 
   return (
     <form className="admin-panel admin-form-grid" action={action}>
@@ -31,8 +33,9 @@ export function SettingsEditor({ profile }: { profile: PortfolioProfile | null }
       <label className="admin-field"><span>{copy.phone}</span><input name="phone" defaultValue={profile?.phone ?? ""} maxLength={40} /></label>
       <label className="admin-field"><span>{copy.locationFr}</span><input name="location_fr" defaultValue={profile?.location_fr ?? ""} maxLength={160} /></label>
       <MediaPathField name="logo_path" label={copy.logoPath} value={profile?.logo_path ?? ""} accept="image/jpeg,image/png,image/webp,image/avif" />
-      <label className="admin-field"><span>{copy.seoTitleFr}</span><input name="seo_title_fr" defaultValue={profile?.seo_title_fr ?? ""} required maxLength={180} /></label>
-      <label className="admin-field admin-field-full"><span>{copy.seoDescriptionFr}</span><textarea name="seo_description_fr" defaultValue={profile?.seo_description_fr ?? ""} rows={3} required maxLength={320} /></label>
+      <label className="admin-field admin-field-full"><span>{copy.seoTitleFr}</span><input name="seo_title_fr" value={seoTitle} onChange={(event) => setSeoTitle(event.target.value)} required maxLength={60} /><small>{copy.seoTitleHelp} · {seoTitle.length}/60</small></label>
+      <label className="admin-field admin-field-full"><span>{copy.seoDescriptionFr}</span><textarea name="seo_description_fr" value={seoDescription} onChange={(event) => setSeoDescription(event.target.value)} rows={3} required maxLength={160} /><small>{copy.seoDescriptionHelp} · {seoDescription.length}/160</small></label>
+      <section className="admin-seo-preview admin-field-full" aria-label={copy.seoPreview}><small>{copy.seoPreview}</small><strong>{seoTitle || copy.seoTitleFr}</strong><span>https://saer-digital.vercel.app</span><p>{seoDescription || copy.seoDescriptionFr}</p></section>
       <label className="admin-field admin-field-full"><span>{copy.socialLinks}</span><textarea name="social_links" defaultValue={formatSocialLinks(profile?.social_links)} rows={5} /></label>
       {state.error && <p className="admin-form-error admin-field-full" role="alert">{state.error === "invalid" ? copy.invalidInput : copy.saveFailed}</p>}
       {state.success && <p className="admin-form-success admin-field-full" role="status">{copy.saveSuccess}</p>}

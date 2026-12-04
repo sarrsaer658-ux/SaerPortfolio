@@ -4,15 +4,26 @@ import { messages, type Locale, type Messages } from "@/components/translations"
 type SeoPage = Exclude<keyof Messages["seo"], "details">;
 type SeoDetail = keyof Messages["seo"]["details"];
 
-function metadataFor(title: string, description: string, locale: Locale): Metadata {
+const pagePath: Record<SeoPage, string> = {
+  site: "/",
+  home: "/",
+  about: "/about",
+  projects: "/projects",
+  services: "/services",
+  contact: "/contact",
+};
+
+function metadataFor(title: string, description: string, locale: Locale, path: string): Metadata {
   const openGraphLocale = locale === "fr" ? "fr_FR" : "en_GB";
 
   return {
     title,
     description,
+    alternates: { canonical: path },
     openGraph: {
       title,
       description,
+      url: `https://saer-digital.vercel.app${path === "/" ? "/" : path}`,
       locale: openGraphLocale,
       type: "website",
     },
@@ -26,10 +37,17 @@ function metadataFor(title: string, description: string, locale: Locale): Metada
 
 export function getSeoMetadata(locale: Locale, page: SeoPage): Metadata {
   const { title, description } = messages[locale].seo[page];
-  return metadataFor(title, description, locale);
+  return metadataFor(title, description, locale, pagePath[page]);
 }
 
 export function getProjectSeoMetadata(locale: Locale, project: SeoDetail): Metadata {
   const { title, description } = messages[locale].seo.details[project];
-  return metadataFor(title, description, locale);
+  const slugByProject: Record<SeoDetail, string> = {
+    dakar: "dakar-2026",
+    toktok: "toktok",
+    digijef: "digijef-agency",
+    maxIt: "max-it",
+    inaStore: "ina-store",
+  };
+  return metadataFor(title, description, locale, `/projects/${slugByProject[project]}`);
 }

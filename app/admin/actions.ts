@@ -69,8 +69,8 @@ const settingsSchema = z.object({
   phone: z.string().trim().max(40),
   location_fr: z.string().trim().max(160),
   logo_path: z.string().trim().max(500),
-  seo_title_fr: z.string().trim().min(1).max(180),
-  seo_description_fr: z.string().trim().min(1).max(320),
+  seo_title_fr: z.string().trim().min(1).max(60),
+  seo_description_fr: z.string().trim().min(1).max(160),
   social_links: z.array(z.object({
     label: z.string().trim().min(1).max(40),
     url: z.string().trim().url().max(500).refine((value) => value.startsWith("https://") || value.startsWith("http://")),

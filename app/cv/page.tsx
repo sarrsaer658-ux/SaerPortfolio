@@ -6,6 +6,7 @@ import { getCvDownloadUrl } from "@/lib/cv-url";
 export const metadata = {
   title: "Mon CV — SAËR",
   description: "Consultez le curriculum vitae de Saer Sarr.",
+  alternates: { canonical: "/cv" },
 };
 
 export default async function CvPage() {

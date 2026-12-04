@@ -827,3 +827,17 @@
 .admin-selected-pdf-preview { height: 280px; }
 .admin-media-replace { margin: 10px 0; }
 .admin-media-replace .admin-selected-media-preview { width: min(100%, 260px); max-height: 180px; }
+.admin-seo-preview {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 680px;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--admin-border, #e7e0d6);
+  border-radius: 0.8rem;
+  background: var(--admin-surface-muted, #faf8f4);
+}
+
+.admin-seo-preview > small { color: #71685e; }
+.admin-seo-preview > strong { color: #1a0dab; font-size: 1.05rem; font-weight: 500; }
+.admin-seo-preview > span { color: #188038; font-size: 0.8rem; }
+.admin-seo-preview > p { margin: 0; color: #4d5156; font-size: 0.875rem; line-height: 1.5; }

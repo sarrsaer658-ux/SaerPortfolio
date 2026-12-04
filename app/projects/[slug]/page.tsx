@@ -139,6 +139,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
     return {
       title,
       description,
+      alternates: { canonical: `/projects/${slug}` },
       openGraph: { title, description, type: "article" },
       twitter: { card: "summary_large_image", title, description },
     };
