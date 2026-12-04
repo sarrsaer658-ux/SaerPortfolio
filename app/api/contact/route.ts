@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const contactSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -45,10 +47,26 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.CONTACT_FROM_EMAIL;
-  if (!apiKey || !from) return Response.json({ error: "email_not_configured" }, { status: 503 });
-
-  const to = process.env.CONTACT_TO_EMAIL?.trim() || "saersarr.digital@gmail.com";
   const { fullName, email, subject, message } = parsed.data;
+  const supabase = await createSupabaseServerClient();
+  const { error: saveError } = await supabase.from("portfolio_messages").insert({
+    name: fullName,
+    email,
+    subject,
+    message,
+    status: "new",
+  });
+  if (saveError) {
+    console.error("Could not save a portfolio contact message.", saveError.message);
+    return Response.json({ error: "message_save_failed" }, { status: 500 });
+  }
+  revalidatePath("/admin/messages");
+  revalidatePath("/admin");
+
+  const { data: profile } = await supabase.from("portfolio_profile").select("email").eq("id", 1).maybeSingle();
+  const to = process.env.CONTACT_TO_EMAIL?.trim() || profile?.email || "saersarr.digital@gmail.com";
+  if (!apiKey || !from) return Response.json({ ok: true, emailSent: false }, { status: 202 });
+
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -57,15 +75,19 @@ export async function POST(request: Request) {
         from,
         to: [to],
         reply_to: email,
-        subject: `Portfolio — ${subject}`,
+        subject: `Portfolio — ${subject.replace(/[\r\n]+/g, " ").trim()}`,
         text: `Nom : ${fullName}\nE-mail : ${email}\nObjet : ${subject}\n\n${message}`,
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(12_000),
     });
-    if (!response.ok) return Response.json({ error: "email_delivery_failed" }, { status: 502 });
-    return Response.json({ ok: true });
+    if (!response.ok) {
+      console.error("The contact message was saved, but its email notification could not be delivered.", response.status);
+      return Response.json({ ok: true, emailSent: false }, { status: 202 });
+    }
+    return Response.json({ ok: true, emailSent: true });
   } catch {
-    return Response.json({ error: "email_delivery_failed" }, { status: 502 });
+    console.error("The contact message was saved, but the email notification request failed.");
+    return Response.json({ ok: true, emailSent: false }, { status: 202 });
   }
 }

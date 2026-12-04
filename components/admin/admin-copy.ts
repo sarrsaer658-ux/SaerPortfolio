@@ -34,7 +34,7 @@ const frenchAdminCopy = {
   projectsCount: "Projets",
   servicesCount: "Services",
   messagesCount: "Messages",
-  noMessages: "Les messages sont reçus par e-mail.",
+  noMessages: "Consultez la boîte de réception du formulaire.",
   latestChange: "Dernière modification",
   notAvailable: "Non disponible",
   projectIntro: "Gérez les projets affichés sur le portfolio.",

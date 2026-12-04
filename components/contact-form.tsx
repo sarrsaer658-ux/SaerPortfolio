@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useLocale } from "@/components/locale-provider";
 
-type SubmissionState = "idle" | "sending" | "sent" | "error" | "unavailable";
+type SubmissionState = "idle" | "sending" | "sent" | "stored" | "error" | "unavailable";
 
 export function ContactForm({ email }: { email: string }) {
   const { locale } = useLocale();
@@ -28,9 +28,10 @@ export function ContactForm({ email }: { email: string }) {
         }),
       });
 
+      const result = await response.json().catch(() => null) as { emailSent?: boolean } | null;
       if (response.ok) {
         form.reset();
-        setState("sent");
+        setState(result?.emailSent ? "sent" : "stored");
       } else if (response.status === 503) {
         setState("unavailable");
       } else {
@@ -45,6 +46,8 @@ export function ContactForm({ email }: { email: string }) {
     ? locale === "fr" ? "Envoi en cours…" : "Sending…"
     : state === "sent"
       ? locale === "fr" ? "Votre message a bien été envoyé. Merci !" : "Your message was sent. Thank you!"
+      : state === "stored"
+        ? locale === "fr" ? "Message reçu et enregistré dans mon espace admin. L’alerte e-mail n’est pas encore configurée." : "Your message was received and saved in my admin inbox. Email notifications are not configured yet."
       : state === "unavailable"
         ? locale === "fr" ? "L’envoi du formulaire n’est pas encore configuré. Écrivez-moi directement à l’adresse ci-contre." : "The contact form is not configured yet. Please email me directly using the address shown here."
         : state === "error"
@@ -78,7 +81,7 @@ export function ContactForm({ email }: { email: string }) {
           {state === "sending" ? (locale === "fr" ? "Envoi…" : "Sending…") : (locale === "fr" ? "Envoyer" : "Send message")}
           <span aria-hidden="true">↗</span>
         </button>
-        <p role="status" aria-live="polite">{statusText}{state === "unavailable" || state === "error" ? <> <a href={`mailto:${email}`}>{email}</a></> : null}</p>
+        <p role="status" aria-live="polite">{statusText}{state === "stored" || state === "unavailable" || state === "error" ? <> <a href={`mailto:${email}`}>{email}</a></> : null}</p>
       </div>
     </form>
   );

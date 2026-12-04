@@ -187,15 +187,19 @@ export async function getAdminMedia() {
 
 export async function getAdminDashboardStats() {
   const supabase = await createSupabaseServerClient();
-  const [projects, services, profile] = await Promise.all([
+  const [projects, services, profile, messages, newMessages] = await Promise.all([
     supabase.from("portfolio_projects").select("id, updated_at", { count: "exact" }),
     supabase.from("portfolio_services").select("id, updated_at", { count: "exact" }),
     supabase.from("portfolio_profile").select("updated_at").eq("id", 1).maybeSingle(),
+    supabase.from("portfolio_messages").select("id", { count: "exact", head: true }),
+    supabase.from("portfolio_messages").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
 
   if (projects.error) throw new Error(`Could not count projects: ${projects.error.message}`);
   if (services.error) throw new Error(`Could not count services: ${services.error.message}`);
   if (profile.error) throw new Error(`Could not load portfolio status: ${profile.error.message}`);
+  if (messages.error) throw new Error(`Could not count contact messages: ${messages.error.message}`);
+  if (newMessages.error) throw new Error(`Could not count unread messages: ${newMessages.error.message}`);
 
   const timestamps = [
     ...(projects.data ?? []).map((item) => item.updated_at),
@@ -206,9 +210,20 @@ export async function getAdminDashboardStats() {
   return {
     projects: projects.count ?? 0,
     services: services.count ?? 0,
-    messages: null,
+    messages: messages.count ?? 0,
+    newMessages: newMessages.count ?? 0,
     lastUpdated: timestamps.sort().at(-1) ?? null,
   };
+}
+
+export async function getAdminMessages() {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("portfolio_messages")
+    .select("id,name,email,subject,message,status,created_at")
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(`Could not load contact messages: ${error.message}`);
+  return data;
 }
 
 export async function getAdminPageViewStats() {

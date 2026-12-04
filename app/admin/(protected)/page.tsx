@@ -27,7 +27,7 @@ export default async function AdminDashboardPage() {
       <section className="admin-stat-grid" aria-label={copy.dashboard}>
         <Link className="admin-stat-card" href="/sarr/projects"><span>{copy.projectsCount}</span><strong>{stats.projects}</strong></Link>
         <Link className="admin-stat-card" href="/sarr/services"><span>{copy.servicesCount}</span><strong>{stats.services}</strong></Link>
-        <article className="admin-stat-card"><span>{copy.messagesCount}</span><strong>—</strong><small>{copy.noMessages}</small></article>
+        <Link className="admin-stat-card" href="/sarr/messages"><span>{copy.messagesCount}</span><strong>{stats.messages}</strong><small>{stats.newMessages} nouveau{stats.newMessages > 1 ? "x" : ""}</small></Link>
         <article className="admin-stat-card"><span>{copy.latestChange}</span><strong className="admin-stat-date">{lastUpdated}</strong></article>
       </section>
       <section className="admin-panel admin-analytics-panel" aria-labelledby="admin-analytics-title">

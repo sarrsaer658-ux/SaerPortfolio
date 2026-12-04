@@ -636,3 +636,13 @@ export async function saveProfessionalStatusAction(_state: AdminActionState, for
   revalidatePath("/admin/profile"); revalidatePath("/about"); revalidatePath("/");
   return { success: "saved" };
 }
+
+export async function markContactMessageReadAction(formData: FormData) {
+  await requireAdmin();
+  const id = z.string().uuid().parse(getText(formData, "id"));
+  const supabase = await createSupabaseActionClient();
+  const { error } = await supabase.from("portfolio_messages").update({ status: "read" }).eq("id", id);
+  if (error) throw new Error(`Could not mark contact message as read: ${error.message}`);
+  revalidatePath("/admin/messages");
+  revalidatePath("/admin");
+}

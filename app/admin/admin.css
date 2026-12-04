@@ -316,6 +316,11 @@
 .admin-resource-table th, .admin-resource-table td { padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .admin-resource-table thead th { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .admin-resource-table tbody > tr:last-child > * { border-bottom: 0; }
+.admin-inbox-count { margin: -12px 0 18px; color: var(--muted); font-size: 13px; }
+.admin-inbox-message summary { max-width: 300px; cursor: pointer; font-weight: 700; }
+.admin-inbox-message p { max-width: 560px; white-space: pre-wrap; color: var(--text-secondary); font-weight: 400; }
+.admin-inbox-table td > a { display: grid; gap: 3px; color: var(--ink); text-decoration: none; }
+.admin-inbox-table td > a small { color: var(--muted); }
 .admin-resource-title { display: block; color: var(--ink); font-weight: 750; }
 .admin-resource-table tbody th small { display: block; max-width: 300px; margin-top: 4px; overflow: hidden; color: var(--muted); font-size: 11px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .admin-resource-actions { display: flex; align-items: center; gap: 12px; white-space: nowrap; }

@@ -26,6 +26,11 @@ export type Database = {
         { id?: string; page_path: string; created_at?: string },
         { id?: string; page_path?: string; created_at?: string }
       >;
+      portfolio_messages: Table<
+        { id: string; name: string; email: string; subject: string; message: string; status: string; created_at: string },
+        { id?: string; name: string; email: string; subject?: string; message: string; status?: string; created_at?: string },
+        { id?: string; name?: string; email?: string; subject?: string; message?: string; status?: string; created_at?: string }
+      >;
       portfolio_projects: Table<
         {
           id: string;
