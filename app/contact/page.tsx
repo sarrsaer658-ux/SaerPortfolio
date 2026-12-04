@@ -6,7 +6,7 @@ import { useLocale } from "@/components/locale-provider";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
 import { getProfileSocialLinks } from "@/components/profile-content";
-import { ContactMailtoForm } from "@/components/contact-mailto-form";
+import { ContactForm } from "@/components/contact-form";
 
 function useReveal() {
   const ref = useRef<HTMLDivElement>(null);
@@ -55,7 +55,7 @@ export default function Contact() {
                 </nav>
               )}
             </div>
-            <ContactMailtoForm email={email} />
+            <ContactForm email={email} />
           </div>
         </section>
       </main>

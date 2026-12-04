@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { useLocale } from "@/components/locale-provider";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
+import { getCvDownloadUrl } from "@/lib/cv-url";
 import { getAboutContent } from "@/components/profile-content";
 
 function useReveal() {
@@ -72,7 +73,8 @@ export default function About() {
             {profile?.professionalStatus && statusLabels[profile.professionalStatus] && <p className="professional-status-badge"><span aria-hidden="true" />{statusLabels[profile.professionalStatus][locale]}</p>}
             <p className="about-profile-lead">{about?.lead ?? messages.about.lead}</p>
             <div className="about-profile-actions">
-              <a className="button button-primary" href={cvUrl} target="_blank" rel="noopener noreferrer">{messages.home.cvCta} <span aria-hidden="true">↓</span></a>
+              <a className="button button-secondary" href="/cv" target="_blank" rel="noopener noreferrer">{locale === "fr" ? "Voir mon CV" : "View my CV"} <span aria-hidden="true">↗</span></a>
+              <a className="button button-primary" href={getCvDownloadUrl(cvUrl)} download="CV_Saer_Sarr.pdf">{messages.home.cvCta} <span aria-hidden="true">↓</span></a>
               <Link className="button button-secondary" href="/contact">{messages.common.contactCta} <span aria-hidden="true">↗</span></Link>
             </div>
           </div>

@@ -69,7 +69,6 @@ export default function SiteHeader() {
           <span className="theme-icon theme-icon-light" aria-hidden="true">☀️</span>
           <span className="theme-icon theme-icon-dark" aria-hidden="true">🌙</span>
         </button>
-        <Link className="nav-cta" href="/contact">{messages.common.contactCta}</Link>
       </div>
       <nav id="primary-navigation" className={`mobile-navigation${menuOpen ? " is-open" : ""}`} aria-label={messages.common.navigationLabel} inert={!menuOpen}>
         <Link className="mobile-navigation-brand" href="/" aria-label={messages.common.homeLabel} onClick={() => setMenuOpen(false)}><BrandLogo className="mobile-navigation-logo" /></Link>
@@ -78,7 +77,6 @@ export default function SiteHeader() {
             {label}<span aria-hidden="true">↗</span>
           </Link>
         ))}
-        <Link className="mobile-navigation-cta" href="/contact" onClick={() => setMenuOpen(false)}>{messages.common.contactCta}<span aria-hidden="true">↗</span></Link>
       </nav>
     </header>
   );

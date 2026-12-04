@@ -8,6 +8,7 @@ import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
 import { getAboutContent } from "@/components/profile-content";
 import { ProjectLinkIcon } from "@/components/project-link-icon";
+import { getCvDownloadUrl } from "@/lib/cv-url";
 import type { PortfolioService, ProjectLinkType, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
 
 type RecentProject = {
@@ -113,7 +114,6 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
         <section className="home-hero" id="top">          <div className="home-hero-topline"><span>SAËR SARR</span><span>{locale === "fr" ? "CRÉATIF DIGITAL · DAKAR" : "DIGITAL CREATIVE · DAKAR"}</span><span>01 / 06</span></div>
           <div className="home-hero-grid">
             <div className="home-hero-copy reveal">
-              <BrandLogo className="home-brand-logo" />
               <p className="home-kicker"><span /> {messages.home.heroKicker}</p>
               <h1 aria-label={`${firstName} ${lastName}`}><span className="hero-name-line hero-name-first">{firstName}</span><span className="hero-name-line hero-name-last"><em>{lastName}</em><i aria-hidden="true">.</i></span></h1>
               <p className="home-role">{profile ? (locale === "fr" ? profile.professional_title_fr : profile.professional_title_en) : messages.home.heroRole}</p>
@@ -121,7 +121,8 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
               {profile?.professionalStatus && statusLabels[profile.professionalStatus] && <p className="home-status"><span aria-hidden="true" />{statusLabels[profile.professionalStatus][locale]}</p>}
               <div className="home-actions">
                 <Link className="button button-primary" href="/projects">{messages.home.projectsCta} <span>↗</span></Link>
-                <a className="button button-secondary" href={profile?.cvUrl ?? "/CV_Saer_Sarr.pdf"} target="_blank" rel="noopener noreferrer">{messages.home.cvCta} <span>↓</span></a>
+                <a className="button button-secondary" href="/cv" target="_blank" rel="noopener noreferrer">{locale === "fr" ? "Voir mon CV" : "View my CV"} <span>↗</span></a>
+                <a className="button button-secondary" href={getCvDownloadUrl(profile?.cvUrl)} download="CV_Saer_Sarr.pdf">{messages.home.cvCta} <span>↓</span></a>
                 <Link className="button button-text" href="/contact">{messages.home.contactCta} <span>↗</span></Link>
               </div>
             </div>
@@ -133,9 +134,6 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
               ) : (
                 <Image src={profile?.profilePhotoUrl ?? "/saer-professionnel.png"} alt={profile?.professional_name ?? "Saer Sarr"} fill priority sizes="(max-width: 900px) 100vw, 42vw" />
               )}
-              <span className="home-portrait-index">SAËR SARR · 2026</span>
-              <span className="home-portrait-mark">S<span>®</span></span>
-              <span className="home-portrait-caption">{locale === "fr" ? "Créer · raconter · connecter" : "Create · tell stories · connect"}</span>
             </div>
           </div>
           <a className="home-scroll-indicator" href="#expertise"><span>{locale === "fr" ? "DÉFILER POUR EXPLORER" : "SCROLL TO EXPLORE"}</span><i aria-hidden="true">↓</i></a>
