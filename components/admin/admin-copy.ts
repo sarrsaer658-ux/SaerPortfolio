@@ -27,7 +27,7 @@ export const adminCopy = {
     hidden: "Masqué",
     updated: "Modifié",
     configureTitle: "Configuration Supabase requise",
-    configureBody: "Renseignez l’adresse du projet et sa clé publique dans .env.local pour activer l’authentification et l’administration.",
+    configureBody: "Ajoutez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY aux variables d’environnement du projet Vercel, puis redéployez pour activer l’authentification et l’administration.",
     loginTitle: "Espace privé",
     loginBody: "Connectez-vous avec un compte invité et autorisé.",
     email: "Adresse e-mail",
