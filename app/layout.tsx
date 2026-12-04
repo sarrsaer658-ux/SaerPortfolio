@@ -6,6 +6,7 @@ import { DevelopmentBrandBadge } from "@/components/development-brand-badge";
 import { getServerLocale } from "@/components/locale-server";
 import { getSeoMetadata } from "@/components/seo-metadata";
 import { getPublicProfile } from "@/lib/portfolio-data";
+import { CreativeInteractions, RouteTransition } from "@/components/creative-interactions";
 import "./globals.css";
 
 const bodoni = Bodoni_Moda({
@@ -52,7 +53,8 @@ export default async function RootLayout({ children }: LayoutProps) {
           }}
         />
         <LocaleProvider initialLocale={locale} initialProfile={profile}>
-          {children}
+          <RouteTransition>{children}</RouteTransition>
+          <CreativeInteractions />
           {process.env.NODE_ENV === "development" && <DevelopmentBrandBadge />}
         </LocaleProvider>
       </body>

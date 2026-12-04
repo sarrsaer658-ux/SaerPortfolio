@@ -96,7 +96,7 @@ export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolio
             return (
               <article className={`portfolio-row portfolio-row-${index % 3} reveal`} key={project.title}>
                 <div className="portfolio-index">{String(index + 1).padStart(2, "0")}</div>
-                <div className="portfolio-image">
+                <div className="portfolio-image" data-parallax>
                   {project.video ? (
                     <video className="portfolio-video" src={project.video} playsInline controls preload="metadata" aria-label={`${project.title} — ${locale === "fr" ? "vidéo du projet" : "project video"}`} />
                   ) : project.image ? (
@@ -110,7 +110,13 @@ export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolio
                     <div className="image-placeholder"><span>{messages.projects.visualsComing}</span></div>
                   )}
                 </div>
-                <Link className="portfolio-copy project-detail-link" href={`/projects/${project.slug}`} aria-label={`${messages.projects.detailLink} · ${project.title}`}>{copy}</Link>
+                <Link
+                  className="portfolio-copy project-detail-link"
+                  href={`/projects/${project.slug}`}
+                  aria-label={`${messages.projects.detailLink} · ${project.title}`}
+                  data-project-preview-src={project.image ?? ""}
+                  data-project-preview-title={project.title}
+                >{copy}</Link>
                 <div className="portfolio-project-actions">
                   <Link className="project-detail-cta" href={`/projects/${project.slug}`}>{messages.projects.detailLink} <span aria-hidden="true">↗</span></Link>
                   {project.externalLinks?.length ? project.externalLinks.map((externalLink) => <a className="project-external-action" href={externalLink.url} key={externalLink.id} target="_blank" rel="noopener noreferrer"><span>{externalLink.label}</span><i aria-hidden="true">↗</i></a>) : <Link className="project-external-action" href={`/projects/${project.slug}`}><span>{messages.home.visitProject}</span><i aria-hidden="true">↗</i></Link>}
@@ -121,7 +127,7 @@ export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolio
           </div>
         </section>
       </main>
-      <footer><Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link><p>{messages.common.footerRights}</p><Link href="#top">{messages.common.backToTop}</Link></footer>
+      <footer className="site-footer reveal"><Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link><p>{messages.common.footerRights}</p><Link href="#top">{messages.common.backToTop}</Link></footer>
     </div>
   );
 }

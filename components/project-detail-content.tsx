@@ -80,7 +80,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
       <main>
         <section className="section project-detail">
           <Link className="project-detail-back" href="/projects">{detail.back}</Link>
-          <div className={`project-detail-hero${isDakar ? " project-detail-hero-dakar" : ""}`}>
+          <div className={`project-detail-hero reveal${isDakar ? " project-detail-hero-dakar" : ""}`}>
             <div className="project-detail-copy">
               <p className="eyebrow"><span />{projectCategory}</p>
               <h1>{project.title}</h1>
@@ -94,7 +94,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
                 </dl>
               )}
             </div>
-            <div className={`project-detail-visual${project.image || project.video ? "" : " project-detail-visual-empty"}${project.imageDimensions ? " project-detail-visual-logo" : ""}${isDakar ? " project-detail-visual-dakar" : ""}`}>
+            <div data-parallax className={`project-detail-visual${project.image || project.video ? "" : " project-detail-visual-empty"}${project.imageDimensions ? " project-detail-visual-logo" : ""}${isDakar ? " project-detail-visual-dakar" : ""}`}>
               {project.video ? (
                 <video
                   className="project-detail-video"
@@ -311,7 +311,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
           {project.slug === "digijef-agency" && <p className="project-source-note">{detail.digijef.sourceNote}</p>}
         </section>
       </main>
-      <footer>
+      <footer className="site-footer reveal">
         <Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link>
         <p>{messages.common.footerRights}</p>
         <Link href="/projects">{messages.common.allProjects}</Link>

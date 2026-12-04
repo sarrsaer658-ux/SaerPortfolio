@@ -105,6 +105,7 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
         ? messages.home.dakarCategory
         : project.key === "toktok" ? messages.home.toktokCategory : messages.home.karitediemaCategory,
     }));
+  const skillNames = about?.skills.map((skill) => skill.name) ?? messages.home.skillTags;
 
   return (
     <div ref={wrap} className="portfolio-experience">
@@ -127,7 +128,7 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
               </div>
             </div>
 
-            <div className="home-portrait reveal">
+            <div className="home-portrait reveal" data-parallax>
               {profile?.profilePhotoUrl?.startsWith("http") ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img className="home-portrait-image" src={profile.profilePhotoUrl} alt={profile.professional_name} />
@@ -208,8 +209,11 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
             <p className="about-lead reveal">{about?.lead ?? messages.home.aboutLead}</p>
             <div className="about-body reveal">
               <p>{about?.paragraphs[0] ?? messages.home.aboutText}</p>
-              <div className="skills">
-                {(about?.skills.map((skill) => skill.name) ?? messages.home.skillTags).map((skill) => <span key={skill}>{skill}</span>)}
+              <div className="skills skills-marquee" role="region" aria-label={messages.about.skillsTitle}>
+                <div className="skills-marquee-track" role="list">
+                  <div className="skills-marquee-group" role="presentation">{skillNames.map((skill) => <span role="listitem" key={skill}>{skill}</span>)}</div>
+                  <div className="skills-marquee-group" role="presentation" aria-hidden="true">{skillNames.map((skill) => <span key={skill}>{skill}</span>)}</div>
+                </div>
               </div>
               <Link className="text-link" href="/about">{messages.home.aboutCta} <span>↗</span></Link>
             </div>
@@ -238,7 +242,7 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
         </section>
       </main>
 
-      <footer>
+      <footer className="site-footer reveal">
         <Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link>
         <p className="footer-signoff">{locale === "fr" ? "Design · stratégie · mouvement" : "Design · strategy · motion"}</p>
         <p>{messages.common.footerRights}</p>

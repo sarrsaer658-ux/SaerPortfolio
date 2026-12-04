@@ -64,7 +64,7 @@ export default function Services({ cmsServices }: { cmsServices: PortfolioServic
         </section>
         <section className="section service-cta reveal"><p>{messages.services.ctaQuestion}</p><Link className="button button-primary" href="/contact">{messages.services.ctaButton} <span>↗</span></Link></section>
       </main>
-      <footer><Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link><p>{messages.common.footerRights}</p><Link href="#top">{messages.common.backToTop}</Link></footer>
+      <footer className="site-footer reveal"><Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link><p>{messages.common.footerRights}</p><Link href="#top">{messages.common.backToTop}</Link></footer>
     </div>
   );
 }
