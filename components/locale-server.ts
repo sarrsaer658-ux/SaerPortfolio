@@ -18,3 +18,7 @@ export async function getServerLocale(): Promise<Locale> {
   if (error) throw new Error(`Could not load the default language: ${error.message}`);
   return data?.default_locale === "en" ? "en" : "fr";
 }
+
+export function getAdminLocale(): "fr" {
+  return "fr";
+}

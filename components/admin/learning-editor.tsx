@@ -18,7 +18,7 @@ function ResourceForm({ item }: { item?: PortfolioLearningResource }) {
     <label className="admin-field"><span>{fr ? "Lien externe (HTTPS)" : "External link (HTTPS)"}</span><input type="url" name="resource_url" defaultValue={item?.resource_url ?? ""} placeholder="https://" /></label>
     <label className="admin-field admin-field-full"><span>{fr ? "Description — Français" : "Description — French"}</span><textarea name="description_fr" defaultValue={item?.description_fr ?? ""} maxLength={1200} rows={3} /></label>
     <label className="admin-field admin-field-full"><span>{fr ? "Description — Anglais" : "Description — English"}</span><textarea name="description_en" defaultValue={item?.description_en ?? ""} maxLength={1200} rows={3} /></label>
-    <AttachmentUpload key={item?.id ?? "new-resource"} initialId={item?.resource_media_id ?? ""} fieldName="resource_media_id" locale={locale} />
+    <AttachmentUpload key={item?.id ?? "new-resource"} initialId={item?.resource_media_id ?? ""} fieldName="resource_media_id" />
     <label className="admin-field"><span>{fr ? "Module — Français" : "Module — French"}</span><input name="module_fr" defaultValue={item?.module_fr ?? ""} maxLength={120} /></label>
     <label className="admin-field"><span>{fr ? "Module — Anglais" : "Module — English"}</span><input name="module_en" defaultValue={item?.module_en ?? ""} maxLength={120} /></label>
     <label className="admin-field"><span>{fr ? "Thématique — Français" : "Topic — French"}</span><input name="topic_fr" defaultValue={item?.topic_fr ?? ""} maxLength={120} /></label>

@@ -20,7 +20,7 @@ function CertificationForm({ item }: { item?: AdminPortfolioCertification }) {
     <label className="admin-field"><span>{fr ? "Lien de vérification HTTPS (facultatif)" : "HTTPS verification link (optional)"}</span><input type="url" name="verification_url" defaultValue={item?.verification_url ?? ""} placeholder="https://" /></label>
     <label className="admin-field admin-field-full"><span>{fr ? "Description — Français" : "Description — French"}</span><textarea name="description_fr" defaultValue={item?.description_fr ?? ""} maxLength={1200} rows={3} /></label>
     <label className="admin-field admin-field-full"><span>{fr ? "Description — Anglais" : "Description — English"}</span><textarea name="description_en" defaultValue={item?.description_en ?? ""} maxLength={1200} rows={3} /></label>
-    <AttachmentUpload key={item?.id ?? "new-certification"} initialId={item?.certificate_media_id ?? ""} fieldName="certificate_media_id" locale={locale} />
+    <AttachmentUpload key={item?.id ?? "new-certification"} initialId={item?.certificate_media_id ?? ""} fieldName="certificate_media_id" />
     <label className="admin-field"><span>{fr ? "Ordre d’affichage" : "Display order"}</span><input type="number" name="display_order" defaultValue={item?.display_order ?? 0} min={0} max={10000} required /></label>
     <label className="admin-check admin-field-full"><input type="checkbox" name="is_public" defaultChecked={item?.publication_status === "published" && item.is_visible} />{fr ? "Afficher sur mon portfolio public" : "Show on my public portfolio"}</label>
     {state.error && <p className="admin-form-error admin-field-full" role="alert">{fr ? "Vérifiez les champs et le lien HTTPS." : "Check the fields and HTTPS link."}</p>}

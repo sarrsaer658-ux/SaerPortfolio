@@ -8,6 +8,7 @@ import { useLocale } from "@/components/locale-provider";
 import type { PortfolioProject } from "@/lib/portfolio-types";
 import type { PortfolioProjectLink } from "@/lib/portfolio-types";
 import { ProjectLinksEditor } from "@/components/admin/project-links-editor";
+import { MediaPathField } from "@/components/admin/media-path-field";
 
 export function ProjectForm({ project, links = [], linksEnabled = false }: { project?: PortfolioProject; links?: PortfolioProjectLink[]; linksEnabled?: boolean }) {
   const { locale } = useLocale();
@@ -32,8 +33,8 @@ export function ProjectForm({ project, links = [], linksEnabled = false }: { pro
         <label className="admin-field"><span>{copy.statusEn}</span><input name="status_en" defaultValue={project?.status_en ?? ""} maxLength={300} /></label>
         <label className="admin-field admin-field-full"><span>{copy.detailFr}</span><textarea name="detail_fr" defaultValue={project?.detail_fr ?? ""} rows={4} maxLength={5000} /></label>
         <label className="admin-field admin-field-full"><span>{copy.detailEn}</span><textarea name="detail_en" defaultValue={project?.detail_en ?? ""} rows={4} maxLength={5000} /></label>
-        <label className="admin-field"><span>{copy.coverPath}</span><input name="cover_path" defaultValue={project?.cover_path ?? ""} maxLength={500} placeholder="/projects/example/image.png" /></label>
-        <label className="admin-field"><span>{copy.videoPath}</span><input name="video_path" defaultValue={project?.video_path ?? ""} maxLength={500} placeholder="/video.mp4" /></label>
+        <MediaPathField name="cover_path" label={copy.coverPath} value={project?.cover_path ?? ""} accept="image/jpeg,image/png,image/webp,image/avif" />
+        <MediaPathField name="video_path" label={copy.videoPath} value={project?.video_path ?? ""} accept="video/mp4" />
         <label className="admin-field admin-field-full"><span>{copy.galleryPaths}</span><textarea name="gallery_paths" defaultValue={project?.gallery_paths.join("\n") ?? ""} rows={4} maxLength={16000} /></label>
         <ProjectLinksEditor links={links} enabled={linksEnabled} />
         <label className="admin-field"><span>{copy.order}</span><input name="display_order" type="number" min={0} max={10000} defaultValue={project?.display_order ?? 0} required /></label>
@@ -41,7 +42,7 @@ export function ProjectForm({ project, links = [], linksEnabled = false }: { pro
           <label><input name="is_published" type="checkbox" defaultChecked={project?.is_published ?? false} /> {copy.projectVisible}</label>
           <label><input name="is_recent" type="checkbox" defaultChecked={project?.is_recent ?? false} /> {copy.recent}</label>
         </div>
-        {state.error && <p className="admin-form-error admin-field-full" role="alert">{state.error === "invalid" ? copy.invalidInput : state.error}</p>}
+        {state.error && <p className="admin-form-error admin-field-full" role="alert">{state.error === "invalid" ? copy.invalidInput : copy.saveFailed}</p>}
         {state.success && <p className="admin-form-success admin-field-full" role="status">{copy.saveSuccess}</p>}
         <div className="admin-form-actions admin-field-full">
           <button className="admin-button" type="submit" disabled={pending}>{pending ? copy.loading : copy.save}</button>

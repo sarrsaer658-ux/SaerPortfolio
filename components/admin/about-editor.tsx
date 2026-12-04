@@ -6,6 +6,7 @@ import { useLocale } from "@/components/locale-provider";
 import { saveAboutAction } from "@/app/admin/actions";
 import type { Json } from "@/lib/supabase/database.types";
 import type { PortfolioProfile } from "@/lib/portfolio-types";
+import { MediaPathField } from "@/components/admin/media-path-field";
 
 type JsonRecord = { [key: string]: Json | undefined };
 
@@ -48,9 +49,9 @@ export function AboutEditor({ profile }: { profile: PortfolioProfile | null }) {
       <label className="admin-field admin-field-full"><span>{copy.educationEn}</span><textarea name="education_en" defaultValue={rowLines(getRows(aboutEn, "education"), ["period", "title", "institution"])} rows={5} /></label>
       <label className="admin-field admin-field-full"><span>{copy.skillsFr}</span><textarea name="skills_fr" defaultValue={rowLines(getRows(aboutFr, "skills"), ["name", "tools"])} rows={5} /></label>
       <label className="admin-field admin-field-full"><span>{copy.skillsEn}</span><textarea name="skills_en" defaultValue={rowLines(getRows(aboutEn, "skills"), ["name", "tools"])} rows={5} /></label>
-      <label className="admin-field"><span>{copy.profilePhotoPath}</span><input name="profile_photo_path" defaultValue={profile?.profile_photo_path ?? ""} maxLength={500} /></label>
-      <label className="admin-field"><span>{copy.cvPath}</span><input name="cv_path" defaultValue={profile?.cv_path ?? ""} maxLength={500} /></label>
-      {state.error && <p className="admin-form-error admin-field-full" role="alert">{state.error === "invalid" ? copy.invalidInput : state.error}</p>}
+      <MediaPathField name="profile_photo_path" label={copy.profilePhotoPath} value={profile?.profile_photo_path ?? ""} accept="image/jpeg,image/png,image/webp,image/avif" />
+      <MediaPathField name="cv_path" label={copy.cvPath} value={profile?.cv_path ?? ""} accept="application/pdf" />
+      {state.error && <p className="admin-form-error admin-field-full" role="alert">{state.error === "invalid" ? copy.invalidInput : copy.saveFailed}</p>}
       {state.success && <p className="admin-form-success admin-field-full" role="status">{copy.saveSuccess}</p>}
       <div className="admin-form-actions admin-field-full">
         <button className="admin-button" type="submit" disabled={pending}>{pending ? copy.loading : copy.save}</button>

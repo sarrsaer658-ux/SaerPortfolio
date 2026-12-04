@@ -67,7 +67,9 @@ export function LocaleProvider({
 }) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const pathname = usePathname();
-  const seoContent = useMemo(() => getSeoContent(locale, pathname, initialProfile), [initialProfile, locale, pathname]);
+  const isAdmin = pathname?.startsWith("/admin") ?? false;
+  const activeLocale = isAdmin ? "fr" : locale;
+  const seoContent = useMemo(() => getSeoContent(activeLocale, pathname, initialProfile), [activeLocale, initialProfile, pathname]);
 
   useEffect(() => {
     document.title = seoContent.title;
@@ -81,7 +83,7 @@ export function LocaleProvider({
 
   const setLocale = useCallback((nextLocale: Locale) => {
     setLocaleState(nextLocale);
-    document.documentElement.lang = nextLocale;
+    document.documentElement.lang = isAdmin ? "fr" : nextLocale;
     try {
       window.localStorage.setItem("saer-locale", nextLocale);
     } catch (error) {
@@ -89,11 +91,15 @@ export function LocaleProvider({
     }
     const secure = window.location.protocol === "https:" ? "; Secure" : "";
     document.cookie = `saer-locale=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
-  }, []);
+  }, [isAdmin]);
+
+  useEffect(() => {
+    if (isAdmin) document.documentElement.lang = "fr";
+  }, [isAdmin]);
 
   const contextValue = useMemo(
-    () => ({ locale, messages: messages[locale], profile: initialProfile, setLocale }),
-    [initialProfile, locale, setLocale],
+    () => ({ locale: activeLocale, messages: messages[activeLocale], profile: initialProfile, setLocale }),
+    [activeLocale, initialProfile, setLocale],
   );
 
   return <LocaleContext.Provider value={contextValue}>{children}</LocaleContext.Provider>;

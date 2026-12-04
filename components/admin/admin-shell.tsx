@@ -18,7 +18,7 @@ const navigation = [
 ] as const;
 
 export function AdminShell({ email, children }: { email: string; children: React.ReactNode }) {
-  const { locale, setLocale } = useLocale();
+  const { locale } = useLocale();
   const copy = adminCopy[locale];
 
   function toggleTheme() {
@@ -42,7 +42,7 @@ export function AdminShell({ email, children }: { email: string; children: React
           ))}
         </nav>
         <div className="admin-sidebar-footer">
-          <Link href="/">{copy.portfolio} ↗</Link>
+            <Link href="/" target="_blank" rel="noopener noreferrer">{copy.portfolio} ↗</Link>
           <span className="admin-user-email">{email}</span>
           <form action={signOutAction}>
             <button className="admin-text-button" type="submit">{copy.logout}</button>
@@ -53,10 +53,7 @@ export function AdminShell({ email, children }: { email: string; children: React
         <header className="admin-topbar">
           <span>{copy.title}</span>
           <div className="admin-topbar-actions">
-            <div className="admin-locale-toggle" role="group" aria-label={copy.language}>
-              <button type="button" aria-pressed={locale === "fr"} onClick={() => setLocale("fr")}>FR</button>
-              <button type="button" aria-pressed={locale === "en"} onClick={() => setLocale("en")}>EN</button>
-            </div>
+            <span className="admin-locale-toggle" aria-label="Interface en français">FR</span>
             <button className="admin-theme-toggle" type="button" onClick={toggleTheme} aria-label={copy.theme}>◐</button>
           </div>
         </header>
@@ -84,7 +81,7 @@ export function AdminConfigNotice() {
 export function AdminPageHeading({ title, description }: { title: string; description: string }) {
   return (
     <div className="admin-page-heading">
-      <div><p>SAËR · ADMIN</p><h1>{title}</h1></div>
+      <div><p>SAËR · ADMINISTRATION</p><h1>{title}</h1></div>
       <p className="admin-page-description">{description}</p>
     </div>
   );
@@ -94,6 +91,6 @@ export function AdminNotice({ children, tone = "success" }: { children: React.Re
   return <p className={`admin-notice admin-notice-${tone}`} role={tone === "error" ? "alert" : "status"}>{children}</p>;
 }
 
-export function AdminMigrationNotice({ locale }: { locale: "fr" | "en" }) {
-  return <section className="admin-panel"><h2>{locale === "fr" ? "Données indisponibles" : "Data unavailable"}</h2><p>{locale === "fr" ? "La lecture des données n’a pas abouti. Vérifiez la connexion et les permissions Supabase." : "The data could not be loaded. Check the Supabase connection and access permissions."}</p></section>;
+export function AdminMigrationNotice() {
+  return <section className="admin-panel"><h2>Données indisponibles</h2><p>La lecture des données n’a pas abouti. Vérifiez la connexion et les autorisations Supabase.</p></section>;
 }

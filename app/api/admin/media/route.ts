@@ -77,10 +77,12 @@ export async function POST(request: NextRequest) {
   if (!type.signature(bytes)) return NextResponse.json({ error: "invalid-file" }, { status: 400 });
 
   const projectSlug = getText(formData, "project_slug").trim();
+  const replaceId = getText(formData, "replace_id").trim();
   const altFr = getText(formData, "alt_fr").trim();
   const altEn = getText(formData, "alt_en").trim();
   if (
     (projectSlug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(projectSlug)) ||
+    (replaceId && !/^[0-9a-f-]{36}$/i.test(replaceId)) ||
     altFr.length > 300 ||
     altEn.length > 300
   ) {
@@ -94,8 +96,15 @@ export async function POST(request: NextRequest) {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-zA-Z0-9._-]/g, "-")
     .slice(-120);
-  const path = `${randomUUID()}-${sanitizedName || `upload.${type.extension}`}`;
+  const newPath = `${randomUUID()}-${sanitizedName || `upload.${type.extension}`}`;
   const supabase = await createSupabaseActionClient();
+  const previous = replaceId
+    ? await supabase.from("portfolio_media").select("*").eq("id", replaceId).eq("bucket_id", "saer-portfolio-media").maybeSingle()
+    : null;
+  if (replaceId && (previous?.error || !previous?.data)) {
+    return NextResponse.json({ error: "invalid-media" }, { status: previous?.error ? 500 : 404 });
+  }
+  const path = previous?.data?.path ?? newPath;
 
   if (projectSlug) {
     const { data: project, error } = await supabase
@@ -112,30 +121,36 @@ export async function POST(request: NextRequest) {
 
   const { error: uploadError } = await supabase.storage
     .from("saer-portfolio-media")
-    .upload(path, file, { contentType: type.mime, upsert: false });
+    .upload(path, file, { contentType: type.mime, upsert: Boolean(previous?.data), cacheControl: "0" });
   if (uploadError) {
     console.error("Could not upload portfolio media.", uploadError.message);
     return NextResponse.json({ error: "upload-failed" }, { status: 500 });
   }
 
-  const { error: insertError } = await supabase.from("portfolio_media").insert({
+  const metadata = {
     path,
-    project_slug: projectSlug || null,
+    project_slug: formData.has("project_slug") ? projectSlug || null : previous?.data?.project_slug ?? null,
     original_name: sanitizedName || `upload.${type.extension}`,
     mime_type: type.mime,
     size_bytes: file.size,
-    alt_fr: altFr,
-    alt_en: altEn,
-  });
+    alt_fr: formData.has("alt_fr") ? altFr : previous?.data?.alt_fr ?? "",
+    alt_en: formData.has("alt_en") ? altEn : previous?.data?.alt_en ?? "",
+  };
+  const { error: insertError } = replaceId
+    ? await supabase.from("portfolio_media").update(metadata).eq("id", replaceId)
+    : await supabase.from("portfolio_media").insert(metadata);
 
   if (insertError) {
     console.error("Could not save portfolio media metadata.", insertError.message);
-    const { error: cleanupError } = await supabase.storage.from("saer-portfolio-media").remove([path]);
-    if (cleanupError) console.error("Could not clean up an orphaned portfolio upload.", cleanupError.message);
+    if (!previous?.data) {
+      const { error: cleanupError } = await supabase.storage.from("saer-portfolio-media").remove([path]);
+      if (cleanupError) console.error("Could not clean up an orphaned portfolio upload.", cleanupError.message);
+    }
     return NextResponse.json({ error: "upload-failed" }, { status: 500 });
   }
 
   revalidatePath("/admin/media");
   revalidatePath("/admin/projects");
-  return NextResponse.json({ success: true });
+  const publicUrl = supabase.storage.from("saer-portfolio-media").getPublicUrl(path).data.publicUrl;
+  return NextResponse.json({ success: true, path, publicUrl });
 }

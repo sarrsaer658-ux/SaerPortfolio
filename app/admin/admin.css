@@ -701,3 +701,10 @@
     padding-inline: 16px;
   }
 }
+.admin-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); border: 0; }
+.admin-media-picker { min-width: 0; }
+.admin-media-picker > label { display: block; margin-bottom: 8px; color: var(--admin-muted); font-size: 12px; font-weight: 700; }
+.admin-selected-media-preview { display: block; width: min(100%, 340px); max-height: 240px; margin-top: 12px; border: 1px solid var(--admin-line); border-radius: 8px; object-fit: contain; background: var(--admin-panel); }
+.admin-selected-pdf-preview { height: 280px; }
+.admin-media-replace { margin: 10px 0; }
+.admin-media-replace .admin-selected-media-preview { width: min(100%, 260px); max-height: 180px; }

@@ -1,52 +1,36 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import type { Database } from "@/lib/supabase/database.types";
-import { isSupabaseConfigured } from "@/lib/supabase/env";
+
+type MaintenanceSetting = { maintenance_enabled?: boolean };
 
 export async function proxy(request: NextRequest) {
-  if (!isSupabaseConfigured()) return NextResponse.next({ request });
-
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return NextResponse.next({ request });
-
-  let response = NextResponse.next({ request });
-  const supabase = createServerClient<Database>(url, key, {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet, headers) {
-        cookiesToSet.forEach(({ name, value }) => {
-          request.cookies.set(name, value);
-        });
-        response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
-        });
-        for (const header of ["cache-control", "expires", "pragma"]) {
-          const value = headers[header];
-          if (value) response.headers.set(header, value);
-        }
-      },
-    },
-  });
-
   const pathname = request.nextUrl.pathname;
-  const isAdminRoute = pathname.startsWith("/admin") || pathname.startsWith("/api/admin");
-  if (isAdminRoute) {
-    const { error } = await supabase.auth.getClaims();
-    if (error) throw new Error(`Could not refresh the Supabase session: ${error.message}`);
-    return response;
+  if (pathname.startsWith("/admin") || pathname === "/maintenance") return NextResponse.next();
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !publishableKey) return NextResponse.next();
+
+  try {
+    const endpoint = new URL("/rest/v1/portfolio_profile", supabaseUrl);
+    endpoint.searchParams.set("id", "eq.1");
+    endpoint.searchParams.set("select", "maintenance_enabled");
+    const response = await fetch(endpoint, {
+      headers: { apikey: publishableKey, authorization: `Bearer ${publishableKey}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!response.ok) return NextResponse.next();
+    const rows = await response.json() as MaintenanceSetting[];
+    if (rows[0]?.maintenance_enabled) {
+      return NextResponse.redirect(new URL("/maintenance", request.url));
+    }
+  } catch (error) {
+    console.error("Could not read the portfolio maintenance setting.", error);
   }
 
-  if (!pathname.startsWith("/api/") && pathname !== "/maintenance") {
-    const { data } = await supabase.from("portfolio_profile").select("maintenance_enabled").eq("id", 1).maybeSingle();
-    if (data?.maintenance_enabled) return NextResponse.rewrite(new URL("/maintenance", request.url));
-  }
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!api(?:/|$)|_next/static|_next/image|favicon.ico|robots.txt|sitemap.xml).*)"],
 };

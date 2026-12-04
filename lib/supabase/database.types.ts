@@ -249,7 +249,11 @@ export type Database = {
           created_at?: string;
         },
         {
+          path?: string;
           project_slug?: string | null;
+          original_name?: string;
+          mime_type?: string;
+          size_bytes?: number;
           alt_fr?: string;
           alt_en?: string;
           bucket_id?: string;

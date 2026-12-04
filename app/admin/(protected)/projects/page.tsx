@@ -2,7 +2,7 @@ import { AdminPageHeading } from "@/components/admin/admin-shell";
 import { AdminConfigNotice } from "@/components/admin/admin-shell";
 import { adminCopy } from "@/components/admin/admin-copy";
 import { ProjectForm } from "@/components/admin/project-form";
-import { getServerLocale } from "@/components/locale-server";
+import { getAdminLocale } from "@/components/locale-server";
 import { getAdminProjectLinks, getAdminProjects } from "@/lib/portfolio-data";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -10,7 +10,7 @@ export const instant = false;
 
 export default async function AdminProjectsPage() {
   if (!isSupabaseConfigured()) return <AdminConfigNotice />;
-  const [projects, linkResult, locale] = await Promise.all([getAdminProjects(), getAdminProjectLinks(), getServerLocale()]);
+  const [projects, linkResult, locale] = await Promise.all([getAdminProjects(), getAdminProjectLinks(), Promise.resolve(getAdminLocale())]);
   const copy = adminCopy[locale];
 
   return (

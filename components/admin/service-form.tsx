@@ -35,7 +35,7 @@ export function ServiceForm({ service }: { service?: PortfolioService }) {
         </select></label>
         <label className="admin-field"><span>{copy.order}</span><input name="display_order" type="number" min={0} max={10000} defaultValue={service?.display_order ?? 0} required /></label>
         <label className="admin-check"><input name="is_visible" type="checkbox" defaultChecked={service?.is_visible ?? true} /> {copy.serviceVisible}</label>
-        {state.error && <p className="admin-form-error admin-field-full" role="alert">{state.error === "invalid" ? copy.invalidInput : state.error}</p>}
+        {state.error && <p className="admin-form-error admin-field-full" role="alert">{state.error === "invalid" ? copy.invalidInput : copy.saveFailed}</p>}
         {state.success && <p className="admin-form-success admin-field-full" role="status">{copy.saveSuccess}</p>}
         <div className="admin-form-actions admin-field-full">
           <button className="admin-button" type="submit" disabled={pending}>{pending ? copy.loading : copy.save}</button>
