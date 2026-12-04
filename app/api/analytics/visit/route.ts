@@ -3,7 +3,7 @@ import type { Database } from "@/lib/supabase/database.types";
 
 const productionHosts = new Set([
   "saer-sarr.vercel.app",
-  "saer-referent-digital.vercel.app",
+  "saer-digital.vercel.app",
   "saer-portfolio.vercel.app",
 ]);
 
