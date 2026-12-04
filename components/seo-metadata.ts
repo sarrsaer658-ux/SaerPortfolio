@@ -48,6 +48,9 @@ export function getProjectSeoMetadata(locale: Locale, project: SeoDetail): Metad
     digijef: "digijef-agency",
     maxIt: "max-it",
     inaStore: "ina-store",
+    ndaje: "ndaje",
+    pubLab: "pub-lab",
+    karitediema: "karitediema",
   };
   return metadataFor(title, description, locale, `/projects/${slugByProject[project]}`);
 }
