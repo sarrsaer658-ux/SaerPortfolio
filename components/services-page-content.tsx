@@ -40,8 +40,8 @@ export default function Services({ cmsServices }: { cmsServices: PortfolioServic
   };
   const services = cmsServices
     ? cmsServices.map((service) => ({
-      title: locale === "fr" ? service.title_fr : service.title_en,
-      description: locale === "fr" ? service.description_fr : service.description_en,
+      title: locale === "fr" ? service.title_fr : service.title_en || service.title_fr,
+      description: locale === "fr" ? service.description_fr : service.description_en || service.description_fr,
       icon: service.icon,
     }))
     : messages.services.items.map((service, index) => ({

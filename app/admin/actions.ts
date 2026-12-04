@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import type { Locale } from "@/components/translations";
 import { requireAdmin } from "@/lib/admin/auth";
 import type { AdminActionState } from "@/lib/admin/actions-state";
 import { createSupabaseActionClient } from "@/lib/supabase/server";
@@ -13,13 +12,9 @@ const projectSchema = z.object({
   slug: z.string().trim().min(1).max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   title: z.string().trim().min(1).max(120),
   category_fr: z.string().trim().max(180),
-  category_en: z.string().trim().max(180),
   description_fr: z.string().trim().max(1500),
-  description_en: z.string().trim().max(1500),
   status_fr: z.string().trim().max(300),
-  status_en: z.string().trim().max(300),
   detail_fr: z.string().trim().max(5000),
-  detail_en: z.string().trim().max(5000),
   cover_path: z.string().trim().max(500),
   video_path: z.string().trim().max(500),
   gallery_paths: z.array(z.string().max(500)).max(30),
@@ -39,9 +34,7 @@ const projectLinksSchema = z.array(z.object({
 const serviceSchema = z.object({
   id: z.string().uuid().optional(),
   title_fr: z.string().trim().min(1).max(120),
-  title_en: z.string().trim().min(1).max(120),
   description_fr: z.string().trim().max(1500),
-  description_en: z.string().trim().max(1500),
   icon: z.enum(["fingerprint", "pen-tool", "layout", "megaphone", "users", "clapperboard", "sparkles"]),
   is_visible: z.boolean(),
   display_order: z.number().int().min(0).max(10000),
@@ -70,17 +63,12 @@ const aboutContentSchema = z.object({
 const settingsSchema = z.object({
   professional_name: z.string().trim().min(1).max(120),
   professional_title_fr: z.string().trim().min(1).max(160),
-  professional_title_en: z.string().trim().min(1).max(160),
   email: z.string().trim().email().max(254),
   phone: z.string().trim().max(40),
   location_fr: z.string().trim().max(160),
-  location_en: z.string().trim().max(160),
   logo_path: z.string().trim().max(500),
-  default_locale: z.enum(["fr", "en"]),
   seo_title_fr: z.string().trim().min(1).max(180),
-  seo_title_en: z.string().trim().min(1).max(180),
   seo_description_fr: z.string().trim().min(1).max(320),
-  seo_description_en: z.string().trim().min(1).max(320),
   social_links: z.array(z.object({
     label: z.string().trim().min(1).max(40),
     url: z.string().trim().url().max(500).refine((value) => value.startsWith("https://") || value.startsWith("http://")),
@@ -91,22 +79,19 @@ const mediaSchema = z.object({
   id: z.string().uuid(),
   project_slug: z.string().max(80),
   alt_fr: z.string().trim().max(300),
-  alt_en: z.string().trim().max(300),
 });
 
 const learningResourceSchema = z.object({
   id: z.string().uuid().optional(),
   title_fr: z.string().trim().min(1).max(180),
-  title_en: z.string().trim().max(180),
   description_fr: z.string().trim().max(1200),
-  description_en: z.string().trim().max(1200),
   resource_type: z.enum(["file", "link"]),
   resource_url: z.string().trim().url().max(1000).refine((value) => value.startsWith("https://") || value.startsWith("http://")).nullable(),
   resource_media_id: z.string().uuid().nullable(),
-  category_fr: z.string().trim().max(120), category_en: z.string().trim().max(120),
-  module_fr: z.string().trim().max(120), module_en: z.string().trim().max(120),
-  topic_fr: z.string().trim().max(120), topic_en: z.string().trim().max(120),
-  competency_fr: z.string().trim().max(120), competency_en: z.string().trim().max(120),
+  category_fr: z.string().trim().max(120),
+  module_fr: z.string().trim().max(120),
+  topic_fr: z.string().trim().max(120),
+  competency_fr: z.string().trim().max(120),
   display_order: z.number().int().min(0).max(10000),
   is_published: z.boolean(),
 }).superRefine((value, ctx) => {
@@ -116,9 +101,9 @@ const learningResourceSchema = z.object({
 
 const certificationSchema = z.object({
   id: z.string().uuid().optional(),
-  title_fr: z.string().trim().min(1).max(180), title_en: z.string().trim().max(180),
-  issuer_fr: z.string().trim().max(180), issuer_en: z.string().trim().max(180),
-  description_fr: z.string().trim().max(1200), description_en: z.string().trim().max(1200),
+  title_fr: z.string().trim().min(1).max(180),
+  issuer_fr: z.string().trim().max(180),
+  description_fr: z.string().trim().max(1200),
   obtained_on: z.string().trim().nullable(),
   verification_url: z.string().trim().url().max(1000).refine((value) => value.startsWith("https://")).nullable(),
   certificate_media_id: z.string().uuid().nullable(),
@@ -222,13 +207,9 @@ export async function saveProjectAction(
     slug: getText(formData, "slug"),
     title: getText(formData, "title"),
     category_fr: getText(formData, "category_fr"),
-    category_en: getText(formData, "category_en"),
     description_fr: getText(formData, "description_fr"),
-    description_en: getText(formData, "description_en"),
     status_fr: getText(formData, "status_fr"),
-    status_en: getText(formData, "status_en"),
     detail_fr: getText(formData, "detail_fr"),
-    detail_en: getText(formData, "detail_en"),
     cover_path: getText(formData, "cover_path"),
     video_path: getText(formData, "video_path"),
     gallery_paths: getGalleryPaths(formData),
@@ -253,7 +234,13 @@ export async function saveProjectAction(
   const supabase = await createSupabaseActionClient();
   const query = id
     ? supabase.from("portfolio_projects").update({ ...values, updated_at: new Date().toISOString() }).eq("id", id)
-    : supabase.from("portfolio_projects").insert(values);
+    : supabase.from("portfolio_projects").insert({
+      ...values,
+      category_en: "",
+      description_en: "",
+      status_en: "",
+      detail_en: "",
+    });
   const { data: savedProject, error } = await query.select("id").single();
 
   if (error) return { error: error.message };
@@ -304,9 +291,7 @@ export async function saveServiceAction(
   const parsed = serviceSchema.safeParse({
     id: getOptionalId(formData),
     title_fr: getText(formData, "title_fr"),
-    title_en: getText(formData, "title_en"),
     description_fr: getText(formData, "description_fr"),
-    description_en: getText(formData, "description_en"),
     icon: getText(formData, "icon") || "sparkles",
     is_visible: isChecked(formData, "is_visible"),
     display_order: getOrder(formData),
@@ -317,7 +302,11 @@ export async function saveServiceAction(
   const supabase = await createSupabaseActionClient();
   const query = id
     ? supabase.from("portfolio_services").update({ ...values, updated_at: new Date().toISOString() }).eq("id", id)
-    : supabase.from("portfolio_services").insert(values);
+    : supabase.from("portfolio_services").insert({
+      ...values,
+      title_en: "",
+      description_en: "",
+    });
   const { error } = await query.select("id").single();
 
   if (error) return { error: error.message };
@@ -347,16 +336,15 @@ function parseLineItems(value: string, field: string, columns: number) {
   return items;
 }
 
-function parseAbout(formData: FormData, locale: Locale) {
-  const suffix = locale === "fr" ? "fr" : "en";
-  const lead = getText(formData, `about_lead_${suffix}`).trim();
-  const paragraphs = getText(formData, `paragraphs_${suffix}`)
+function parseAbout(formData: FormData) {
+  const lead = getText(formData, "about_lead_fr").trim();
+  const paragraphs = getText(formData, "paragraphs_fr")
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
-  const experienceLines = parseLineItems(getText(formData, `experience_${suffix}`), "experience", 4);
-  const educationLines = parseLineItems(getText(formData, `education_${suffix}`), "education", 3);
-  const skillsLines = parseLineItems(getText(formData, `skills_${suffix}`), "skills", 2);
+  const experienceLines = parseLineItems(getText(formData, "experience_fr"), "expérience", 4);
+  const educationLines = parseLineItems(getText(formData, "education_fr"), "formation", 3);
+  const skillsLines = parseLineItems(getText(formData, "skills_fr"), "compétence", 2);
 
   return {
     lead,
@@ -373,10 +361,8 @@ export async function saveAboutAction(
 ): Promise<AdminActionState> {
   await requireAdmin();
   let aboutFr: ReturnType<typeof parseAbout>;
-  let aboutEn: ReturnType<typeof parseAbout>;
   try {
-    aboutFr = parseAbout(formData, "fr");
-    aboutEn = parseAbout(formData, "en");
+    aboutFr = parseAbout(formData);
   } catch (error) {
     return { error: error instanceof Error ? error.message : "invalid" };
   }
@@ -385,12 +371,10 @@ export async function saveAboutAction(
     profile_photo_path: z.string().trim().max(500),
     cv_path: z.string().trim().max(500),
     about_fr: aboutContentSchema,
-    about_en: aboutContentSchema,
   }).safeParse({
     profile_photo_path: getText(formData, "profile_photo_path"),
     cv_path: getText(formData, "cv_path"),
     about_fr: aboutFr,
-    about_en: aboutEn,
   });
 
   if (!parsed.success) return { error: "invalid" };
@@ -415,27 +399,22 @@ export async function saveSettingsAction(
   formData: FormData,
 ): Promise<AdminActionState> {
   await requireAdmin();
-  let socialLinks: unknown;
-  try {
-    socialLinks = JSON.parse(getText(formData, "social_links") || "[]");
-  } catch {
-    return { error: "invalid" };
-  }
+  const socialLinkLines = getText(formData, "social_links").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  if (socialLinkLines.some((line) => !line.includes("|"))) return { error: "invalid" };
+  const socialLinks = socialLinkLines.map((line) => {
+    const separator = line.indexOf("|");
+    return { label: line.slice(0, separator).trim(), url: line.slice(separator + 1).trim() };
+  });
 
   const parsed = settingsSchema.safeParse({
     professional_name: getText(formData, "professional_name"),
     professional_title_fr: getText(formData, "professional_title_fr"),
-    professional_title_en: getText(formData, "professional_title_en"),
     email: getText(formData, "email"),
     phone: getText(formData, "phone"),
     location_fr: getText(formData, "location_fr"),
-    location_en: getText(formData, "location_en"),
     logo_path: getText(formData, "logo_path"),
-    default_locale: getText(formData, "default_locale"),
     seo_title_fr: getText(formData, "seo_title_fr"),
-    seo_title_en: getText(formData, "seo_title_en"),
     seo_description_fr: getText(formData, "seo_description_fr"),
-    seo_description_en: getText(formData, "seo_description_en"),
     social_links: socialLinks,
   });
   if (!parsed.success) return { error: "invalid" };
@@ -466,7 +445,6 @@ export async function updateMediaAction(
     id: getText(formData, "id"),
     project_slug: getText(formData, "project_slug"),
     alt_fr: getText(formData, "alt_fr"),
-    alt_en: getText(formData, "alt_en"),
   });
   if (!parsed.success) return { error: "invalid" };
 
@@ -476,7 +454,6 @@ export async function updateMediaAction(
     .update({
       project_slug: parsed.data.project_slug || null,
       alt_fr: parsed.data.alt_fr,
-      alt_en: parsed.data.alt_en,
     })
     .eq("id", parsed.data.id)
     .select("id")
@@ -545,14 +522,14 @@ export async function deleteMediaAction(formData: FormData) {
 export async function saveLearningResourceAction(_state: AdminActionState, formData: FormData): Promise<AdminActionState> {
   await requireAdmin();
   const parsed = learningResourceSchema.safeParse({
-    id: getOptionalId(formData), title_fr: getText(formData, "title_fr"), title_en: getText(formData, "title_en"),
-    description_fr: getText(formData, "description_fr"), description_en: getText(formData, "description_en"),
+    id: getOptionalId(formData), title_fr: getText(formData, "title_fr"),
+    description_fr: getText(formData, "description_fr"),
     resource_type: getText(formData, "resource_type"), resource_url: getText(formData, "resource_url") || null,
     resource_media_id: getText(formData, "resource_media_id") || null,
-    category_fr: getText(formData, "category_fr"), category_en: getText(formData, "category_en"),
-    module_fr: getText(formData, "module_fr"), module_en: getText(formData, "module_en"),
-    topic_fr: getText(formData, "topic_fr"), topic_en: getText(formData, "topic_en"),
-    competency_fr: getText(formData, "competency_fr"), competency_en: getText(formData, "competency_en"),
+    category_fr: getText(formData, "category_fr"),
+    module_fr: getText(formData, "module_fr"),
+    topic_fr: getText(formData, "topic_fr"),
+    competency_fr: getText(formData, "competency_fr"),
     display_order: getOrder(formData), is_published: isChecked(formData, "is_published"),
   });
   if (!parsed.success) return { error: "invalid" };
@@ -565,7 +542,10 @@ export async function saveLearningResourceAction(_state: AdminActionState, formD
   }
   const query = id
     ? supabase.from("course_resources").update({ ...values, updated_at: new Date().toISOString() }).eq("id", id)
-    : supabase.from("course_resources").insert(values);
+    : supabase.from("course_resources").insert({
+      ...values,
+      title_en: "",
+    });
   const { error } = await query.select("id").single();
   if (error) return { error: error.message };
   if (previousMediaId && previousMediaId !== values.resource_media_id) await removeUnusedLearningFile(supabase, previousMediaId);
@@ -588,9 +568,9 @@ export async function deleteLearningResourceAction(formData: FormData) {
 export async function saveCertificationAction(_state: AdminActionState, formData: FormData): Promise<AdminActionState> {
   await requireAdmin();
   const parsed = certificationSchema.safeParse({
-    id: getOptionalId(formData), title_fr: getText(formData, "title_fr"), title_en: getText(formData, "title_en"),
-    issuer_fr: getText(formData, "issuer_fr"), issuer_en: getText(formData, "issuer_en"),
-    description_fr: getText(formData, "description_fr"), description_en: getText(formData, "description_en"),
+    id: getOptionalId(formData), title_fr: getText(formData, "title_fr"),
+    issuer_fr: getText(formData, "issuer_fr"),
+    description_fr: getText(formData, "description_fr"),
     obtained_on: getText(formData, "obtained_on") || null, verification_url: getText(formData, "verification_url") || null,
     certificate_media_id: getText(formData, "certificate_media_id") || null,
     display_order: getOrder(formData), is_visible: isChecked(formData, "is_public"),
@@ -607,7 +587,12 @@ export async function saveCertificationAction(_state: AdminActionState, formData
   const certificationValues = { ...certificationFields, title: certificationFields.title_fr, issuer: certificationFields.issuer_fr, description: certificationFields.description_fr, content_type: "certification", publication_status: is_visible ? "published" : "draft", is_visible };
   const query = id
     ? supabase.from("portfolio_certifications").update({ ...certificationValues, updated_at: new Date().toISOString() }).eq("id", id)
-    : supabase.from("portfolio_certifications").insert(certificationValues);
+    : supabase.from("portfolio_certifications").insert({
+      ...certificationValues,
+      title_en: "",
+      issuer_en: "",
+      description_en: "",
+    });
   const { error } = await query.select("id").single();
   if (error) return { error: error.message };
   if (previousMediaId && previousMediaId !== values.certificate_media_id) await removeUnusedLearningFile(supabase, previousMediaId);

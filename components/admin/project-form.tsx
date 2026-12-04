@@ -26,13 +26,9 @@ export function ProjectForm({ project, links = [], linksEnabled = false }: { pro
         <label className="admin-field"><span>{copy.projectTitle}</span><input name="title" defaultValue={project?.title ?? ""} maxLength={120} required /></label>
         <label className="admin-field"><span>{copy.slug}</span><input name="slug" defaultValue={project?.slug ?? ""} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxLength={80} required /></label>
         <label className="admin-field"><span>{copy.categoryFr}</span><input name="category_fr" defaultValue={project?.category_fr ?? ""} maxLength={180} /></label>
-        <label className="admin-field"><span>{copy.categoryEn}</span><input name="category_en" defaultValue={project?.category_en ?? ""} maxLength={180} /></label>
         <label className="admin-field admin-field-full"><span>{copy.descriptionFr}</span><textarea name="description_fr" defaultValue={project?.description_fr ?? ""} rows={3} maxLength={1500} /></label>
-        <label className="admin-field admin-field-full"><span>{copy.descriptionEn}</span><textarea name="description_en" defaultValue={project?.description_en ?? ""} rows={3} maxLength={1500} /></label>
         <label className="admin-field"><span>{copy.statusFr}</span><input name="status_fr" defaultValue={project?.status_fr ?? ""} maxLength={300} /></label>
-        <label className="admin-field"><span>{copy.statusEn}</span><input name="status_en" defaultValue={project?.status_en ?? ""} maxLength={300} /></label>
         <label className="admin-field admin-field-full"><span>{copy.detailFr}</span><textarea name="detail_fr" defaultValue={project?.detail_fr ?? ""} rows={4} maxLength={5000} /></label>
-        <label className="admin-field admin-field-full"><span>{copy.detailEn}</span><textarea name="detail_en" defaultValue={project?.detail_en ?? ""} rows={4} maxLength={5000} /></label>
         <MediaPathField name="cover_path" label={copy.coverPath} value={project?.cover_path ?? ""} accept="image/jpeg,image/png,image/webp,image/avif" />
         <MediaPathField name="video_path" label={copy.videoPath} value={project?.video_path ?? ""} accept="video/mp4" />
         <label className="admin-field admin-field-full"><span>{copy.galleryPaths}</span><textarea name="gallery_paths" defaultValue={project?.gallery_paths.join("\n") ?? ""} rows={4} maxLength={16000} /></label>

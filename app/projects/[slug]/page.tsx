@@ -135,7 +135,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   if (cmsProjects && !cmsProject) notFound();
   if (cmsProject) {
     const title = `${cmsProject.title} — SAËR`;
-    const description = locale === "fr" ? cmsProject.description_fr : cmsProject.description_en;
+    const description = locale === "fr" ? cmsProject.description_fr : cmsProject.description_en || cmsProject.description_fr;
     return {
       title,
       description,
@@ -171,7 +171,12 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       imageDimensions: cmsProject.cover_path === existingProject?.image ? existingProject?.imageDimensions : undefined,
       localizedCopy: {
         fr: { category: cmsProject.category_fr, description: cmsProject.description_fr, detail: cmsProject.detail_fr, status: cmsProject.status_fr },
-        en: { category: cmsProject.category_en, description: cmsProject.description_en, detail: cmsProject.detail_en, status: cmsProject.status_en },
+        en: {
+          category: cmsProject.category_en || cmsProject.category_fr,
+          description: cmsProject.description_en || cmsProject.description_fr,
+          detail: cmsProject.detail_en || cmsProject.detail_fr,
+          status: cmsProject.status_en || cmsProject.status_fr,
+        },
       },
       gallery: cmsProject.galleryUrls,
       links: projectLinks,

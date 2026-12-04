@@ -63,9 +63,9 @@ export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolio
       image: project.coverUrl ?? undefined,
       imageFit: ["dakar-2026", "toktok", "digijef-agency", "ndaje"].includes(project.slug) ? "contain" : undefined,
       video: project.videoUrl ?? undefined,
-      category: locale === "fr" ? project.category_fr : project.category_en,
-      description: locale === "fr" ? project.description_fr : project.description_en,
-      status: locale === "fr" ? project.status_fr : project.status_en,
+      category: locale === "fr" ? project.category_fr : project.category_en || project.category_fr,
+      description: locale === "fr" ? project.description_fr : project.description_en || project.description_fr,
+      status: locale === "fr" ? project.status_fr : project.status_en || project.status_fr,
       externalLinks: project.externalLinks,
     }))
     : fallbackProjects.map((project) => {

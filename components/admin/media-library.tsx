@@ -63,7 +63,6 @@ function MediaUploader({ projects }: { projects: PortfolioProject[] }) {
         <small>{copy.fileTypes}</small>
       </label>
       <label className="admin-field"><span>{copy.alternativeFr}</span><input name="alt_fr" maxLength={300} /></label>
-      <label className="admin-field"><span>{copy.alternativeEn}</span><input name="alt_en" maxLength={300} /></label>
       <label className="admin-field">
         <span>{copy.associateProject}</span>
         <select name="project_slug" defaultValue="">
@@ -113,7 +112,6 @@ function MediaReplaceControl({ media }: { media: MediaItem }) {
 }
 
 function CopyPathButton({ path }: { path: string }) {
-  const { locale } = useLocale();
   const [copied, setCopied] = useState(false);
 
   return (
@@ -125,7 +123,7 @@ function CopyPathButton({ path }: { path: string }) {
         setCopied(true);
       }}
     >
-      {copied ? (locale === "fr" ? "Copié" : "Copied") : adminCopy[locale].copyPath}
+      {copied ? "Copié" : "Copier le chemin"}
     </button>
   );
 }
@@ -143,19 +141,18 @@ function MediaCard({ media, projects }: { media: MediaItem; projects: PortfolioP
         {image ? (
           // The Supabase Storage hostname is configured at runtime, not at build time.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={media.publicUrl} alt={locale === "fr" ? media.alt_fr : media.alt_en} loading="lazy" />
+          <img src={media.publicUrl} alt={media.alt_fr} loading="lazy" />
         ) :
-          video ? <video src={media.publicUrl} controls preload="metadata">{locale === "fr" ? "Votre navigateur ne lit pas cette vidéo." : "Your browser cannot play this video."}</video> :
+          video ? <video src={media.publicUrl} controls preload="metadata">Votre navigateur ne peut pas lire cette vidéo.</video> :
             <a href={media.publicUrl} target="_blank" rel="noreferrer">{media.mime_type === "application/pdf" ? "PDF" : media.mime_type}</a>}
       </div>
       <form className="admin-media-form" action={action}>
         <input type="hidden" name="id" value={media.id} />
         <p className="admin-media-name">{media.original_name}</p>
         <MediaReplaceControl media={media} />
-        <p className="admin-media-meta">{copy.fileSize}: {(media.size_bytes / 1024 / 1024).toFixed(2)} MB · {media.mime_type}</p>
+        <p className="admin-media-meta">{copy.fileSize} : {(media.size_bytes / 1024 / 1024).toFixed(2)} Mo · {media.mime_type}</p>
         <p className="admin-media-path"><code>{media.path}</code> <CopyPathButton path={media.path} /></p>
         <label className="admin-field"><span>{copy.alternativeFr}</span><input name="alt_fr" defaultValue={media.alt_fr} maxLength={300} /></label>
-        <label className="admin-field"><span>{copy.alternativeEn}</span><input name="alt_en" defaultValue={media.alt_en} maxLength={300} /></label>
         <label className="admin-field">
           <span>{copy.associateProject}</span>
           <select name="project_slug" defaultValue={media.project_slug ?? ""}>

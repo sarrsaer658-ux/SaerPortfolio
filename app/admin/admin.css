@@ -281,6 +281,21 @@
   padding: 22px;
 }
 
+.admin-learning-form {
+  grid-template-columns: 1fr;
+}
+
+.admin-learning-group {
+  display: grid;
+  gap: 18px;
+}
+
+.admin-learning-group h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+}
+
 .admin-panel.admin-form-grid {
   margin-bottom: 18px;
 }

@@ -85,18 +85,18 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
     description: messages.about.experienceDescription,
   }];
   const services = cmsServices?.length
-    ? cmsServices.map((service) => ({ title: locale === "fr" ? service.title_fr : service.title_en, description: locale === "fr" ? service.description_fr : service.description_en }))
+    ? cmsServices.map((service) => ({ title: locale === "fr" ? service.title_fr : service.title_en || service.title_fr, description: locale === "fr" ? service.description_fr : service.description_en || service.description_fr }))
     : messages.services.items;
   const recentProjects: RecentProject[] = cmsRecentProjects
     ? cmsRecentProjects.map((project, index) => ({
       title: project.title,
-      category: locale === "fr" ? project.category_fr : project.category_en,
+      category: locale === "fr" ? project.category_fr : project.category_en || project.category_fr,
       image: project.coverUrl ?? undefined,
       video: project.videoUrl ?? undefined,
       imageFit: ["dakar-2026", "ndaje"].includes(project.slug) ? "contain" : undefined,
       wide: index === 0,
       href: `/projects/${project.slug}`,
-      description: locale === "fr" ? project.description_fr : project.description_en,
+      description: locale === "fr" ? project.description_fr : project.description_en || project.description_fr,
       externalLinks: project.externalLinks,
     }))
     : fallbackRecentProjects.map((project) => ({
