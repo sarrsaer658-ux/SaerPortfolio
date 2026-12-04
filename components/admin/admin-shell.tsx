@@ -17,6 +17,8 @@ const navigation = [
   { href: "/admin/settings", key: "settings" },
 ] as const;
 
+const publicPortfolioUrl = "https://saer-sarr.vercel.app";
+
 export function AdminShell({ email, children }: { email: string; children: React.ReactNode }) {
   const { locale } = useLocale();
   const copy = adminCopy[locale];
@@ -42,7 +44,7 @@ export function AdminShell({ email, children }: { email: string; children: React
           ))}
         </nav>
         <div className="admin-sidebar-footer">
-            <Link href="/" target="_blank" rel="noopener noreferrer">{copy.portfolio} ↗</Link>
+            <Link href={publicPortfolioUrl} target="_blank" rel="noopener noreferrer">{copy.portfolio} ↗</Link>
           <span className="admin-user-email">{email}</span>
           <form action={signOutAction}>
             <button className="admin-text-button" type="submit">{copy.logout}</button>
@@ -72,7 +74,7 @@ export function AdminConfigNotice() {
         <Link className="admin-login-brand" href="/">SAËR</Link>
         <h1 id="admin-config-title">{copy.configureTitle}</h1>
         <p>{copy.configureBody}</p>
-        <Link className="admin-button" href="/">{copy.portfolio}</Link>
+        <Link className="admin-button" href={publicPortfolioUrl}>{copy.portfolio}</Link>
       </section>
     </main>
   );
