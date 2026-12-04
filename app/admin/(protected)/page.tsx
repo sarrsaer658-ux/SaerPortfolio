@@ -36,7 +36,7 @@ export default async function AdminDashboardPage() {
             <p className="admin-analytics-eyebrow">ANALYTIQUE</p>
             <h2 id="admin-analytics-title">Visites du portfolio</h2>
           </div>
-          <span className="admin-status">14 derniers jours · {pageViews?.total ?? "—"} visites</span>
+          <span className="admin-status">14 derniers jours · {pageViews?.total ?? "—"} {pageViews?.total === 1 ? "visite" : "visites"}</span>
         </div>
         {!pageViews ? (
           <p>La mesure des visites n’est pas encore disponible.</p>
@@ -45,8 +45,9 @@ export default async function AdminDashboardPage() {
             <div className="admin-visit-chart" role="img" aria-label={`Visites quotidiennes sur 14 jours, ${pageViews.total} au total`}>
               {pageViews.days.map(({ date, views }) => {
                 const height = views === 0 ? 4 : Math.max(12, (views / maxPageViews) * 100);
+                const visitLabel = views === 1 ? "visite" : "visites";
                 return (
-                  <div className="admin-visit-day" key={date} title={`${date} · ${views} visites`}>
+                  <div className="admin-visit-day" key={date} title={`${date} · ${views} ${visitLabel}`}>
                     <span className="admin-visit-bar" style={{ height: `${height}%` }} />
                     <small>{new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`))}</small>
                   </div>
