@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      {
+        source: "/sarr",
+        destination: "/admin/login",
+        permanent: false,
+      },
+    ];
+  },
   devIndicators: false,
   experimental: {
     agentFeedback: true,
