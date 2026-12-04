@@ -6,15 +6,15 @@ import { adminCopy } from "@/components/admin/admin-copy";
 import { signOutAction } from "@/app/admin/actions";
 
 const navigation = [
-  { href: "/admin", key: "dashboard" },
-  { href: "/admin/projects", key: "projects" },
-  { href: "/admin/services", key: "services" },
-  { href: "/admin/about", key: "about" },
-  { href: "/admin/media", key: "media" },
-  { href: "/admin/resources", key: "resources" },
-  { href: "/admin/certifications", key: "certifications" },
-  { href: "/admin/profile", key: "profileStatus" },
-  { href: "/admin/settings", key: "settings" },
+  { href: "/sarr/dashboard", key: "dashboard" },
+  { href: "/sarr/projects", key: "projects" },
+  { href: "/sarr/services", key: "services" },
+  { href: "/sarr/about", key: "about" },
+  { href: "/sarr/media", key: "media" },
+  { href: "/sarr/resources", key: "resources" },
+  { href: "/sarr/certifications", key: "certifications" },
+  { href: "/sarr/profile", key: "profileStatus" },
+  { href: "/sarr/settings", key: "settings" },
 ] as const;
 
 const publicPortfolioUrl = "https://saer-sarr.vercel.app";
@@ -37,7 +37,7 @@ export function AdminShell({ email, children }: { email: string; children: React
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <Link className="admin-brand" href="/admin">{copy.title}<span>SAËR</span></Link>
+        <Link className="admin-brand" href="/sarr/dashboard">{copy.title}<span>SAËR</span></Link>
         <nav className="admin-navigation" aria-label={copy.title}>
           {navigation.map(({ href, key }) => (
             <Link href={href} key={href}>{copy[key]}</Link>

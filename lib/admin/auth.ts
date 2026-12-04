@@ -30,6 +30,6 @@ export async function getAuthenticatedAdmin() {
 
 export async function requireAdmin() {
   const admin = await getAuthenticatedAdmin();
-  if (!admin) redirect("/admin/login");
+  if (!admin) redirect("/sarr");
   return admin;
 }

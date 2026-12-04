@@ -25,8 +25,8 @@ export default async function AdminDashboardPage() {
     <>
       <AdminPageHeading title={copy.dashboard} description={copy.dashboardIntro} />
       <section className="admin-stat-grid" aria-label={copy.dashboard}>
-        <Link className="admin-stat-card" href="/admin/projects"><span>{copy.projectsCount}</span><strong>{stats.projects}</strong></Link>
-        <Link className="admin-stat-card" href="/admin/services"><span>{copy.servicesCount}</span><strong>{stats.services}</strong></Link>
+        <Link className="admin-stat-card" href="/sarr/projects"><span>{copy.projectsCount}</span><strong>{stats.projects}</strong></Link>
+        <Link className="admin-stat-card" href="/sarr/services"><span>{copy.servicesCount}</span><strong>{stats.services}</strong></Link>
         <article className="admin-stat-card"><span>{copy.messagesCount}</span><strong>—</strong><small>{copy.noMessages}</small></article>
         <article className="admin-stat-card"><span>{copy.latestChange}</span><strong className="admin-stat-date">{lastUpdated}</strong></article>
       </section>

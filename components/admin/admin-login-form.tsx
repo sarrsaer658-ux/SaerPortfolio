@@ -28,7 +28,7 @@ export function AdminLoginForm() {
         </label>
         {state.error && (
           <p className="admin-form-error" role="alert">
-            {state.error === "invalid" ? copy.invalidInput : state.error === "not-admin" ? copy.loginRequired : copy.loginError}
+            {state.error === "invalid" ? copy.invalidInput : state.error === "not-admin" ? copy.loginRequired : state.error === "locked" ? copy.loginLocked : copy.loginError}
           </p>
         )}
         <button className="admin-button" type="submit" disabled={pending}>

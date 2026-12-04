@@ -8,6 +8,6 @@ export const instant = false;
 export default async function AdminProtectedLayout({ children }: { children: React.ReactNode }) {
   if (!isSupabaseConfigured()) return <AdminConfigNotice />;
   const admin = await getAuthenticatedAdmin();
-  if (!admin) redirect("/admin/login");
+  if (!admin) redirect("/sarr");
   return <AdminShell email={admin.email}>{children}</AdminShell>;
 }

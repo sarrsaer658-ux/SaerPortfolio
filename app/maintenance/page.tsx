@@ -13,6 +13,6 @@ export default async function MaintenancePage() {
     <p className="eyebrow">SAËR · {fr ? "QUELQUES INSTANTS" : "BACK SOON"}</p>
     <h1>{fr ? "Le portfolio se refait une beauté." : "The portfolio is getting a refresh."}</h1>
     <p>{fr ? "Le site sera de retour très bientôt. Merci pour votre patience." : "The site will be back shortly. Thank you for your patience."}</p>
-    <Link href="/admin/login">{fr ? "Accès administrateur" : "Administrator access"}</Link>
+    <Link href="/sarr">{fr ? "Accès administrateur" : "Administrator access"}</Link>
   </main>;
 }

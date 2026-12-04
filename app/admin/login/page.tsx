@@ -9,6 +9,6 @@ export const instant = false;
 export default async function AdminLoginPage() {
   if (!isSupabaseConfigured()) return <AdminConfigNotice />;
   const admin = await getAuthenticatedAdmin();
-  if (admin) redirect("/admin");
+  if (admin) redirect("/sarr/dashboard");
   return <AdminLoginForm />;
 }

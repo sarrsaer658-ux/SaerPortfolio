@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { Fragment, useActionState, useMemo, useState } from "react";
 import { AttachmentUpload } from "@/components/admin/attachment-upload";
 import { deleteLearningResourceAction, saveLearningResourceAction } from "@/app/admin/actions";
 import type { PortfolioLearningResource } from "@/lib/portfolio-types";
@@ -34,13 +34,56 @@ function ResourceForm({ item }: { item?: PortfolioLearningResource }) {
 }
 
 export function LearningEditor({ resources }: { resources: PortfolioLearningResource[] }) {
-  return <div className="admin-editor-list">
-    <details className="admin-editor"><summary>Ajouter un cours ou une ressource<span className="admin-status">＋</span></summary><ResourceForm /></details>
-    {resources.map((resource) => <details className="admin-editor" key={resource.id}>
-      <summary>{resource.title_fr}<span className={`admin-status${resource.is_published ? " is-published" : ""}`}>{resource.is_published ? "Publique" : "Brouillon"}</span></summary>
-      <ResourceForm item={resource} />
-      <form className="admin-delete-form" action={deleteLearningResourceAction}><input type="hidden" name="id" value={resource.id} /><button className="admin-danger-button" type="submit">Supprimer</button></form>
-    </details>)}
-    {!resources.length && <p className="admin-empty">Aucun cours ni ressource pour le moment.</p>}
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("all");
+  const [publication, setPublication] = useState("all");
+  const [type, setType] = useState("all");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const categories = useMemo(() => [...new Set(resources.map((item) => item.category_fr.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")), [resources]);
+  const filteredResources = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase("fr");
+    return resources.filter((resource) => {
+      const searchable = [resource.title_fr, resource.description_fr, resource.category_fr, resource.module_fr, resource.topic_fr, resource.competency_fr].join(" ").toLocaleLowerCase("fr");
+      return (!normalizedQuery || searchable.includes(normalizedQuery)) &&
+        (category === "all" || resource.category_fr === category) &&
+        (publication === "all" || (publication === "published") === resource.is_published) &&
+        (type === "all" || resource.resource_type === type);
+    });
+  }, [resources, query, category, publication, type]);
+
+  return <div className="admin-resource-manager">
+    <details className="admin-editor admin-resource-add"><summary>Ajouter un cours ou une ressource<span className="admin-status">＋</span></summary><ResourceForm /></details>
+    <section className="admin-resource-panel" aria-labelledby="resources-table-title">
+      <div className="admin-resource-toolbar">
+        <div><h2 id="resources-table-title">Toutes les ressources</h2><p>{filteredResources.length} résultat{filteredResources.length > 1 ? "s" : ""} sur {resources.length}</p></div>
+        <label className="admin-resource-search"><span>Rechercher</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Titre, module, compétence…" /></label>
+        <label className="admin-resource-filter"><span>Catégorie</span><select value={category} onChange={(event) => setCategory(event.target.value)}><option value="all">Toutes</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+        <label className="admin-resource-filter"><span>Publication</span><select value={publication} onChange={(event) => setPublication(event.target.value)}><option value="all">Tous les statuts</option><option value="published">Publiées</option><option value="draft">Brouillons</option></select></label>
+        <label className="admin-resource-filter"><span>Type</span><select value={type} onChange={(event) => setType(event.target.value)}><option value="all">Tous les types</option><option value="file">Document</option><option value="link">Lien externe</option></select></label>
+      </div>
+      <div className="admin-resource-table-scroll">
+        <table className="admin-resource-table">
+          <caption className="admin-visually-hidden">Liste filtrable des cours et documents de formation</caption>
+          <thead><tr><th scope="col">Ressource</th><th scope="col">Catégorie</th><th scope="col">Module / thématique</th><th scope="col">Type</th><th scope="col">Statut</th><th scope="col"><span className="admin-visually-hidden">Actions</span></th></tr></thead>
+          <tbody>
+            {filteredResources.map((resource) => <Fragment key={resource.id}>
+              <tr key={resource.id}>
+                <th scope="row"><span className="admin-resource-title">{resource.title_fr}</span><small>{resource.competency_fr || resource.description_fr || "Sans description"}</small></th>
+                <td>{resource.category_fr || "—"}</td>
+                <td>{[resource.module_fr, resource.topic_fr].filter(Boolean).join(" · ") || "—"}</td>
+                <td>{resource.resource_type === "file" ? "Document" : "Lien externe"}</td>
+                <td><span className={`admin-status${resource.is_published ? " is-published" : ""}`}>{resource.is_published ? "Publiée" : "Brouillon"}</span></td>
+                <td className="admin-resource-actions">
+                  <button className="admin-resource-edit" type="button" aria-expanded={editingId === resource.id} onClick={() => setEditingId(editingId === resource.id ? null : resource.id)}>{editingId === resource.id ? "Fermer" : "Modifier"}</button>
+                  <form action={deleteLearningResourceAction}><input type="hidden" name="id" value={resource.id} /><button className="admin-resource-delete" type="submit" aria-label={`Supprimer ${resource.title_fr}`}>Supprimer</button></form>
+                </td>
+              </tr>
+              {editingId === resource.id && <tr key={`${resource.id}-edit`} className="admin-resource-edit-row"><td colSpan={6}><ResourceForm item={resource} /></td></tr>}
+            </Fragment>)}
+            {!filteredResources.length && <tr><td className="admin-resource-no-results" colSpan={6}>{resources.length ? "Aucune ressource ne correspond à ces critères." : "Aucune ressource enregistrée pour le moment."}</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>;
 }

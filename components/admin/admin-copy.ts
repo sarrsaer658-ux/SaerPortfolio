@@ -27,6 +27,7 @@ const frenchAdminCopy = {
   signIn: "Se connecter",
   loading: "Chargement…",
   loginError: "Connexion refusée. Vérifiez vos identifiants et vos droits d’administration.",
+  loginLocked: "Trop de tentatives. L’accès est bloqué pendant 5 minutes. Réessayez ensuite.",
   loginRequired: "Votre compte ne dispose pas des droits d’administration.",
   invalidInput: "Certains champs sont invalides. Vérifiez les informations saisies.",
   dashboardIntro: "Gérez le contenu de votre portfolio.",

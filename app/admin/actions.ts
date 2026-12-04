@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin/auth";
 import type { AdminActionState } from "@/lib/admin/actions-state";
 import { createSupabaseActionClient } from "@/lib/supabase/server";
+import { clearAdminLoginFailures, isAdminLoginLocked, recordAdminLoginFailure } from "@/lib/admin/login-rate-limit";
 
 const projectSchema = z.object({
   id: z.string().uuid().optional(),
@@ -166,9 +168,14 @@ export async function signInAction(
 
   if (!credentials.success) return { error: "invalid" };
 
+  const requestHeaders = await headers();
+  const clientIp = requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const loginKey = clientIp || `unknown:${credentials.data.email.toLowerCase()}`;
+  if (isAdminLoginLocked(loginKey)) return { error: "locked" };
+
   const supabase = await createSupabaseActionClient();
   const { error: signInError } = await supabase.auth.signInWithPassword(credentials.data);
-  if (signInError) return { error: "credentials" };
+  if (signInError) return { error: recordAdminLoginFailure(loginKey) ? "locked" : "credentials" };
 
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError) throw new Error(`Could not verify the signed-in user: ${userError.message}`);
@@ -184,17 +191,18 @@ export async function signInAction(
   if (!admin) {
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) throw new Error(`Could not end the unauthorised session: ${signOutError.message}`);
-    return { error: "not-admin" };
+    return { error: recordAdminLoginFailure(loginKey) ? "locked" : "not-admin" };
   }
 
-  redirect("/admin");
+  clearAdminLoginFailures(loginKey);
+  redirect("/sarr/dashboard");
 }
 
 export async function signOutAction() {
   const supabase = await createSupabaseActionClient();
   const { error } = await supabase.auth.signOut();
   if (error) throw new Error(`Could not sign out: ${error.message}`);
-  redirect("/admin/login");
+  redirect("/sarr");
 }
 
 export async function saveProjectAction(
