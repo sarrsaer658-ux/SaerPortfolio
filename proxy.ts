@@ -35,8 +35,11 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const isAdminRoute = pathname.startsWith("/admin") || pathname.startsWith("/api/admin");
   if (isAdminRoute) {
-    const { error } = await supabase.auth.getClaims();
-    if (error) throw new Error(`Could not refresh the Supabase session: ${error.message}`);
+    const hasAuthCookie = request.cookies.getAll().some(({ name }) => name.includes("-auth-token"));
+    if (hasAuthCookie) {
+      const { error } = await supabase.auth.getClaims();
+      if (error) throw new Error(`Could not refresh the Supabase session: ${error.message}`);
+    }
     return response;
   }
 
