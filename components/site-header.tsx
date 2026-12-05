@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/brand-logo";
 import { useLocale } from "@/components/locale-provider";
 
@@ -10,6 +10,7 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const { locale, messages, setLocale } = useLocale();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const navigation = [
     { href: "/about", label: messages.common.about },
     { href: "/services", label: messages.common.services },
@@ -33,8 +34,15 @@ export default function SiteHeader() {
     return pathname === href || (href === "/projects" && pathname.startsWith("/projects/"));
   }
 
+  useEffect(() => {
+    const updateScrollState = () => setIsScrolled(window.scrollY > 12);
+    updateScrollState();
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, []);
+
   return (
-    <header className="site-header">
+    <header className={`site-header${isScrolled ? " is-scrolled" : ""}`}>
       <Link className="brand" href="/" aria-label={messages.common.homeLabel}>
         <BrandLogo className="brand-mark" />
       </Link>
@@ -46,6 +54,7 @@ export default function SiteHeader() {
         ))}
       </nav>
       <div className="header-actions">
+        <Link className="header-contact" href="/contact">{messages.common.contactCta}<span aria-hidden="true">↗</span></Link>
         <button
           className="mobile-menu-toggle"
           type="button"

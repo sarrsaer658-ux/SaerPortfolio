@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { useLocale } from "@/components/locale-provider";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
@@ -167,7 +167,7 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
           <p className="project-rail-hint">{locale === "fr" ? "Faites glisser pour parcourir" : "Drag to explore"}<span aria-hidden="true">→</span></p>
           <div className="project-track" tabIndex={0} aria-label={messages.home.projectRailLabel}>
             {recentProjects.map((project, index) => (
-              <article className={`project-card ${project.wide ? "project-card-wide" : ""}${project.imageFit === "contain" ? " project-card-dakar" : ""} reveal`} key={project.title}>
+              <article className={`project-card ${project.wide ? "project-card-wide" : ""}${project.imageFit === "contain" ? " project-card-contain" : ""} reveal`} key={project.title} style={{ "--project-order": index } as CSSProperties}>
                 <Link href={project.href ?? "/projects"} className="project-card-main">
                 <div className="project-preview">
                   {project.video ? (
