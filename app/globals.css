@@ -143,7 +143,7 @@ img { object-fit: cover; }
 .project-preview { position: relative; height: 390px; overflow: hidden; border-radius: 5px; background: var(--beige); }
 .project-card-wide .project-preview { height: 490px; }
 .project-preview img { transition: transform .6s var(--ease); }
-.project-preview img.project-card-upload-image { width: 100%; height: 100%; }
+.project-preview img.project-card-upload-image { display: block; width: 100%; height: 100%; object-fit: cover; }
 .project-card-dakar .project-preview { background: var(--logo-surface); }
 .project-preview img.project-logo-image { object-fit: contain; padding: 28px; background: transparent; }
 .project-card:hover .project-preview img { transform: scale(1.025); }

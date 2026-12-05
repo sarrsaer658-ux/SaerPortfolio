@@ -15,6 +15,7 @@ type RecentProject = {
   title: string;
   category: string;
   image?: string;
+  fallbackImage?: string;
   imageFit?: "contain";
   video?: string;
   wide: boolean;
@@ -91,7 +92,10 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
     ? cmsRecentProjects.map((project, index) => ({
       title: project.title,
       category: locale === "fr" ? project.category_fr : project.category_en || project.category_fr,
-      image: project.coverUrl ?? undefined,
+      image: project.slug === "dakar-2026" && project.coverUrl?.endsWith("/dakar-2026/logo-dakar-2026.png")
+        ? "/projects/dakar-2026/logo-officiel-transparent.png"
+        : project.coverUrl ?? undefined,
+      fallbackImage: project.slug === "dakar-2026" ? "/projects/dakar-2026/logo-officiel-transparent.png" : undefined,
       video: project.videoUrl ?? undefined,
       imageFit: project.cover_fit === "contain" ? "contain" : undefined,
       wide: index === 0,
@@ -174,11 +178,34 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
                     <video className="project-video" src={project.video} muted loop playsInline preload="none" aria-hidden="true" onPointerEnter={(event) => { void event.currentTarget.play().catch(() => undefined); }} onPointerLeave={(event) => event.currentTarget.pause()} />
                   ) : project.image ? (
                     project.image.startsWith("/") ? (
-                      <Image src={project.image} alt="" fill sizes="(max-width: 640px) 100vw, 50vw" className={project.imageFit === "contain" ? "project-logo-image" : undefined} unoptimized={project.imageFit === "contain"} />
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={project.image}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className={`project-card-upload-image${project.imageFit === "contain" ? " project-logo-image" : ""}`}
+                        onError={(event) => {
+                          if (project.fallbackImage && event.currentTarget.getAttribute("src") !== project.fallbackImage) {
+                            event.currentTarget.src = project.fallbackImage;
+                          }
+                        }}
+                      />
                     ) : (
                       // Uploaded media is served from the configured Supabase project.
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={project.image} alt="" className={`project-card-upload-image${project.imageFit === "contain" ? " project-logo-image" : ""}`} />
+                      <img
+                        src={project.image}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className={`project-card-upload-image${project.imageFit === "contain" ? " project-logo-image" : ""}`}
+                        onError={(event) => {
+                          if (project.fallbackImage && event.currentTarget.getAttribute("src") !== project.fallbackImage) {
+                            event.currentTarget.src = project.fallbackImage;
+                          }
+                        }}
+                      />
                     )
                   ) : null}
                 </div>
