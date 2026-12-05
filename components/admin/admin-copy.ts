@@ -37,7 +37,7 @@ const frenchAdminCopy = {
   noMessages: "Consultez la boîte de réception du formulaire.",
   latestChange: "Dernière modification",
   notAvailable: "Non disponible",
-  projectIntro: "Gérez les projets affichés sur le portfolio.",
+  projectIntro: "Enregistrez puis cochez « Publier ce projet » pour l’afficher sur le portfolio. Pour l’accueil, cochez aussi « Afficher dans les projets récents ».",
   projectLinksTitle: "Liens du projet",
   projectLinksIntro: "Regroupez les sites, maquettes et ressources de cette réalisation.",
   projectLinksPending: "La gestion des liens est momentanément indisponible. Réessayez plus tard.",

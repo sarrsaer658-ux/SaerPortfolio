@@ -42,6 +42,14 @@ export function ProjectForm({ project, links = [], linksEnabled = false }: { pro
         {state.success && <p className="admin-form-success admin-field-full" role="status">{copy.saveSuccess}</p>}
         <div className="admin-form-actions admin-field-full">
           <button className="admin-button" type="submit" disabled={pending}>{pending ? copy.loading : copy.save}</button>
+          {project?.is_published && (
+            <a className="admin-text-button" href={`/projects/${encodeURIComponent(project.slug)}`} target="_blank" rel="noopener noreferrer">
+              Voir sur le portfolio ↗
+            </a>
+          )}
+          {project && !project.is_published && (
+            <span className="admin-project-preview-note">Brouillon : ce projet reste privé jusqu’à sa publication.</span>
+          )}
         </div>
       </form>
       {project && (

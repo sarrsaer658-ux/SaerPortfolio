@@ -471,6 +471,11 @@
   gap: 12px;
 }
 
+.admin-project-preview-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .admin-delete-form {
   padding: 0 22px 22px;
 }

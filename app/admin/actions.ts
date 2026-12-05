@@ -240,6 +240,16 @@ export async function saveProjectAction(
 
   const { id, ...values } = parsed.data;
   const supabase = await createSupabaseActionClient();
+  let previousSlug: string | null = null;
+  if (id) {
+    const { data: previousProject, error: previousProjectError } = await supabase
+      .from("portfolio_projects")
+      .select("slug")
+      .eq("id", id)
+      .maybeSingle();
+    if (previousProjectError) return { error: previousProjectError.message };
+    previousSlug = previousProject?.slug ?? null;
+  }
   const query = id
     ? supabase.from("portfolio_projects").update({ ...values, updated_at: new Date().toISOString() }).eq("id", id)
     : supabase.from("portfolio_projects").insert({
@@ -275,7 +285,7 @@ export async function saveProjectAction(
   revalidatePath("/");
   revalidatePath("/projects");
   revalidatePath(`/projects/${parsed.data.slug}`);
-  revalidatePath("/admin/projects");
+  if (previousSlug && previousSlug !== parsed.data.slug) revalidatePath(`/projects/${previousSlug}`);
   return { success: "saved" };
 }
 
