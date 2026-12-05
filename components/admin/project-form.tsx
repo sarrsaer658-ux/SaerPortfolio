@@ -9,6 +9,7 @@ import type { PortfolioProject } from "@/lib/portfolio-types";
 import type { PortfolioProjectLink } from "@/lib/portfolio-types";
 import { ProjectLinksEditor } from "@/components/admin/project-links-editor";
 import { MediaPathField } from "@/components/admin/media-path-field";
+import { GalleryMediaEditor } from "@/components/admin/gallery-media-editor";
 
 export function ProjectForm({ project, links = [], linksEnabled = false }: { project?: PortfolioProject; links?: PortfolioProjectLink[]; linksEnabled?: boolean }) {
   const { locale } = useLocale();
@@ -25,13 +26,21 @@ export function ProjectForm({ project, links = [], linksEnabled = false }: { pro
         {project && <input type="hidden" name="id" value={project.id} />}
         <label className="admin-field"><span>{copy.projectTitle}</span><input name="title" defaultValue={project?.title ?? ""} maxLength={120} required /></label>
         <label className="admin-field"><span>{copy.slug}</span><input name="slug" defaultValue={project?.slug ?? ""} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxLength={80} required /></label>
-        <label className="admin-field"><span>{copy.categoryFr}</span><input name="category_fr" defaultValue={project?.category_fr ?? ""} maxLength={180} /></label>
+        <label className="admin-field"><span>{copy.categoryFr}</span><input name="category_fr" defaultValue={project?.category_fr ?? ""} placeholder="Logo, affiche, identité visuelle…" maxLength={180} /></label>
         <label className="admin-field admin-field-full"><span>{copy.descriptionFr}</span><textarea name="description_fr" defaultValue={project?.description_fr ?? ""} rows={3} maxLength={1500} /></label>
         <label className="admin-field"><span>{copy.statusFr}</span><input name="status_fr" defaultValue={project?.status_fr ?? ""} maxLength={300} /></label>
         <label className="admin-field admin-field-full"><span>{copy.detailFr}</span><textarea name="detail_fr" defaultValue={project?.detail_fr ?? ""} rows={4} maxLength={5000} /></label>
         <MediaPathField name="cover_path" label={copy.coverPath} value={project?.cover_path ?? ""} accept="image/jpeg,image/png,image/webp,image/avif" />
+        <label className="admin-field">
+          <span>{copy.coverFit}</span>
+          <select name="cover_fit" defaultValue={project?.cover_fit ?? "cover"}>
+            <option value="cover">{copy.coverFitCover}</option>
+            <option value="contain">{copy.coverFitContain}</option>
+          </select>
+          <small>Les logos restent entiers; les affiches remplissent le cadre.</small>
+        </label>
         <MediaPathField name="video_path" label={copy.videoPath} value={project?.video_path ?? ""} accept="video/mp4" />
-        <label className="admin-field admin-field-full"><span>{copy.galleryPaths}</span><textarea name="gallery_paths" defaultValue={project?.gallery_paths.join("\n") ?? ""} rows={4} maxLength={16000} /></label>
+        <GalleryMediaEditor values={project?.gallery_paths ?? []} />
         <ProjectLinksEditor links={links} enabled={linksEnabled} />
         <label className="admin-field"><span>{copy.order}</span><input name="display_order" type="number" min={0} max={10000} defaultValue={project?.display_order ?? 0} required /></label>
         <div className="admin-checkboxes">

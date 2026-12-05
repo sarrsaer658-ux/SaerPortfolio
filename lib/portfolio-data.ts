@@ -269,11 +269,13 @@ export function getMediaPublicUrl(path: string) {
 function resolveProjectMedia(project: PortfolioProject): PublicPortfolioProject {
   return {
     ...project,
-    coverUrl: project.slug === "dakar-2026"
-      ? "/projects/dakar-2026/logo-officiel-transparent.png"
-      : project.slug === "ndaje"
-        ? "/projects/ndaje/logo.svg"
-        : project.cover_path ? getMediaPublicUrl(project.cover_path) : null,
+    coverUrl: project.cover_path
+      ? getMediaPublicUrl(project.cover_path)
+      : project.slug === "dakar-2026"
+        ? "/projects/dakar-2026/logo-officiel-transparent.png"
+        : project.slug === "ndaje"
+          ? "/projects/ndaje/logo.svg"
+          : null,
     videoUrl: project.video_path ? getMediaPublicUrl(project.video_path) : null,
     galleryUrls: project.gallery_paths.map(getMediaPublicUrl),
   };

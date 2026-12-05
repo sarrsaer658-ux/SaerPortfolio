@@ -180,9 +180,11 @@ img { object-fit: cover; }
 
 .project-list { padding: 80px 0 120px; }
 .portfolio-row { display: grid; grid-template-columns: 54px 1.25fr .75fr; gap: 24px; align-items: center; padding: 48px 0; border-bottom: 1px solid var(--line); }
+.project-list-track .portfolio-row.reveal { transition-delay: calc(var(--creation-order, 0) * 65ms); }
 .portfolio-index { align-self: start; color: var(--muted); font-size: 12px; }
 .portfolio-image { position: relative; height: 380px; overflow: hidden; border-radius: 5px; background: var(--beige); }
 .portfolio-image img.portfolio-upload-image { width: 100%; height: 100%; object-fit: cover; }
+.portfolio-image img.portfolio-upload-image { transition: transform .8s cubic-bezier(.2,.7,.2,1); }
 .portfolio-image img.portfolio-dakar-image { object-fit: contain; padding: 28px; background: var(--logo-surface); }
 .portfolio-copy p:first-child { margin: 0 0 10px; color: var(--accent-text); text-transform: uppercase; letter-spacing: .08em; }
 .portfolio-copy h2 { margin: 0 0 16px; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: 36px; }
@@ -532,6 +534,7 @@ body { font-size: 15px; }
 .portfolio-row { grid-template-columns: 44px minmax(280px, 1fr) minmax(260px, .72fr); gap: clamp(22px, 4vw, 58px); padding: 52px 0; }
 .portfolio-image { height: clamp(280px, 31vw, 440px); border-radius: var(--radius-card); background: var(--surface-raised); transition: box-shadow .4s ease, transform .4s var(--ease); }
 .portfolio-row:hover .portfolio-image { transform: translateY(-4px); box-shadow: var(--shadow-soft); }
+.portfolio-row:hover .portfolio-image img { transform: scale(1.045); }
 .portfolio-copy { display: block; }
 .portfolio-copy p:first-child { font-size: 11px; font-weight: 700; letter-spacing: .12em; }
 .portfolio-copy h2 { font-size: clamp(32px, 4vw, 50px); letter-spacing: -.05em; }
@@ -1044,6 +1047,7 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .project-list-track .portfolio-row.reveal { transition-delay: 0s; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .js-enabled .reveal { opacity: 1; transform: none; }
 }

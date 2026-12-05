@@ -18,6 +18,7 @@ const projectSchema = z.object({
   status_fr: z.string().trim().max(300),
   detail_fr: z.string().trim().max(5000),
   cover_path: z.string().trim().max(500),
+  cover_fit: z.enum(["cover", "contain"]),
   video_path: z.string().trim().max(500),
   gallery_paths: z.array(z.string().max(500)).max(30),
   display_order: z.number().int().min(0).max(10000),
@@ -129,8 +130,9 @@ function getOrder(formData: FormData) {
 }
 
 function getGalleryPaths(formData: FormData) {
-  return getText(formData, "gallery_paths")
-    .split(/\r?\n/)
+  return formData.getAll("gallery_paths")
+    .filter((path): path is string => typeof path === "string")
+    .flatMap((path) => path.split(/\r?\n/))
     .map((path) => path.trim())
     .filter(Boolean);
 }
@@ -219,6 +221,7 @@ export async function saveProjectAction(
     status_fr: getText(formData, "status_fr"),
     detail_fr: getText(formData, "detail_fr"),
     cover_path: getText(formData, "cover_path"),
+    cover_fit: getText(formData, "cover_fit"),
     video_path: getText(formData, "video_path"),
     gallery_paths: getGalleryPaths(formData),
     display_order: getOrder(formData),

@@ -45,6 +45,7 @@ export type Database = {
           detail_fr: string;
           detail_en: string;
           cover_path: string | null;
+          cover_fit: "cover" | "contain";
           video_path: string | null;
           gallery_paths: string[];
           is_published: boolean;
@@ -66,6 +67,7 @@ export type Database = {
           detail_fr?: string;
           detail_en?: string;
           cover_path?: string | null;
+          cover_fit?: "cover" | "contain";
           video_path?: string | null;
           gallery_paths?: string[];
           is_published?: boolean;
@@ -86,6 +88,7 @@ export type Database = {
           detail_fr?: string;
           detail_en?: string;
           cover_path?: string | null;
+          cover_fit?: "cover" | "contain";
           video_path?: string | null;
           gallery_paths?: string[];
           is_published?: boolean;

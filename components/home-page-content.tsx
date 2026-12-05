@@ -93,7 +93,7 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
       category: locale === "fr" ? project.category_fr : project.category_en || project.category_fr,
       image: project.coverUrl ?? undefined,
       video: project.videoUrl ?? undefined,
-      imageFit: ["dakar-2026", "ndaje"].includes(project.slug) ? "contain" : undefined,
+      imageFit: project.cover_fit === "contain" ? "contain" : undefined,
       wide: index === 0,
       href: `/projects/${project.slug}`,
       description: locale === "fr" ? project.description_fr : project.description_en || project.description_fr,

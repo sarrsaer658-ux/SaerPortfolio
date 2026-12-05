@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { useLocale } from "@/components/locale-provider";
 import type { Messages } from "@/components/translations";
 import { BrandLogo } from "@/components/brand-logo";
@@ -61,7 +61,7 @@ export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolio
       title: project.title,
       slug: project.slug,
       image: project.coverUrl ?? undefined,
-      imageFit: ["dakar-2026", "toktok", "digijef-agency", "ndaje"].includes(project.slug) ? "contain" : undefined,
+      imageFit: project.cover_fit === "contain" ? "contain" : undefined,
       video: project.videoUrl ?? undefined,
       category: locale === "fr" ? project.category_fr : project.category_en || project.category_fr,
       description: locale === "fr" ? project.description_fr : project.description_en || project.description_fr,
@@ -94,7 +94,7 @@ export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolio
             );
 
             return (
-              <article className={`portfolio-row portfolio-row-${index % 3} reveal`} key={project.title}>
+              <article className={`portfolio-row portfolio-row-${index % 3} reveal`} key={project.title} style={{ "--creation-order": index } as CSSProperties}>
                 <div className="portfolio-index">{String(index + 1).padStart(2, "0")}</div>
                 <div className="portfolio-image" data-parallax>
                   {project.video ? (

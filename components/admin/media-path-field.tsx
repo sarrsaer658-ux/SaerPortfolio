@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type MediaPathFieldProps = { name: string; label: string; value: string; accept: string };
+type MediaPathFieldProps = { name: string; label: string; value: string; accept: string; inputId?: string };
 
 function getPublicUrl(path: string) {
   if (!path) return "";
@@ -13,7 +13,7 @@ function getPublicUrl(path: string) {
     : "";
 }
 
-export function MediaPathField({ name, label, value, accept }: MediaPathFieldProps) {
+export function MediaPathField({ name, label, value, accept, inputId }: MediaPathFieldProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [path, setPath] = useState(value);
   const [file, setFile] = useState<File | null>(null);
@@ -21,6 +21,7 @@ export function MediaPathField({ name, label, value, accept }: MediaPathFieldPro
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [pending, setPending] = useState(false);
+  const fieldId = inputId ?? `${name}-path`;
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -53,8 +54,8 @@ export function MediaPathField({ name, label, value, accept }: MediaPathFieldPro
 
   return (
     <div className="admin-field admin-media-picker">
-      <label htmlFor={`${name}-path`}>{label}</label>
-      <input id={`${name}-path`} name={name} value={path} onChange={(event) => setPath(event.target.value)} maxLength={500} />
+      <label htmlFor={fieldId}>{label}</label>
+      <input id={fieldId} name={name} value={path} onChange={(event) => setPath(event.target.value)} maxLength={500} />
       <input
         ref={inputRef}
         className="admin-visually-hidden"
