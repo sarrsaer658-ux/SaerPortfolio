@@ -67,7 +67,8 @@ export function LocaleProvider({
 }) {
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const pathname = usePathname();
-  const isAdmin = pathname?.startsWith("/admin") ?? false;
+  // `/sarr` is rewritten to `/admin`; usePathname keeps the public URL.
+  const isAdmin = pathname?.startsWith("/admin") || pathname?.startsWith("/sarr") || false;
   const activeLocale = isAdmin ? "fr" : locale;
   const seoContent = useMemo(() => getSeoContent(activeLocale, pathname, initialProfile), [activeLocale, initialProfile, pathname]);
 

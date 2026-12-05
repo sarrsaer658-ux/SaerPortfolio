@@ -15,7 +15,7 @@ import type {
 export async function getPublicProjects() {
   if (!isSupabaseConfigured()) return null;
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createServerClientForPublicUrl();
   const { data, error } = await supabase
     .from("portfolio_projects")
     .select("*")
@@ -36,7 +36,7 @@ export async function getPublicProjectsWithLinks(): Promise<PublicPortfolioProje
   const projects = await getPublicProjects();
   if (!projects) return null;
   if (!projects.length) return [];
-  const supabase = await createSupabaseServerClient();
+  const supabase = createServerClientForPublicUrl();
   const { data, error } = await supabase
     .from("portfolio_project_links")
     .select("id,project_id,label,link_type,url,display_order,created_at,updated_at")
@@ -52,7 +52,7 @@ export async function getPublicProjectsWithLinks(): Promise<PublicPortfolioProje
 export async function getPublicServices() {
   if (!isSupabaseConfigured()) return null;
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createServerClientForPublicUrl();
   const { data, error } = await supabase
     .from("portfolio_services")
     .select("*")
@@ -66,7 +66,7 @@ export async function getPublicServices() {
 export async function getPublicProfile() {
   if (!isSupabaseConfigured()) return null;
 
-  const supabase = await createSupabaseServerClient();
+  const supabase = createServerClientForPublicUrl();
   const { data, error } = await supabase
     .from("portfolio_profile")
     .select("*")
@@ -109,7 +109,7 @@ export async function getAdminCertifications() {
 
 export async function getPublicLearningResources() {
   if (!isSupabaseConfigured()) return [];
-  const supabase = await createSupabaseServerClient();
+  const supabase = createServerClientForPublicUrl();
   const { data, error } = await supabase.from("course_resources").select("*").eq("is_published", true).order("display_order", { ascending: true });
   if (error) return [];
   const ids = data.flatMap((item) => item.resource_media_id ? [item.resource_media_id] : []);
@@ -143,7 +143,7 @@ export async function getAdminProjectLinks(): Promise<{ links: PortfolioProjectL
 
 export async function getPublicProjectLinks(projectId: string): Promise<PortfolioProjectLink[]> {
   if (!isSupabaseConfigured()) return [];
-  const supabase = await createSupabaseServerClient();
+  const supabase = createServerClientForPublicUrl();
   const { data, error } = await supabase.from("portfolio_project_links").select("*").eq("project_id", projectId).order("display_order", { ascending: true }).order("created_at", { ascending: true });
   if (error && isMissingProjectLinksTable(error)) return [];
   if (error) throw new Error(`Could not load public project links: ${error.message}`);
@@ -262,15 +262,19 @@ export async function getAdminPageViewStats() {
 
 export function getMediaPublicUrl(path: string) {
   if (path.startsWith("/")) return path;
+  if (/^https:\/\//i.test(path)) return path;
   const supabase = createServerClientForPublicUrl();
   return supabase.storage.from("saer-portfolio-media").getPublicUrl(path).data.publicUrl;
 }
 
 function resolveProjectMedia(project: PortfolioProject): PublicPortfolioProject {
+  const coverPath = project.slug === "dakar-2026" && project.cover_path === "dakar-2026/logo-dakar-2026.png"
+    ? "/projects/dakar-2026/logo-officiel-transparent.png"
+    : project.cover_path;
   return {
     ...project,
-    coverUrl: project.cover_path
-      ? getMediaPublicUrl(project.cover_path)
+    coverUrl: coverPath
+      ? getMediaPublicUrl(coverPath)
       : project.slug === "dakar-2026"
         ? "/projects/dakar-2026/logo-officiel-transparent.png"
         : project.slug === "ndaje"

@@ -54,8 +54,9 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
     ? detail.dakar.charterTitle
     : isToktok ? detail.toktok.charterTitle : project.charter?.title ?? "";
   const localizedCopy = project.localizedCopy?.[locale];
-  const projectCategory = localizedCopy?.category ?? projectCopy.type;
-  const projectIntroduction = localizedCopy?.description ?? projectCopy.description;
+  const hasEditorialFallback = project.slug !== "saer";
+  const projectCategory = localizedCopy?.category || (hasEditorialFallback ? projectCopy.type : "");
+  const projectIntroduction = localizedCopy?.description || (hasEditorialFallback ? projectCopy.description : "");
   const projectDetail = localizedCopy?.detail;
   const projectStatus = localizedCopy?.status ?? projectCopy.status;
   const navigationIndex = projectNavigationOrder.findIndex((slug) => slug === project.slug);
@@ -82,10 +83,10 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
           <Link className="project-detail-back" href="/projects">{detail.back}</Link>
           <div className={`project-detail-hero reveal${isDakar ? " project-detail-hero-dakar" : ""}`}>
             <div className="project-detail-copy">
-              <p className="eyebrow"><span />{projectCategory}</p>
+              {projectCategory && <p className="eyebrow"><span />{projectCategory}</p>}
               <h1>{project.title}</h1>
               {subtitle && <p className="project-detail-subtitle">{subtitle}</p>}
-              <p className="project-detail-intro">{projectIntroduction}</p>
+              {projectIntroduction && <p className="project-detail-intro">{projectIntroduction}</p>}
               {isDakar && <Link className="button button-primary project-discover-link" href="#presentation">{detail.discover} <span aria-hidden="true">↓</span></Link>}
               {period && (
                 <dl className="project-detail-facts">
@@ -156,7 +157,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
             </section>
           )}
 
-          {!isDakar && (
+          {!isDakar && (projectCategory || projectStatus || (project.tools && project.tools.length > 0)) && (
             <section className="project-detail-section project-overview">
               <p className="eyebrow">{detail.caseStudyLabel}</p>
               <h2>{projectCategory}</h2>

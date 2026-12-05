@@ -89,7 +89,7 @@ export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolio
           {projects.map((project, index) => {
             const copy = (
               <>
-                <p>{project.category}</p><h2>{project.title}</h2><p>{project.description}</p><span className="project-status">{project.status}</span>
+                {project.category && <p>{project.category}</p>}<h2>{project.title}</h2>{project.description && <p>{project.description}</p>}{project.status && <span className="project-status">{project.status}</span>}
               </>
             );
 

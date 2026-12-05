@@ -134,14 +134,19 @@ function MediaCard({ media, projects }: { media: MediaItem; projects: PortfolioP
   const [state, action, pending] = useActionState(updateMediaAction, {});
   const image = media.mime_type.startsWith("image/");
   const video = media.mime_type.startsWith("video/");
+  const [previewUnavailable, setPreviewUnavailable] = useState(false);
 
   return (
     <article className="admin-media-card">
       <div className="admin-media-preview">
-        {image ? (
+        {image && previewUnavailable ? (
+          <div className="admin-media-preview-unavailable" role="img" aria-label={locale === "fr" ? "Aperçu indisponible" : "Preview unavailable"}>
+            {locale === "fr" ? "Aperçu indisponible" : "Preview unavailable"}
+          </div>
+        ) : image ? (
           // The Supabase Storage hostname is configured at runtime, not at build time.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={media.publicUrl} alt={media.alt_fr} loading="lazy" />
+          <img src={media.publicUrl} alt={media.alt_fr} loading="lazy" onError={() => setPreviewUnavailable(true)} />
         ) :
           video ? <video src={media.publicUrl} controls preload="metadata">Votre navigateur ne peut pas lire cette vidéo.</video> :
             <a href={media.publicUrl} target="_blank" rel="noreferrer">{media.mime_type === "application/pdf" ? "PDF" : media.mime_type}</a>}
