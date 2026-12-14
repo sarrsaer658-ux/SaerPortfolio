@@ -1526,3 +1526,77 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
   .hero-project-orbit, .project-card .project-preview { transition: none; }
   .hero-project-orbit:hover { transform: none !important; }
 }
+
+/* Project exhibition controls and distinct media treatments. */
+.project-creative-process { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 0 64px; padding: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); list-style: none; }
+.project-creative-process li { position: relative; min-width: 0; padding: 19px 20px 18px 0; }
+.project-creative-process li + li { border-left: 1px solid var(--line); padding-left: 20px; }
+.project-creative-process li > span { color: var(--accent-text); font-size: 9px; font-weight: 800; letter-spacing: .14em; }
+.project-creative-process p { margin: 9px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.45; }
+.project-rail-controls { display: flex; align-items: center; gap: 10px; width: min(100%, 400px); margin: 0 0 12px auto; }
+.project-rail-position { flex: 0 0 auto; color: var(--ink); font-size: 11px; font-variant-numeric: tabular-nums; }
+.project-rail-position i { padding-inline: 4px; color: var(--muted); font-style: normal; }
+.project-rail-progress { flex: 1; height: 2px; overflow: hidden; background: var(--line); }
+.project-rail-progress span { display: block; width: 100%; height: 100%; background: var(--accent-text); transform-origin: left center; transition: transform .35s var(--ease); }
+.project-rail-controls button { display: grid; flex: 0 0 36px; width: 36px; height: 36px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+.project-rail-controls button:hover:not(:disabled) { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.project-rail-controls button:disabled { opacity: .38; cursor: not-allowed; }
+.project-rail-controls button:focus-visible, .project-share-button:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+.portfolio-image-video { display: grid; place-items: stretch; }
+.portfolio-video-art { --video-hue: 22; position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; padding: clamp(24px, 5vw, 56px); background: radial-gradient(ellipse at 72% 35%, hsla(var(--video-hue), 90%, 62%, .5), transparent 28%), radial-gradient(ellipse at 50% 90%, hsla(calc(var(--video-hue) + 35), 70%, 40%, .36), transparent 38%), linear-gradient(135deg, #171714, #29251f 55%, #171714); color: #f9f4eb; }
+.portfolio-video-art::before { position: absolute; top: -18%; right: -4%; width: 64%; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; box-shadow: 0 0 0 32px rgba(255,255,255,.035), 0 0 0 92px rgba(255,255,255,.025); content: ""; }
+.portfolio-video-art::after { position: absolute; right: 14%; bottom: -10%; width: 48%; height: 58%; border: 1px solid rgba(255,255,255,.16); border-radius: 46% 46% 8px 8px; background: linear-gradient(140deg, rgba(255,255,255,.14), rgba(255,255,255,.015)); content: ""; transform: rotate(9deg); }
+.portfolio-video-art > * { position: relative; z-index: 1; }
+.portfolio-video-mark, .portfolio-video-url { color: rgba(255,255,255,.66); font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.portfolio-video-art strong { max-width: 72%; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: clamp(48px, 7vw, 92px); font-weight: 400; line-height: .88; letter-spacing: -.055em; }
+.portfolio-video-play { display: grid; width: 54px; height: 54px; place-items: center; align-self: flex-end; border: 1px solid rgba(255,255,255,.64); border-radius: 50%; font-size: 13px; transition: transform .3s var(--ease), background-color .3s ease, color .3s ease; }
+.portfolio-row:hover .portfolio-video-play { transform: scale(1.1); background: #f9f4eb; color: #181714; }
+.portfolio-video-open { position: absolute; z-index: 2; inset: 0; display: grid; place-items: center; }
+.portfolio-video-open > span { position: absolute; right: 16px; bottom: 16px; display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid rgba(255,255,255,.6); border-radius: 50%; background: rgba(14,14,13,.42); color: #fff; opacity: .85; transition: transform .25s var(--ease), background-color .25s ease; }
+.portfolio-video-open:hover > span { transform: rotate(45deg); background: var(--orange); }
+.project-pub-lab .portfolio-video-art { --video-hue: 206; }
+.project-karitediema .portfolio-video-art { --video-hue: 144; }
+.project-mereum .portfolio-video-art { --video-hue: 326; }
+.project-detail { --case-accent: var(--accent-text); }
+.project-detail-toktok { --case-accent: #658544; }
+.project-detail-digijef-agency { --case-accent: #6573cd; }
+.project-detail-max-it { --case-accent: #7779d8; }
+.project-detail-ina-store { --case-accent: #b85f66; }
+.project-detail-ndaje { --case-accent: #40816a; }
+.project-detail-pub-lab { --case-accent: #6387c2; }
+.project-detail-karitediema { --case-accent: #538267; }
+.project-detail-mereum { --case-accent: #c05886; }
+.project-detail .project-detail-copy > .eyebrow,
+.project-detail .project-detail-section > .eyebrow { color: var(--case-accent); }
+.project-detail .project-detail-visual { background-color: color-mix(in srgb, var(--case-accent) 12%, var(--surface-raised)); }
+.project-detail-digijef-agency .project-detail-visual,
+.project-detail-max-it .project-detail-visual,
+.project-detail-pub-lab .project-detail-visual,
+.project-detail-karitediema .project-detail-visual { background-image: radial-gradient(circle at 75% 25%, color-mix(in srgb, var(--case-accent) 36%, transparent), transparent 34%), linear-gradient(135deg, var(--surface-raised), var(--paper)); }
+.project-detail-toktok .project-detail-visual,
+.project-detail-ndaje .project-detail-visual { background-image: radial-gradient(circle at 20% 75%, color-mix(in srgb, var(--case-accent) 26%, transparent), transparent 38%), linear-gradient(135deg, var(--surface-raised), var(--paper)); }
+.project-detail-ina-store .project-detail-visual,
+.project-detail-mereum .project-detail-visual { background-image: radial-gradient(circle at 75% 18%, color-mix(in srgb, var(--case-accent) 27%, transparent), transparent 36%), linear-gradient(150deg, var(--paper), var(--surface-raised)); }
+.project-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 26px; }
+.project-detail-actions .text-link { display: inline-flex; align-items: center; gap: 8px; }
+.project-share-button { display: inline-flex; align-items: center; gap: 9px; min-height: 38px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; background: transparent; color: var(--ink); cursor: pointer; font-size: 11px; font-weight: 700; transition: color .2s ease, background-color .2s ease, border-color .2s ease; }
+.project-share-button:hover { border-color: var(--case-accent); background: color-mix(in srgb, var(--case-accent) 10%, transparent); }
+.project-share-button > span { color: var(--case-accent); }
+.project-share-status { min-height: 1em; color: var(--muted); font-size: 11px; }
+@media (max-width: 760px) {
+  .project-creative-process { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 42px; }
+  .project-creative-process li { padding: 15px 14px 15px 0; }
+  .project-creative-process li + li { padding-left: 14px; }
+  .project-creative-process li:nth-child(3) { border-left: 0; padding-left: 0; }
+  .project-creative-process li:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .project-rail-controls { margin-left: 0; }
+}
+@media (max-width: 420px) {
+  .project-creative-process p { font-size: 11px; }
+  .portfolio-video-art { padding: 24px; }
+  .portfolio-video-art strong { font-size: clamp(42px, 13vw, 64px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-rail-progress span, .project-rail-controls button, .portfolio-video-play, .portfolio-video-open > span, .project-share-button { transition: none; }
+  .portfolio-row:hover .portfolio-video-play, .portfolio-video-open:hover > span { transform: none; }
+}

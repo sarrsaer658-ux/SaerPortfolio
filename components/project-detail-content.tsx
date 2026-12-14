@@ -37,6 +37,7 @@ const projectNavigationOrder = [
 export default function ProjectDetailContent({ project }: { project: ProjectDetail }) {
   const { locale, messages } = useLocale();
   const [activeGalleryIndex, setActiveGalleryIndex] = useState<number | null>(null);
+  const [shareMessage, setShareMessage] = useState("");
   const galleryDialogRef = useRef<HTMLDialogElement>(null);
   const galleryTouchStartRef = useRef<number | null>(null);
   const detail = messages.detail;
@@ -79,6 +80,24 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
     karitediema: "KARITÉDIEMA",
   };
 
+  async function shareProject() {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: project.title, text: projectIntroduction || project.title, url });
+        return;
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareMessage(locale === "fr" ? "Lien copié" : "Link copied");
+    } catch {
+      setShareMessage(locale === "fr" ? "Copie indisponible sur cet appareil" : "Copy is unavailable on this device");
+    }
+  }
+
   useEffect(() => {
     const dialog = galleryDialogRef.current;
     if (!dialog) return;
@@ -105,7 +124,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
     <div>
       <SiteHeader />
       <main>
-        <section className="section project-detail">
+        <section className={`section project-detail project-detail-${project.slug}`}>
           <Link className="project-detail-back" href="/projects">{detail.back}</Link>
           <div className={`project-detail-hero reveal${isDakar ? " project-detail-hero-dakar" : ""}`}>
             <div className="project-detail-copy">
@@ -120,6 +139,13 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
                   <div><dt>{detail.roleLabel}</dt><dd>{role}</dd></div>
                 </dl>
               )}
+              <div className="project-detail-actions">
+                {project.gallery?.length ? <a className="text-link" href="#project-gallery">{locale === "fr" ? "Explorer la galerie" : "Explore the gallery"} <span aria-hidden="true">↓</span></a> : null}
+                <button className="project-share-button" type="button" onClick={() => void shareProject()}>
+                  <span aria-hidden="true">↗</span>{locale === "fr" ? "Partager ce projet" : "Share this project"}
+                </button>
+                <span className="project-share-status" aria-live="polite">{shareMessage}</span>
+              </div>
             </div>
             <div data-parallax className={`project-detail-visual${project.image || project.video ? "" : " project-detail-visual-empty"}${project.imageDimensions ? " project-detail-visual-logo" : ""}${isDakar ? " project-detail-visual-dakar" : ""}`}>
               {project.video ? (
@@ -198,7 +224,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
           )}
 
           {project.gallery && project.gallery.length > 0 && (
-            <section className="project-detail-section">
+            <section className="project-detail-section" id="project-gallery">
               <p className="eyebrow">{locale === "fr" ? "Galerie" : "Gallery"}</p>
               <div className="project-media-gallery">
                 {project.gallery.map((src, index) => <button className="project-gallery-trigger" type="button" key={src} onClick={() => setActiveGalleryIndex(index)} aria-label={`${locale === "fr" ? "Agrandir le visuel" : "Enlarge visual"} ${index + 1} / ${project.gallery!.length}`}>
