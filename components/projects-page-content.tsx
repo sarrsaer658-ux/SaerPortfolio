@@ -1,32 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { getFooterRights, type Messages } from "@/components/translations";
 import { BrandLogo } from "@/components/brand-logo";
 import SiteHeader from "@/components/site-header";
+import { useReveal } from "@/components/use-reveal";
 import type { PublicPortfolioCreation, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
 import CreationOrbitGallery, { type CreationProject } from "@/components/creation-orbit-gallery";
-
-function useReveal(refreshKey?: string | null) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return;
-    const targets = root.querySelectorAll<HTMLElement>(".reveal");
-    if (!("IntersectionObserver" in window)) {
-      targets.forEach((target) => target.classList.add("visible"));
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); }
-    }), { threshold: 0.12 });
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
-  }, [refreshKey]);
-  return ref;
-}
 
 type ProjectKey = keyof Messages["projects"]["items"];
 const fallbackProjects: Array<{ key: ProjectKey; title: string; slug: string; image?: string; video?: string }> = [

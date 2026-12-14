@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
 import { useLocale } from "@/components/locale-provider";
+import SplashCursor from "@/components/SplashCursor";
 
 function IntroSequence() {
   const { locale } = useLocale();
@@ -19,19 +20,16 @@ function IntroSequence() {
     if (pathname !== "/" || reduceMotion || hasSeen) return;
 
     const start = performance.now();
-    let pageReady = document.readyState === "complete";
     let fontsReady = !document.fonts;
-    const markPageReady = () => { pageReady = true; };
     const markFontsReady = () => { fontsReady = true; };
-    if (!pageReady) window.addEventListener("load", markPageReady, { once: true });
-    if (document.fonts) void document.fonts.ready.then(markFontsReady);
+    if (document.fonts) void document.fonts.ready.then(markFontsReady, markFontsReady);
     let frame = 0;
     let finishTimer = 0;
     const tick = (now: number) => {
       const elapsed = now - start;
-      const next = pageReady && fontsReady && elapsed >= 480
+      const next = elapsed >= 1000 || (fontsReady && elapsed >= 480)
         ? 100
-        : Math.min(92, Math.round((elapsed / 1400) * 92));
+        : Math.min(92, Math.round((elapsed / 1000) * 92));
       setProgress(next);
       if (next < 100) frame = window.requestAnimationFrame(tick);
       else {
@@ -49,7 +47,6 @@ function IntroSequence() {
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(finishTimer);
-      window.removeEventListener("load", markPageReady);
     };
   }, [pathname]);
 
@@ -116,26 +113,24 @@ export function CreativeInteractions() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const splashExcluded = pathname.startsWith("/admin") || pathname.startsWith("/sarr") || pathname === "/maintenance";
+
+  useEffect(() => {
+    if (splashExcluded) return;
+    const root = document.documentElement;
+    const updateTheme = () => setTheme(root.dataset.theme === "dark" ? "dark" : "light");
+    updateTheme();
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, [splashExcluded]);
 
   useEffect(() => {
     const isPrivatePage = pathname.startsWith("/admin") || pathname === "/maintenance";
     if (isPrivatePage) return;
     const root = document.documentElement;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let observer: IntersectionObserver | null = null;
-    const revealTargets = document.querySelectorAll<HTMLElement>(".reveal, .site-footer.reveal");
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      revealTargets.forEach((target) => target.classList.add("visible"));
-    } else {
-      const revealObserver = new IntersectionObserver((entries) => entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          revealObserver.unobserve(entry.target);
-        }
-      }), { threshold: 0.08, rootMargin: "0px 0px -6% 0px" });
-      observer = revealObserver;
-      revealTargets.forEach((target) => revealObserver.observe(target));
-    }
 
     const finePointer = window.matchMedia("(min-width: 801px) and (pointer: fine)").matches && !reduceMotion;
     const cursor = cursorRef.current;
@@ -289,7 +284,6 @@ export function CreativeInteractions() {
       document.removeEventListener("pointerout", onPointerOut);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
-      observer?.disconnect();
       parallaxObserver?.disconnect();
       visibleParallaxTargets.clear();
       window.cancelAnimationFrame(frame);
@@ -304,5 +298,27 @@ export function CreativeInteractions() {
   }, [pathname]);
 
   if (pathname.startsWith("/admin") || pathname === "/maintenance") return null;
-  return <><IntroSequence /><ScrollProgress /><ProjectCursorPreview previewRef={previewRef} /><div className="custom-cursor" ref={cursorRef} aria-hidden="true"><span /></div></>;
+  return <>
+    <IntroSequence />
+    <ScrollProgress />
+    <ProjectCursorPreview previewRef={previewRef} />
+    <div className="custom-cursor" ref={cursorRef} aria-hidden="true"><span /></div>
+    {!splashExcluded && <SplashCursor
+      colors={["#B86446", "#8E462F", "#D29A82"]}
+      rainbow={false}
+      colorSpeed={0.12}
+      intensity={0.65}
+      size={0.72}
+      force={0.72}
+      swirl={2.2}
+      trail={0.72}
+      momentum={0.7}
+      shading={0.55}
+      quality="low"
+      intro={false}
+      clickSplash
+      theme={theme}
+      zIndex={28}
+    />}
+  </>;
 }

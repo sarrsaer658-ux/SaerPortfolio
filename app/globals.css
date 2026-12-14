@@ -1755,3 +1755,43 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
   .home-tool-category-card:hover { transform: none; }
   .home-lanyard { display: none; }
 }
+
+.vscode-tools .home-tools-heading > p:first-child { margin-bottom: 20px; }
+.vscode-tools .home-tools-heading h2 { max-width: 1040px; font-size: clamp(44px, 6.7vw, 88px); line-height: .98; letter-spacing: -.06em; text-transform: uppercase; }
+.vscode-tools .home-tools-heading h2 em { color: var(--accent-text); }
+.vscode-tools .home-tools-intro { max-width: 640px; }
+.vscode-tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.vscode-tool-card { display: grid; min-width: 0; min-height: 154px; grid-template-columns: 38px minmax(0, 1fr) 20px; grid-template-rows: 24px minmax(0, 1fr); align-items: start; gap: 12px 20px; padding: 27px 24px 25px 4px; border-bottom: 1px solid var(--line); transition: padding .25s var(--ease), background-color .25s ease, border-color .25s ease; }
+.vscode-tool-card:nth-child(odd) { border-right: 1px solid var(--line); }
+.vscode-tool-card:nth-child(even) { padding-left: 26px; }
+.vscode-tool-card:hover { padding-top: 24px; padding-bottom: 28px; background: color-mix(in srgb, var(--beige) 34%, transparent); }
+.vscode-tool-number { grid-column: 1; grid-row: 1; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+.vscode-tool-icon { display: grid; width: 34px; height: 34px; grid-column: 1; grid-row: 2; place-items: center; color: var(--accent-text); transition: color .22s ease, transform .28s var(--ease); }
+.vscode-tool-icon svg { display: block; width: 25px; height: 25px; }
+.vscode-tool-copy { min-width: 0; grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.vscode-tool-copy h3 { margin: 0; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: clamp(20px, 2.2vw, 27px); font-weight: 400; letter-spacing: -.025em; line-height: 1.2; }
+.vscode-tool-copy p { max-width: 470px; margin: 10px 0 0; color: var(--text-secondary); font-size: 12px; line-height: 1.7; }
+.vscode-tool-arrow { align-self: center; grid-column: 3; grid-row: 1 / span 2; color: var(--muted); font-size: 16px; transition: color .22s ease, transform .25s var(--ease); }
+.vscode-tool-card:hover .vscode-tool-icon { color: var(--orange); transform: translateY(-2px) scale(1.07); }
+.vscode-tool-card:hover .vscode-tool-arrow { color: var(--accent-text); transform: translate(3px, -3px); }
+@media (max-width: 900px) {
+  .vscode-tool-card { gap: 10px 15px; padding-right: 18px; }
+  .vscode-tool-card:nth-child(even) { padding-left: 20px; }
+  .vscode-tool-copy h3 { font-size: clamp(19px, 2.6vw, 24px); }
+}
+@media (max-width: 640px) {
+  .vscode-tools-grid { grid-template-columns: 1fr; }
+  .vscode-tool-card,
+  .vscode-tool-card:nth-child(even) { min-height: 138px; padding: 23px 10px 22px 2px; border-right: 0; }
+  .vscode-tool-card:hover { padding-top: 21px; padding-bottom: 24px; }
+  .vscode-tool-copy h3 { font-size: 22px; }
+  .vscode-tool-copy p { margin-top: 8px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vscode-tool-card,
+  .vscode-tool-icon,
+  .vscode-tool-arrow { transition: none; }
+  .vscode-tool-card:hover { padding-top: 27px; padding-bottom: 25px; }
+  .vscode-tool-card:hover .vscode-tool-icon,
+  .vscode-tool-card:hover .vscode-tool-arrow { transform: none; }
+}

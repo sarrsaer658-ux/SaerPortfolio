@@ -3,13 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import { useLocale } from "@/components/locale-provider";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
+import { useReveal } from "@/components/use-reveal";
 import { getAboutContent, getProfileSocialLinks } from "@/components/profile-content";
 import { getFooterRights } from "@/components/translations";
 import { ProjectLinkIcon } from "@/components/project-link-icon";
+import LogoLoop from "@/components/LogoLoop";
 import { getCvDownloadUrl } from "@/lib/cv-url";
 import type { PortfolioService, ProjectLinkType, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
 
@@ -29,6 +31,25 @@ type RecentProject = {
   key?: "dakar" | "toktok" | "karitediema";
 };
 
+function ToolIcon({ name }: { name: string }) {
+  const paths: Record<string, ReactNode> = {
+    explorer: <><path d="M3.5 6.5h6l2 2h9v10h-17z" /><path d="M3.5 8.5v-2a1 1 0 0 1 1-1h4l2 2" /></>,
+    search: <><circle cx="10.8" cy="10.8" r="6.3" /><path d="m15.4 15.4 5 5" /><path d="M8.2 10.8h5.2M10.8 8.2v5.2" /></>,
+    git: <><circle cx="6" cy="5" r="2" /><circle cx="18" cy="7" r="2" /><circle cx="11" cy="19" r="2" /><path d="M6 7v7a5 5 0 0 0 5 5M6 10c0-3 4-4 8-4h2" /></>,
+    terminal: <><path d="m5 7 5 5-5 5" /><path d="M12 17h7" /><path d="M3.5 4.5h17v15h-17z" /></>,
+    debug: <><path d="M9 4.5 12 7l3-2.5M7 8h10v7a5 5 0 0 1-10 0z" /><path d="M4 10h3M17 10h3M4 15h3M17 15h3M8 20l-2 2M16 20l2 2" /><path d="m11 10 3 2-3 2z" /></>,
+    extensions: <><path d="M4 4h6v5h4V4h6v6h-5v4h5v6h-6v-5h-4v5H4v-6h5v-4H4z" /></>,
+    intellisense: <><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5-5.5-2L10 9z" /><path d="m18.5 16 .9 2.6L22 19.5l-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" /></>,
+    projects: <><path d="M4 6.5h7l2 2h7v10H4z" /><path d="M8 12h8M8 15h5" /></>,
+    tasks: <><path d="m4.5 7 1.5 1.5L9 5.5M12 7h7.5M4.5 14l1.5 1.5 3-3M12 14h7.5" /><path d="M3.5 3.5h17v17h-17z" /></>,
+    tests: <><path d="m8 4 8 0M9 4v6l-4 7a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-4-7V4" /><path d="m8 15 2.2 2.2L15.5 12" /></>,
+    copilot: <><path d="M12 4.5c-1.6-2-5-1.5-5 1.5-3 0-4 2-4 5v4c0 3 2 5 5 5h8c3 0 5-2 5-5v-4c0-3-1-5-4-5 0-3-3.4-3.5-5-1.5z" /><path d="M8.5 12h.01M15.5 12h.01M9 16c1.8 1.2 4.2 1.2 6 0M12 5v4" /></>,
+    settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.2.9-1.2 2.1-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.5h-2.4l-.3-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.2-2.1 1.2-.9a7 7 0 0 1 0-1.8l-1.2-.9 1.2-2.1 1.4.5a7.8 7.8 0 0 1 1.5-.9l.3-1.5h2.4l.2 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.2 2.1-1.2.9a7 7 0 0 1-.1 1.7z" transform="translate(-1 -1) scale(1.08)" /></>,
+  };
+
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] ?? paths.explorer}</svg>;
+}
+
 const fallbackRecentProjects: RecentProject[] = [
   {
     title: "DAKAR 2026",
@@ -43,30 +64,6 @@ const fallbackRecentProjects: RecentProject[] = [
   { title: "TOKTOK", category: "Identité de marque", image: "/toktok.png", wide: false, href: "/projects/toktok", key: "toktok" },
   { title: "KARITÉDIEMA", category: "Production audiovisuelle", video: "/karitediema.mp4", wide: false, href: "/projects/karitediema", key: "karitediema" },
 ];
-
-function useReveal() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return;
-    const targets = root.querySelectorAll<HTMLElement>(".reveal");
-    if (!("IntersectionObserver" in window)) {
-      targets.forEach((target) => target.classList.add("visible"));
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
-  }, []);
-  return ref;
-}
 
 export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProjects: PublicPortfolioProjectWithLinks[] | null; cmsServices: PortfolioService[] | null }) {
   const wrap = useReveal();
@@ -130,41 +127,40 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
       { title: "Develop", description: "Build, assemble and prepare the release." },
       { title: "Refine", description: "Adjust the result using feedback and real use." },
     ];
-  const toolCategories = locale === "fr"
+  const vscodeTools = locale === "fr"
     ? [
-      { title: "Conception & Design", description: "Imaginer les identités visuelles et leurs supports.", tools: ["Figma", "Adobe Photoshop", "Adobe Illustrator", "Canva"] },
-      { title: "Développement & Web", description: "Concevoir et mettre en ligne des expériences web.", tools: ["HTML, CSS, JavaScript", "React", "WordPress", "Elementor"] },
-      { title: "Gestion de projets", description: "Planifier le travail, coordonner les étapes et suivre l’avancement.", tools: ["Notion", "Trello", "Jira", "ClickUp"] },
-      { title: "Communication & Collaboration", description: "Partager les informations et faciliter le travail en équipe.", tools: ["Meta Business Suite", "Google Workspace", "Microsoft Office", "Slack"] },
-      { title: "Automatisation & Intelligence artificielle", description: "Automatiser certaines tâches et explorer de nouvelles pistes.", tools: ["ChatGPT", "Zapier", "Make", "Outils d’IA générative"] },
-      { title: "Analyse & Organisation", description: "Structurer les données, mesurer les résultats et préparer les bilans.", tools: ["Google Analytics", "Google Sheets", "Tableaux de bord", "Outils de reporting"] },
+      { title: "Explorateur de fichiers", description: "Gestion des fichiers, dossiers et de la structure du projet.", icon: "explorer" },
+      { title: "Recherche globale", description: "Recherche et remplacement de textes dans l'ensemble du projet.", icon: "search" },
+      { title: "Contrôle de code source (Git)", description: "Suivi des modifications, gestion des versions et historique du projet.", icon: "git" },
+      { title: "Terminal intégré", description: "Exécution des commandes directement depuis Visual Studio Code.", icon: "terminal" },
+      { title: "Débogage et exécution", description: "Identification des erreurs et exécution du code.", icon: "debug" },
+      { title: "Extensions et personnalisation", description: "Installation d'extensions, thèmes et fonctionnalités supplémentaires.", icon: "extensions" },
+      { title: "IntelliSense", description: "Suggestions intelligentes, autocomplétion et aide à la rédaction du code.", icon: "intellisense" },
+      { title: "Gestion des projets et des dossiers", description: "Organisation et navigation entre les différents projets.", icon: "projects" },
+      { title: "Gestion des tâches", description: "Configuration et exécution de tâches automatisées.", icon: "tasks" },
+      { title: "Tests et vérification", description: "Exécution et vérification des tests du projet.", icon: "tests" },
+      { title: "GitHub Copilot", description: "Assistance au développement grâce à l'intelligence artificielle.", icon: "copilot" },
+      { title: "Paramètres et raccourcis", description: "Personnalisation de l'environnement de travail et des commandes.", icon: "settings" },
     ]
     : [
-      { title: "Design", description: "Shape visual identities and the materials that support them.", tools: ["Figma", "Adobe Photoshop", "Adobe Illustrator", "Canva"] },
-      { title: "Web Development", description: "Design and publish useful web experiences.", tools: ["HTML, CSS, JavaScript", "React", "WordPress", "Elementor"] },
-      { title: "Project Management", description: "Plan the work, coordinate each phase and track progress.", tools: ["Notion", "Trello", "Jira", "ClickUp"] },
-      { title: "Communication & Collaboration", description: "Share information and make teamwork easier.", tools: ["Meta Business Suite", "Google Workspace", "Microsoft Office", "Slack"] },
-      { title: "Automation & Artificial Intelligence", description: "Automate selected tasks and explore new approaches.", tools: ["ChatGPT", "Zapier", "Make", "Generative AI tools"] },
-      { title: "Analytics & Organization", description: "Structure data, measure results and prepare reports.", tools: ["Google Analytics", "Google Sheets", "Dashboards", "Reporting tools"] },
+      { title: "File Explorer", description: "Manage files, folders and the project structure.", icon: "explorer" },
+      { title: "Global Search", description: "Search and replace text across the entire project.", icon: "search" },
+      { title: "Source Control (Git)", description: "Track changes, manage versions and review project history.", icon: "git" },
+      { title: "Integrated Terminal", description: "Run commands directly from Visual Studio Code.", icon: "terminal" },
+      { title: "Run and Debug", description: "Identify errors and run code.", icon: "debug" },
+      { title: "Extensions and Customization", description: "Install extensions, themes and additional features.", icon: "extensions" },
+      { title: "IntelliSense", description: "Smart suggestions, autocomplete and help while writing code.", icon: "intellisense" },
+      { title: "Project and Folder Management", description: "Organize and navigate between different projects.", icon: "projects" },
+      { title: "Task Management", description: "Configure and run automated tasks.", icon: "tasks" },
+      { title: "Testing and Verification", description: "Run and verify project tests.", icon: "tests" },
+      { title: "GitHub Copilot", description: "AI-powered assistance for software development.", icon: "copilot" },
+      { title: "Settings and Shortcuts", description: "Customize your workspace and commands.", icon: "settings" },
     ];
-  const toolLogoFiles: Record<string, string[]> = {
-    "Figma": ["figma.svg"],
-    "Adobe Photoshop": ["adobe-photoshop.svg"],
-    "Adobe Illustrator": ["adobe-illustrator.svg"],
-    "HTML, CSS, JavaScript": ["html5.svg", "css3.svg", "javascript.svg"],
-    "React": ["react.svg"],
-    "WordPress": ["wordpress.svg"],
-    "Notion": ["notion.svg"],
-    "Trello": ["trello.svg"],
-    "Jira": ["jira.svg"],
-    "Meta Business Suite": ["meta.svg"],
-    "Google Workspace": ["google-workspace.svg"],
-    "Slack": ["slack.svg"],
-    "ChatGPT": ["openai.svg"],
-    "Zapier": ["zapier.svg"],
-    "Google Analytics": ["google-analytics.svg"],
-    "Google Sheets": ["google-sheets.svg"],
-  };
+
+  const logoItems = ["explorer", "search", "git", "terminal", "debug", "copilot"].map((icon) => ({
+    label: vscodeTools.find((tool) => tool.icon === icon)?.title ?? "",
+    icon: <ToolIcon name={icon} />,
+  }));
 
   return (
     <div ref={wrap} className="portfolio-experience">
@@ -369,23 +365,27 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
         <section className="home-tools section" id="tools" aria-labelledby="home-tools-title">
           <div className="home-tools-copy">
             <div className="home-tools-heading reveal">
-              <p>{locale === "fr" ? "LES OUTILS AU SERVICE DES IDÉES" : "TOOLS THAT BRING IDEAS TO LIFE"}</p>
-              <h2 id="home-tools-title">{locale === "fr" ? <>Une idée prend vie<br /><em>grâce aux bons outils.</em></> : <>Ideas come to life<br /><em>with the right tools.</em></>}</h2>
-              <p className="home-tools-intro">{locale === "fr" ? "Chaque projet commence par une idée. Je mobilise les outils numériques, créatifs et collaboratifs adaptés pour concevoir, organiser et donner vie à des solutions concrètes." : "Every project starts with an idea. I choose the right digital, creative and collaborative tools to design, organize and bring practical solutions to life."}</p>
+              <p>{locale === "fr" ? "ENVIRONNEMENT DE DÉVELOPPEMENT" : "DEVELOPMENT ENVIRONMENT"}</p>
+              <h2 id="home-tools-title">{locale === "fr" ? "LES OUTILS DE VISUAL STUDIO CODE" : "VISUAL STUDIO CODE TOOLS"}</h2>
+              <p className="home-tools-intro">{locale === "fr" ? "Des outils intelligents pour organiser, concevoir, développer et donner vie aux projets numériques." : "Smart tools to organize, design, develop, and bring digital projects to life."}</p>
             </div>
           </div>
-          <div className="home-tool-categories" aria-label={locale === "fr" ? "Six familles d’outils" : "Six tool families"}>
-            {toolCategories.map((category, index) => <article className="home-tool-category-card reveal" key={category.title}>
-              <span className="home-tool-category-number">{String(index + 1).padStart(2, "0")}</span>
-              <div className="home-tool-category-card-title"><h3>{category.title}</h3><span aria-hidden="true">↗</span></div>
-              <p>{category.description}</p>
-              <ul>{category.tools.map((tool) => <li key={tool}>
-                {toolLogoFiles[tool] && <span className="home-tool-mark" aria-hidden="true">{toolLogoFiles[tool].map((logo) => <Image key={logo} src={`/tool-icons/${logo}`} alt="" width={18} height={18} loading="lazy" decoding="async" unoptimized />)}</span>}
-                <span>{tool}</span>
-              </li>)}</ul>
+          <LogoLoop
+            items={logoItems}
+            duration={52}
+            ariaLabel={locale === "fr" ? "Fonctionnalités Visual Studio Code en mouvement" : "Visual Studio Code features"}
+          />
+          <div className="vscode-tools-grid" role="list" aria-label={locale === "fr" ? "Les douze outils de Visual Studio Code" : "The twelve Visual Studio Code tools"}>
+            {vscodeTools.map((tool, index) => <article className="vscode-tool-card reveal" role="listitem" key={tool.icon}>
+              <span className="vscode-tool-number">{String(index + 1).padStart(2, "0")}</span>
+              <span className="vscode-tool-icon"><ToolIcon name={tool.icon} /></span>
+              <div className="vscode-tool-copy">
+                <h3>{tool.title}</h3>
+                <p>{tool.description}</p>
+              </div>
+              <span className="vscode-tool-arrow" aria-hidden="true">↗</span>
             </article>)}
           </div>
-          <p className="home-tools-mantra reveal">{locale === "fr" ? "Imaginer. Concevoir. Organiser. Développer. Améliorer." : "Imagine. Design. Organize. Develop. Improve."}</p>
         </section>
 
         <section className="home-faq section" id="faq" aria-labelledby="home-faq-title">

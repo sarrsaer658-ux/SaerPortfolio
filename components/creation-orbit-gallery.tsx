@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import ReactBitsImageTrail from "@/components/react-bits-image-trail";
+import OrbitImages from "@/components/orbit-images";
 
 export type CreationProject = {
   title: string;
@@ -29,17 +30,6 @@ type Creation = {
   mediaIndex: number;
 };
 
-const POSITIONS = [
-  { x: 3, y: 7, w: 25, r: -7, z: 0.68 },
-  { x: 37, y: 2, w: 24, r: 5, z: 1 },
-  { x: 70, y: 9, w: 25, r: -4, z: 0.78 },
-  { x: 13, y: 39, w: 27, r: 4, z: 0.92 },
-  { x: 42, y: 42, w: 24, r: -5, z: 0.72 },
-  { x: 72, y: 40, w: 24, r: 6, z: 1 },
-  { x: 29, y: 73, w: 26, r: -3, z: 0.84 },
-  { x: 62, y: 72, w: 27, r: 4, z: 0.74 },
-];
-
 const frText = {
   all: "Toutes les créations", previous: "Page précédente", next: "Page suivante",
   open: "Ouvrir la création", detail: "Étude de cas complète", close: "Fermer",
@@ -58,7 +48,6 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
   const [category, setCategory] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const creations = useMemo<Creation[]>(() => projects.flatMap((project) => {
@@ -84,6 +73,11 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visible = useMemo(() => filtered.slice(page * pageSize, (page + 1) * pageSize), [filtered, page]);
   const trailImages = useMemo(() => visible.flatMap((item) => item.src ? [item.src] : []), [visible]);
+  const orbitMedia = useMemo(() => visible.filter((item) => !!item.src), [visible]);
+  const orbitImages = useMemo(() => orbitMedia.map((item) => ({
+    src: item.src as string,
+    alt: `${item.title}${item.category ? ` — ${item.category}` : ""}`,
+  })), [orbitMedia]);
   const activeIndex = activeId ? filtered.findIndex((item) => item.id === activeId) : -1;
   const active = activeIndex >= 0 ? filtered[activeIndex] : null;
 
@@ -114,18 +108,6 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
     setPage((current) => (current + direction + pageCount) % pageCount);
   }
 
-  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const stage = stageRef.current;
-    if (!stage || event.pointerType !== "mouse") return;
-    const bounds = stage.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width;
-    const y = (event.clientY - bounds.top) / bounds.height;
-    const sceneX = x * 2 - 1;
-    const sceneY = y * 2 - 1;
-    stage.style.setProperty("--scene-x", `${sceneX.toFixed(3)}`);
-    stage.style.setProperty("--scene-y", `${sceneY.toFixed(3)}`);
-  }
-
   return (
     <section className="section creation-gallery-section" aria-label={locale === "fr" ? "Galerie des créations" : "Creation gallery"}>
       <div className="creation-gallery-heading">
@@ -143,25 +125,37 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
         {pageCount > 1 && <div className="creation-gallery-pagination"><span>{String(page + 1).padStart(2, "0")} <i>/</i> {String(pageCount).padStart(2, "0")}</span><button type="button" onClick={() => movePage(-1)} aria-label={copy.previous}>←</button><button type="button" onClick={() => movePage(1)} aria-label={copy.next}>→</button></div>}
       </div>
 
-      <div className="creation-orbit-stage" ref={stageRef} onPointerMove={onPointerMove} onPointerLeave={() => { stageRef.current?.style.setProperty("--scene-x", "0"); stageRef.current?.style.setProperty("--scene-y", "0"); }}>
+      <div className="creation-orbit-stage">
         <span className="creation-stage-orbit creation-stage-orbit-one" aria-hidden="true" /><span className="creation-stage-orbit creation-stage-orbit-two" aria-hidden="true" />
-        <span className="creation-stage-center" aria-hidden="true"><span>SS</span></span>
-        <div className="creation-stage-items" key={`${category ?? "all"}-${page}`}>
-          {visible.map((item, index) => {
-            const spot = POSITIONS[index % POSITIONS.length];
-            const style = {
-              "--item-x": `${spot.x}%`, "--item-y": `${spot.y}%`, "--item-w": `${spot.w}%`, "--item-rotation": `${spot.r}deg`,
-              "--item-depth": spot.z, "--item-layer": index + 1, "--float-delay": `${-index * 0.71}s`, "--float-speed": `${6.8 + (index % 4) * 0.8}s`,
-            } as CSSProperties;
-            return <button className={`creation-orbit-object${!item.src && !item.video ? " is-text-only" : ""}`} style={style} type="button" key={item.id} onClick={() => setActiveId(item.id)} aria-label={`${copy.open}: ${item.title}${item.mediaIndex ? `, ${item.mediaIndex + 1}` : ""}`}>
-              <span className="creation-orbit-art">
-                {item.video ? <video src={item.video} muted loop playsInline preload="none" aria-hidden="true" onPointerEnter={(event) => { void event.currentTarget.play().catch(() => undefined); }} onPointerLeave={(event) => event.currentTarget.pause()} /> : item.src ? item.src.startsWith("/") ? <Image src={item.src} alt="" fill sizes="(max-width: 640px) 48vw, 28vw" unoptimized={item.src.endsWith(".svg")} /> : <RemoteCreationImage src={item.src} alt="" /> : <span className="creation-no-media">{copy.noMedia}</span>}
-                <span className="creation-orbit-caption"><small>{item.category}</small><strong>{item.title}</strong><i aria-hidden="true">↗</i></span>
-              </span>
-              <span className="creation-orbit-index">{String(page * pageSize + index + 1).padStart(2, "0")}</span>
-            </button>;
-          })}
-        </div>
+        <OrbitImages
+          key={`${category ?? "all"}-${page}`}
+          images={orbitImages}
+          altPrefix={copy.open}
+          shape="ellipse"
+          radiusX={560}
+          radiusY={180}
+          rotation={-8}
+          duration={36}
+          itemSize={132}
+          depth={0.65}
+          showPath
+          pathColor="rgba(238,118,88,.22)"
+          pathWidth={1}
+          shadow={0.35}
+          hoverScale={1.1}
+          hoverSpeed={0.25}
+          draggable
+          clickToFront
+          intro
+          onItemClick={(index) => {
+            const item = orbitMedia[index];
+            if (item) setActiveId(item.id);
+          }}
+          centerContent={<span className="creation-orbit-center" aria-hidden="true">SS</span>}
+          width="100%"
+          height="760px"
+          className="creation-react-orbit"
+        />
         {trailImages.length > 0 && <ReactBitsImageTrail items={trailImages} size={142} threshold={92} lifetime={0.5} rotation={10} tilt={7} />}
       </div>
 

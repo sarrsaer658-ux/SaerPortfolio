@@ -2,32 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { getFooterRights } from "@/components/translations";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
+import { useReveal } from "@/components/use-reveal";
 import { getCvDownloadUrl } from "@/lib/cv-url";
 import { getAboutContent } from "@/components/profile-content";
-
-function useReveal() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return;
-    const targets = root.querySelectorAll<HTMLElement>(".reveal");
-    if (!("IntersectionObserver" in window)) {
-      targets.forEach((target) => target.classList.add("visible"));
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); }
-    }), { threshold: 0.12 });
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
-  }, []);
-  return ref;
-}
 
 export default function About() {
   const wrap = useReveal();

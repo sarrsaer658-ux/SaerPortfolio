@@ -1,27 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 import { useLocale } from "@/components/locale-provider";
 import { getFooterRights } from "@/components/translations";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
+import { useReveal } from "@/components/use-reveal";
 import { getProfileSocialLinks } from "@/components/profile-content";
 import { ContactForm } from "@/components/contact-form";
-
-function useReveal() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const targets = ref.current?.querySelectorAll<HTMLElement>(".reveal");
-    if (!targets) return;
-    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) { entry.target.classList.add("visible"); observer.unobserve(entry.target); }
-    }), { threshold: 0.12 });
-    targets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
-  }, []);
-  return ref;
-}
 
 export default function Contact() {
   const wrap = useReveal();

@@ -9,6 +9,7 @@ import type { ProjectDetail } from "@/components/project-detail-types";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
 import { ProjectLinkIcon } from "@/components/project-link-icon";
+import { useReveal } from "@/components/use-reveal";
 
 function getProjectMessageKey(slug: string): keyof Messages["projects"]["items"] {
   switch (slug) {
@@ -36,6 +37,7 @@ const projectNavigationOrder = [
 
 export default function ProjectDetailContent({ project }: { project: ProjectDetail }) {
   const { locale, messages } = useLocale();
+  const wrap = useReveal();
   const [activeGalleryIndex, setActiveGalleryIndex] = useState<number | null>(null);
   const [shareMessage, setShareMessage] = useState("");
   const galleryDialogRef = useRef<HTMLDialogElement>(null);
@@ -121,7 +123,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
   };
 
   return (
-    <div>
+    <div ref={wrap}>
       <SiteHeader />
       <main>
         <section className={`section project-detail project-detail-${project.slug}`}>

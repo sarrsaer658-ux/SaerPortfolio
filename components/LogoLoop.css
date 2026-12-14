@@ -1,0 +1,126 @@
+.logo-loop {
+  position: relative;
+  width: 100%;
+  margin: clamp(30px, 4vw, 48px) 0 clamp(38px, 5vw, 64px);
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: logo-loop-intro .7s var(--ease) both;
+}
+
+.logo-loop.is-dragging {
+  cursor: grabbing;
+}
+
+.logo-loop-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: logo-loop-scroll var(--logo-loop-duration, 48s) linear infinite;
+  animation-delay: var(--logo-loop-delay, 0s);
+}
+
+.logo-loop-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: clamp(30px, 5vw, 72px);
+  padding-right: clamp(30px, 5vw, 72px);
+}
+
+.logo-loop-item {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 11px;
+  color: var(--text-secondary);
+}
+
+.logo-loop-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--accent-text);
+  transition: color .22s ease, transform .28s var(--ease);
+}
+
+.logo-loop-icon svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.logo-loop-label {
+  font-size: 11px;
+  letter-spacing: .025em;
+  white-space: nowrap;
+}
+
+.logo-loop-item:hover .logo-loop-icon {
+  color: var(--orange);
+  transform: scale(1.12);
+}
+
+.logo-loop:hover .logo-loop-track,
+.logo-loop:focus-within .logo-loop-track {
+  animation-play-state: paused;
+}
+
+.logo-loop.is-dragging .logo-loop-track {
+  animation-play-state: paused;
+}
+
+@keyframes logo-loop-scroll {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes logo-loop-intro {
+  from { opacity: 0; transform: translate3d(0, 9px, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 640px) {
+  .logo-loop {
+    margin-block: 27px 38px;
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  }
+
+  .logo-loop-group {
+    gap: 27px;
+    padding-right: 27px;
+  }
+
+  .logo-loop-label {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-loop {
+    overflow-x: auto;
+    mask-image: none;
+    animation: none;
+    scrollbar-width: none;
+  }
+
+  .logo-loop::-webkit-scrollbar {
+    display: none;
+  }
+
+  .logo-loop-track {
+    animation: none;
+    will-change: auto;
+  }
+
+  .logo-loop-group[aria-hidden="true"] {
+    display: none;
+  }
+
+  .logo-loop-icon {
+    transition: none;
+  }
+}
