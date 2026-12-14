@@ -1474,3 +1474,55 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
   .home-method-step:hover { padding-inline: 2px; }
   .project-gallery-trigger img { transition: none; }
 }
+
+/* Spatial editorial stage: the real portrait stays central while project links orbit it. */
+.home-visual-stage { position: relative; z-index: 1; align-self: stretch; min-width: 0; min-height: 590px; margin-bottom: 26px; perspective: 1100px; isolation: isolate; }
+.home-visual-stage::before { position: absolute; z-index: -1; inset: 8% -8% 4% 0; border: 1px solid color-mix(in srgb, var(--accent-text) 28%, transparent); border-radius: 48% 48% 48% 48%; content: ""; transform: rotate(-13deg); }
+.home-visual-stage::after { position: absolute; z-index: -1; top: 13%; right: 2%; width: 58%; aspect-ratio: 1; border: 1px dashed var(--line); border-radius: 50%; content: ""; }
+.home-visual-stage .home-portrait { position: absolute; right: 2%; bottom: 0; left: 8%; height: min(660px, calc(100svh - 150px)); min-height: 460px; margin: 0; overflow: hidden; transform-style: preserve-3d; }
+.home-visual-stage .home-portrait::after { border: 1px solid color-mix(in srgb, var(--paper) 55%, transparent); }
+.hero-project-orbit { position: absolute; z-index: 3; display: grid; grid-template-columns: 58px minmax(0,1fr) 28px; align-items: center; gap: 12px; width: min(290px, 82%); min-height: 82px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-background); color: var(--ink); box-shadow: 0 18px 50px rgba(20,16,12,.14); transition: transform .35s var(--ease), box-shadow .35s ease; }
+.hero-project-orbit:hover { transform: translateY(-5px) rotate(0deg) !important; box-shadow: 0 24px 60px rgba(20,16,12,.2); }
+.hero-project-orbit-1 { top: 18%; left: -12%; transform: rotate(-5deg); }
+.hero-project-orbit-2 { right: -4%; bottom: 10%; transform: rotate(4deg); }
+.hero-project-orbit-image { display: grid; width: 58px; aspect-ratio: 1; overflow: hidden; place-items: center; border-radius: 7px; background: var(--beige); color: var(--accent-text); font-size: 26px; }
+.hero-project-orbit-image img { width: 100%; height: 100%; object-fit: cover; }
+.hero-project-orbit-copy { display: grid; gap: 5px; min-width: 0; }
+.hero-project-orbit-copy small { color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: .12em; }
+.hero-project-orbit-copy strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.hero-project-orbit-arrow { display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--accent-text); }
+.hero-stage-index { position: absolute; right: 3%; top: 7%; color: var(--muted); font-size: 9px; letter-spacing: .1em; }
+.project-track { perspective: 1400px; }
+.project-card { transform-style: preserve-3d; }
+.project-card .project-preview { position: relative; border: 1px solid var(--line); box-shadow: 0 18px 60px rgba(20,16,12,.075); }
+.project-card .project-preview::after { position: absolute; inset: 0; border: 1px solid color-mix(in srgb, var(--paper) 18%, transparent); content: ""; pointer-events: none; }
+.project-card:nth-child(2n) .project-preview { border-radius: 42px 8px 8px 8px; }
+.project-card:nth-child(3n) .project-preview { border-radius: 8px 8px 42px 8px; }
+.project-card-number { font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) {
+  .home-visual-stage { min-height: 550px; }
+  .home-visual-stage .home-portrait { left: 10%; height: 520px; min-height: 0; }
+  .hero-project-orbit-1 { left: -3%; }
+  .hero-project-orbit-2 { right: -2%; }
+}
+@media (max-width: 760px) {
+  .home-visual-stage { width: min(100%, 460px); min-height: 500px; align-self: center; margin: 0 auto 30px; }
+  .home-visual-stage .home-portrait { right: 4%; left: 4%; height: 460px; min-height: 0; }
+  .hero-project-orbit { width: min(250px, 72%); min-height: 70px; grid-template-columns: 46px minmax(0,1fr) 24px; gap: 8px; }
+  .hero-project-orbit-image { width: 46px; }
+  .hero-project-orbit-1 { top: 12%; left: -2%; }
+  .hero-project-orbit-2 { right: -2%; bottom: 7%; }
+}
+@media (max-width: 420px) {
+  .home-visual-stage { min-height: 410px; }
+  .home-visual-stage .home-portrait { height: 380px; }
+  .hero-project-orbit { width: 205px; min-height: 62px; padding: 7px; }
+  .hero-project-orbit-image { width: 42px; }
+  .hero-project-orbit-1 { top: 9%; left: -2%; }
+  .hero-project-orbit-2 { right: -1%; bottom: 5%; }
+  .hero-project-orbit-copy strong { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-project-orbit, .project-card .project-preview { transition: none; }
+  .hero-project-orbit:hover { transform: none !important; }
+}

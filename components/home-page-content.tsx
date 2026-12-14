@@ -166,13 +166,30 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
               </div>
             </div>
 
-            <div className="home-portrait reveal" data-parallax>
-              {profile?.profilePhotoUrl?.startsWith("http") ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img className="home-portrait-image" src={profile.profilePhotoUrl} alt={profile.professional_name} />
-              ) : (
-                <Image src={profile?.profilePhotoUrl ?? "/saer-professionnel.png"} alt={profile?.professional_name ?? "Saer Sarr"} fill priority sizes="(max-width: 900px) 100vw, 42vw" />
-              )}
+            <div className="home-visual-stage">
+              <div className="home-portrait reveal" data-parallax>
+                {profile?.profilePhotoUrl?.startsWith("http") ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className="home-portrait-image" src={profile.profilePhotoUrl} alt={profile.professional_name} />
+                ) : (
+                  <Image src={profile?.profilePhotoUrl ?? "/saer-professionnel.png"} alt={profile?.professional_name ?? "Saer Sarr"} fill priority sizes="(max-width: 900px) 100vw, 42vw" />
+                )}
+              </div>
+              {recentProjects.slice(0, 2).map((project, index) => (
+                <Link className={`hero-project-orbit hero-project-orbit-${index + 1}`} href={project.href ?? "/projects"} key={`orbit-${project.title}`}>
+                  <span className="hero-project-orbit-image">
+                    {project.image && (
+                      // Project covers can come from arbitrary CMS storage URLs.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={project.image} alt="" loading="lazy" decoding="async" />
+                    )}
+                    {!project.image && <span aria-hidden="true">✳</span>}
+                  </span>
+                  <span className="hero-project-orbit-copy"><small>{locale === "fr" ? "PROJET SÉLECTIONNÉ" : "SELECTED PROJECT"}</small><strong>{project.title}</strong></span>
+                  <span className="hero-project-orbit-arrow" aria-hidden="true">↗</span>
+                </Link>
+              ))}
+              <span className="hero-stage-index" aria-hidden="true">D · 14° 41′ N</span>
             </div>
           </div>
           <a className="home-scroll-indicator" href="#expertise"><span>{locale === "fr" ? "DÉFILER POUR EXPLORER" : "SCROLL TO EXPLORE"}</span><i aria-hidden="true">↓</i></a>
