@@ -157,6 +157,7 @@ export function CreativeInteractions() {
     let pointerY = 0;
     let activeMagnet: HTMLElement | null = null;
     let activeTilt: HTMLElement | null = null;
+    let activePortrait: HTMLElement | null = null;
 
     const clearMagnet = () => {
       activeMagnet?.style.setProperty("--magnet-x", "0px");
@@ -169,6 +170,11 @@ export function CreativeInteractions() {
       activeTilt?.style.setProperty("--tilt-y", "0deg");
       activeTilt?.classList.remove("is-tilting");
       activeTilt = null;
+    };
+    const clearPortrait = () => {
+      activePortrait?.style.setProperty("--portrait-tilt-x", "0deg");
+      activePortrait?.style.setProperty("--portrait-tilt-y", "0deg");
+      activePortrait = null;
     };
     const updatePointer = (event: PointerEvent) => {
       if (!finePointer) return;
@@ -201,6 +207,19 @@ export function CreativeInteractions() {
         activeTilt.style.setProperty("--tilt-y", `${y * -1.7}deg`);
       }
 
+      const portrait = target?.closest<HTMLElement>(".home-portrait, .about-profile-portrait") ?? null;
+      if (portrait !== activePortrait) {
+        clearPortrait();
+        activePortrait = portrait;
+      }
+      if (activePortrait) {
+        const rect = activePortrait.getBoundingClientRect();
+        const x = Math.max(-0.5, Math.min(0.5, (pointerX - rect.left) / rect.width - 0.5));
+        const y = Math.max(-0.5, Math.min(0.5, (pointerY - rect.top) / rect.height - 0.5));
+        activePortrait.style.setProperty("--portrait-tilt-x", `${x * 2.4}deg`);
+        activePortrait.style.setProperty("--portrait-tilt-y", `${y * -1.8}deg`);
+      }
+
       const interactive = target?.closest("a, button, input, textarea, select, [data-cursor-label]");
       cursor?.classList.toggle("is-active", Boolean(interactive));
       cursor?.classList.toggle("is-link", interactive instanceof HTMLAnchorElement);
@@ -214,6 +233,7 @@ export function CreativeInteractions() {
       const related = event.relatedTarget instanceof Node ? event.relatedTarget : null;
       if (activeMagnet && target?.closest(".magnetic, .button, .text-link, .project-detail-cta, .project-external-action") === activeMagnet && (!related || !activeMagnet.contains(related))) clearMagnet();
       if (activeTilt && target?.closest(".project-card, .portfolio-row") === activeTilt && (!related || !activeTilt.contains(related))) clearTilt();
+      if (activePortrait && target?.closest(".home-portrait, .about-profile-portrait") === activePortrait && (!related || !activePortrait.contains(related))) clearPortrait();
       const previewTrigger = target?.closest<HTMLElement>("[data-project-preview-src]");
       if (previewTrigger && (!related || !previewTrigger.contains(related))) {
         preview?.classList.remove("is-visible");
@@ -276,6 +296,7 @@ export function CreativeInteractions() {
       window.cancelAnimationFrame(scrollFrame);
       clearMagnet();
       clearTilt();
+      clearPortrait();
       cursor?.classList.remove("is-active", "is-link");
       preview?.classList.remove("is-visible");
       root.classList.remove("has-custom-cursor");
