@@ -6,7 +6,7 @@ import { useLocale } from "@/components/locale-provider";
 import { getFooterRights, type Messages } from "@/components/translations";
 import { BrandLogo } from "@/components/brand-logo";
 import SiteHeader from "@/components/site-header";
-import type { PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
+import type { PublicPortfolioCreation, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
 import CreationOrbitGallery, { type CreationProject } from "@/components/creation-orbit-gallery";
 
 function useReveal(refreshKey?: string | null) {
@@ -40,13 +40,26 @@ const fallbackProjects: Array<{ key: ProjectKey; title: string; slug: string; im
   { key: "karitediema", title: "KARITÉDIEMA", slug: "karitediema", video: "/karitediema.mp4" },
 ];
 
-export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolioProjectWithLinks[] | null }) {
+function getCreationCategory(category: string, locale: "fr" | "en") {
+  const labels: Record<string, { fr: string; en: string }> = {
+    logo: { fr: "Identité visuelle", en: "Visual identity" },
+    visual_identity: { fr: "Identité visuelle", en: "Visual identity" },
+    poster: { fr: "Affiches et flyers", en: "Posters and flyers" },
+    flyer: { fr: "Affiches et flyers", en: "Posters and flyers" },
+    communication: { fr: "Supports de communication", en: "Communication materials" },
+    other: { fr: "Créations graphiques", en: "Graphic design" },
+  };
+  return labels[category]?.[locale] ?? category;
+}
+
+export default function Projects({ cmsProjects, cmsCreations }: { cmsProjects: PublicPortfolioProjectWithLinks[] | null; cmsCreations: PublicPortfolioCreation[] | null }) {
   const { locale, messages } = useLocale();
   const wrap = useReveal();
-  const projects: CreationProject[] = cmsProjects
+  const projectItems: CreationProject[] = cmsProjects
     ? cmsProjects.map((project) => ({
       title: project.title,
       slug: project.slug,
+      caseUrl: `/projects/${project.slug}`,
       image: project.coverUrl ?? undefined,
       video: project.videoUrl ?? undefined,
       category: locale === "fr" ? project.category_fr : project.category_en || project.category_fr,
@@ -60,6 +73,7 @@ export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolio
       const copy = messages.projects.items[project.key];
       return {
         ...project,
+        caseUrl: `/projects/${project.slug}`,
         category: copy.type,
         description: copy.description,
         detail: "",
@@ -67,6 +81,22 @@ export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolio
         gallery: [],
       };
     });
+  const adminCreations: CreationProject[] = (cmsCreations ?? []).map((creation) => {
+    const title = locale === "fr" ? creation.title_fr : creation.title_en || creation.title_fr;
+    const description = locale === "fr" ? creation.description_fr : creation.description_en || creation.description_fr;
+    const media = creation.media.map((item) => item.publicUrl);
+    return {
+      title,
+      slug: creation.id,
+      category: getCreationCategory(creation.category, locale),
+      description,
+      detail: description,
+      status: "",
+      image: media[0],
+      gallery: media.slice(1),
+    };
+  });
+  const projects = [...adminCreations, ...projectItems];
 
   return (
     <div ref={wrap}>

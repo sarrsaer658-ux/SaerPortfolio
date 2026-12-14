@@ -1,6 +1,8 @@
 import type { Database } from "@/lib/supabase/database.types";
 
 export type PortfolioProject = Database["public"]["Tables"]["portfolio_projects"]["Row"];
+export type PortfolioCreation = Database["public"]["Tables"]["portfolio_creations"]["Row"];
+export type PortfolioCreationMedia = Database["public"]["Tables"]["portfolio_creation_media"]["Row"];
 export type PortfolioProjectLink = Database["public"]["Tables"]["portfolio_project_links"]["Row"];
 export type ProjectLinkType = PortfolioProjectLink["link_type"];
 export type PortfolioService = Database["public"]["Tables"]["portfolio_services"]["Row"];
@@ -15,6 +17,10 @@ export type PublicPortfolioProject = PortfolioProject & {
 
 export type PublicPortfolioProjectWithLinks = PublicPortfolioProject & {
   externalLinks: Pick<PortfolioProjectLink, "id" | "label" | "link_type" | "url">[];
+};
+
+export type PublicPortfolioCreation = PortfolioCreation & {
+  media: Array<Pick<PortfolioCreationMedia, "media_id" | "storage_path" | "alt_fr" | "alt_en" | "display_order"> & { publicUrl: string }>;
 };
 
 export type PublicPortfolioProfile = PortfolioProfile & {

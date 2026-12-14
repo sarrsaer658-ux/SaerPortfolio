@@ -97,6 +97,68 @@ export type Database = {
           updated_at?: string;
         }
       >;
+      portfolio_creations: Table<
+        {
+          id: string;
+          category: "logo" | "poster" | "flyer" | "visual_identity" | "communication" | "other";
+          title_fr: string;
+          title_en: string;
+          description_fr: string;
+          description_en: string;
+          publication_status: "draft" | "published" | "unpublished";
+          display_order: number;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          category: "logo" | "poster" | "flyer" | "visual_identity" | "communication" | "other";
+          title_fr: string;
+          title_en?: string;
+          description_fr?: string;
+          description_en?: string;
+          publication_status?: "draft" | "published" | "unpublished";
+          display_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        },
+        {
+          category?: "logo" | "poster" | "flyer" | "visual_identity" | "communication" | "other";
+          title_fr?: string;
+          title_en?: string;
+          description_fr?: string;
+          description_en?: string;
+          publication_status?: "draft" | "published" | "unpublished";
+          display_order?: number;
+          updated_at?: string;
+        }
+      >;
+      portfolio_creation_media: Table<
+        {
+          creation_id: string;
+          media_id: string;
+          storage_path: string;
+          alt_fr: string;
+          alt_en: string;
+          display_order: number;
+          created_at: string;
+        },
+        {
+          creation_id: string;
+          media_id: string;
+          storage_path: string;
+          alt_fr?: string;
+          alt_en?: string;
+          display_order?: number;
+          created_at?: string;
+        },
+        {
+          storage_path?: string;
+          alt_fr?: string;
+          alt_en?: string;
+          display_order?: number;
+        }
+      >;
       portfolio_project_links: Table<
         {
           id: string;

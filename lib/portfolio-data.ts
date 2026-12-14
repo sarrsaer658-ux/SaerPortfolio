@@ -10,6 +10,8 @@ import type {
   PublicPortfolioProject,
   PortfolioProjectLink,
   PublicPortfolioProjectWithLinks,
+  PortfolioCreationMedia,
+  PublicPortfolioCreation,
 } from "@/lib/portfolio-types";
 
 export async function getPublicProjects() {
@@ -24,6 +26,39 @@ export async function getPublicProjects() {
 
   if (error) throw new Error(`Could not load published projects: ${error.message}`);
   return data.map(resolveProjectMedia) satisfies PublicPortfolioProject[];
+}
+
+export async function getPublicPortfolioCreations(): Promise<PublicPortfolioCreation[] | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  const supabase = createServerClientForPublicUrl();
+  const { data: creations, error: creationsError } = await supabase
+    .from("portfolio_creations")
+    .select("*")
+    .eq("publication_status", "published")
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (creationsError) throw new Error(`Could not load published creations: ${creationsError.message}`);
+  if (!creations?.length) return [];
+
+  const { data: media, error: mediaError } = await supabase
+    .from("portfolio_creation_media")
+    .select("*")
+    .in("creation_id", creations.map((creation) => creation.id))
+    .order("display_order", { ascending: true });
+
+  if (mediaError) throw new Error(`Could not load creation media: ${mediaError.message}`);
+  const mediaByCreation = new Map<string, PortfolioCreationMedia[]>();
+  for (const item of media ?? []) mediaByCreation.set(item.creation_id, [...(mediaByCreation.get(item.creation_id) ?? []), item]);
+
+  return creations.map((creation) => ({
+    ...creation,
+    media: (mediaByCreation.get(creation.id) ?? []).flatMap((item) => {
+      const publicUrl = getPersistentMediaPublicUrl(item.storage_path);
+      return publicUrl ? [{ ...item, publicUrl }] : [];
+    }),
+  } satisfies PublicPortfolioCreation)) satisfies PublicPortfolioCreation[];
 }
 
 export async function getPublicRecentProjects() {
@@ -267,21 +302,29 @@ export function getMediaPublicUrl(path: string) {
   return supabase.storage.from("saer-portfolio-media").getPublicUrl(path).data.publicUrl;
 }
 
+function getPersistentMediaPublicUrl(path: string) {
+  if (/^(?:blob:|data:)/i.test(path)) return null;
+  return getMediaPublicUrl(path);
+}
+
 function resolveProjectMedia(project: PortfolioProject): PublicPortfolioProject {
   const coverPath = project.slug === "dakar-2026" && project.cover_path === "dakar-2026/logo-dakar-2026.png"
     ? "/projects/dakar-2026/logo-officiel-transparent.png"
     : project.cover_path;
   return {
     ...project,
-    coverUrl: coverPath
+    coverUrl: coverPath && !/^(?:blob:|data:)/i.test(coverPath)
       ? getMediaPublicUrl(coverPath)
       : project.slug === "dakar-2026"
         ? "/projects/dakar-2026/logo-officiel-transparent.png"
         : project.slug === "ndaje"
           ? "/projects/ndaje/logo.svg"
           : null,
-    videoUrl: project.video_path ? getMediaPublicUrl(project.video_path) : null,
-    galleryUrls: project.gallery_paths.map(getMediaPublicUrl),
+    videoUrl: project.video_path ? getPersistentMediaPublicUrl(project.video_path) : null,
+    galleryUrls: project.gallery_paths.flatMap((path) => {
+      const url = getPersistentMediaPublicUrl(path);
+      return url ? [url] : [];
+    }),
   };
 }
 

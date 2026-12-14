@@ -8,6 +8,7 @@ import ReactBitsImageTrail from "@/components/react-bits-image-trail";
 export type CreationProject = {
   title: string;
   slug: string;
+  caseUrl?: string;
   category: string;
   description: string;
   detail: string;
@@ -43,13 +44,13 @@ const frText = {
   all: "Toutes les créations", previous: "Page précédente", next: "Page suivante",
   open: "Ouvrir la création", detail: "Étude de cas complète", close: "Fermer",
   prevItem: "Création précédente", nextItem: "Création suivante", noMedia: "Visuel à venir",
-  hint: "Survolez, faites glisser ou sélectionnez une création", project: "Projet",
+  hint: "Survolez ou sélectionnez une création",
 };
 const enText = {
   all: "All creations", previous: "Previous page", next: "Next page",
   open: "Open creation", detail: "Full case study", close: "Close",
   prevItem: "Previous creation", nextItem: "Next creation", noMedia: "Visual coming soon",
-  hint: "Hover, drag or select a creation", project: "Project",
+  hint: "Hover over or select a creation",
 };
 
 export default function CreationOrbitGallery({ projects, locale }: { projects: CreationProject[]; locale: "fr" | "en" }) {
@@ -169,7 +170,7 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
           <button className="creation-detail-close" type="button" aria-label={copy.close} onClick={() => setActiveId(null)}>×</button>
           <div className="creation-detail-media">{active.video ? <video src={active.video} controls playsInline preload="metadata" /> : active.src ? active.src.startsWith("/") ? <Image src={active.src} alt={active.title} fill sizes="(max-width: 800px) 92vw, 58vw" unoptimized={active.src.endsWith(".svg")} /> : <RemoteCreationImage src={active.src} alt={active.title} /> : <span>{copy.noMedia}</span>}</div>
           <div className="creation-detail-copy"><p className="eyebrow">{active.category}</p><span className="creation-detail-count">{String(activeIndex + 1).padStart(2, "0")} / {String(filtered.length).padStart(2, "0")}</span><h2>{active.title}</h2>{active.project.description && <p>{active.project.description}</p>}{active.project.detail && active.project.detail !== active.project.description && <p>{active.project.detail}</p>}{active.project.status && <span className="creation-detail-status">{active.project.status}</span>}
-            <div className="creation-detail-actions"><Link className="button button-primary" href={`/projects/${active.project.slug}`}>{copy.detail}<span aria-hidden="true">↗</span></Link>{active.project.externalLinks?.map((link) => <a className="text-link" key={link.id} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span aria-hidden="true">↗</span></a>)}</div>
+            <div className="creation-detail-actions">{active.project.caseUrl && <Link className="button button-primary" href={active.project.caseUrl}>{copy.detail}<span aria-hidden="true">↗</span></Link>}{active.project.externalLinks?.map((link) => <a className="text-link" key={link.id} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span aria-hidden="true">↗</span></a>)}</div>
           </div>
           {filtered.length > 1 && <div className="creation-detail-nav"><button type="button" aria-label={copy.prevItem} onClick={() => setActiveId(filtered[(activeIndex - 1 + filtered.length) % filtered.length].id)}>←</button><button type="button" aria-label={copy.nextItem} onClick={() => setActiveId(filtered[(activeIndex + 1) % filtered.length].id)}>→</button></div>}
         </div>}
