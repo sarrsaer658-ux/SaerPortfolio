@@ -160,6 +160,7 @@ img { object-fit: cover; }
 .section-heading h2 { margin: 18px 0 0; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: clamp(32px, 5vw, 44px); line-height: 1.1; letter-spacing: -.035em; font-weight: 400; }
 .about { padding: 110px 0 120px; }
 .about-grid, .about-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 64px; }
+.about-grid > *, .about-detail > * { min-width: 0; }
 .about-detail { padding: 70px 0 110px; border-bottom: 1px solid var(--line); }
 .about-lead { max-width: 520px; margin: 0; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: clamp(30px, 3.2vw, 44px); line-height: 1.14; }
 .about-body > p { max-width: 520px; margin: 0; color: var(--text-secondary); font-size: 17px; line-height: 1.75; }
@@ -1177,7 +1178,7 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
 .js-enabled .home-hero-copy.visible .hero-name-last { animation: hero-name-in .82s var(--ease) .18s both; }
 @keyframes hero-name-in { to { opacity: 1; transform: none; } }
 
-.skills-marquee { display: block; max-width: min(100%, 560px); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.skills-marquee { display: block; width: 100%; min-width: 0; max-width: min(100%, 560px); overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
 .skills-marquee-track { display: flex; width: max-content; animation: skills-marquee 34s linear infinite; }
 .skills-marquee-group { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding-right: 8px; }
 .skills-marquee-group span { flex: 0 0 auto; }
