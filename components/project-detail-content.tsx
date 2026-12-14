@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
-import type { Messages } from "@/components/translations";
+import { getFooterRights, type Messages } from "@/components/translations";
 import type { ProjectDetail } from "@/components/project-detail-types";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
@@ -35,6 +36,9 @@ const projectNavigationOrder = [
 
 export default function ProjectDetailContent({ project }: { project: ProjectDetail }) {
   const { locale, messages } = useLocale();
+  const [activeGalleryIndex, setActiveGalleryIndex] = useState<number | null>(null);
+  const galleryDialogRef = useRef<HTMLDialogElement>(null);
+  const galleryTouchStartRef = useRef<number | null>(null);
   const detail = messages.detail;
   const isDakar = project.slug === "dakar-2026";
   const isToktok = project.slug === "toktok";
@@ -73,6 +77,28 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
     ndaje: "NDAJE",
     "pub-lab": "PUB LAB",
     karitediema: "KARITÉDIEMA",
+  };
+
+  useEffect(() => {
+    const dialog = galleryDialogRef.current;
+    if (!dialog) return;
+    if (activeGalleryIndex !== null && !dialog.open) dialog.showModal();
+    if (activeGalleryIndex === null && dialog.open) dialog.close();
+  }, [activeGalleryIndex]);
+
+  useEffect(() => {
+    if (activeGalleryIndex === null || !project.gallery?.length) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") setActiveGalleryIndex((index) => index === null ? null : (index + 1) % project.gallery!.length);
+      if (event.key === "ArrowLeft") setActiveGalleryIndex((index) => index === null ? null : (index - 1 + project.gallery!.length) % project.gallery!.length);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeGalleryIndex, project.gallery]);
+
+  const changeGalleryIndex = (direction: -1 | 1) => {
+    if (!project.gallery?.length) return;
+    setActiveGalleryIndex((index) => index === null ? null : (index + direction + project.gallery!.length) % project.gallery!.length);
   };
 
   return (
@@ -175,15 +201,33 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
             <section className="project-detail-section">
               <p className="eyebrow">{locale === "fr" ? "Galerie" : "Gallery"}</p>
               <div className="project-media-gallery">
-                {project.gallery.map((src) => (
-                  src.startsWith("/") ? (
-                    <Image key={src} src={src} alt={`${project.title} — ${locale === "fr" ? "visuel du projet" : "project visual"}`} width={1000} height={700} />
+                {project.gallery.map((src, index) => <button className="project-gallery-trigger" type="button" key={src} onClick={() => setActiveGalleryIndex(index)} aria-label={`${locale === "fr" ? "Agrandir le visuel" : "Enlarge visual"} ${index + 1} / ${project.gallery!.length}`}>
+                  {src.startsWith("/") ? (
+                    <Image src={src} alt={`${project.title} — ${locale === "fr" ? "visuel du projet" : "project visual"}`} width={1000} height={700} />
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={src} src={src} alt={`${project.title} — ${locale === "fr" ? "visuel du projet" : "project visual"}`} />
-                  )
-                ))}
+                    <img src={src} alt={`${project.title} — ${locale === "fr" ? "visuel du projet" : "project visual"}`} loading="lazy" />
+                  )}
+                  <span aria-hidden="true">↗</span>
+                </button>)}
               </div>
+              <dialog className="project-gallery-dialog" ref={galleryDialogRef} aria-label={locale === "fr" ? "Galerie du projet" : "Project gallery"} onClose={() => setActiveGalleryIndex(null)} onClick={(event) => { if (event.target === event.currentTarget) setActiveGalleryIndex(null); }}>
+                {activeGalleryIndex !== null && project.gallery[activeGalleryIndex] && <div className="project-gallery-lightbox" onTouchStart={(event) => { galleryTouchStartRef.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => {
+                  const startX = galleryTouchStartRef.current;
+                  const endX = event.changedTouches[0]?.clientX;
+                  if (startX !== null && endX !== undefined && Math.abs(endX - startX) > 48) changeGalleryIndex(endX < startX ? 1 : -1);
+                  galleryTouchStartRef.current = null;
+                }}>
+                  <button className="project-gallery-close" type="button" onClick={() => setActiveGalleryIndex(null)} aria-label={locale === "fr" ? "Fermer la galerie" : "Close gallery"}>×</button>
+                  <button className="project-gallery-previous" type="button" onClick={() => changeGalleryIndex(-1)} aria-label={locale === "fr" ? "Visuel précédent" : "Previous image"}>←</button>
+                  {project.gallery[activeGalleryIndex].startsWith("/") ? <Image src={project.gallery[activeGalleryIndex]} alt={`${project.title} — ${locale === "fr" ? "visuel du projet" : "project visual"}`} fill sizes="90vw" /> : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={project.gallery[activeGalleryIndex]} alt={`${project.title} — ${locale === "fr" ? "visuel du projet" : "project visual"}`} />
+                  )}
+                  <button className="project-gallery-next" type="button" onClick={() => changeGalleryIndex(1)} aria-label={locale === "fr" ? "Visuel suivant" : "Next image"}>→</button>
+                  <p aria-live="polite">{project.title} · {activeGalleryIndex + 1} / {project.gallery.length}</p>
+                </div>}
+              </dialog>
             </section>
           )}
 
@@ -314,7 +358,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
       </main>
       <footer className="site-footer reveal">
         <Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link>
-        <p>{messages.common.footerRights}</p>
+        <p>{getFooterRights(locale)}</p>
         <Link href="/projects">{messages.common.allProjects}</Link>
       </footer>
     </div>

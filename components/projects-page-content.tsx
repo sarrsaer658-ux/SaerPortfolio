@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLocale } from "@/components/locale-provider";
-import type { Messages } from "@/components/translations";
+import { getFooterRights, type Messages } from "@/components/translations";
 import { BrandLogo } from "@/components/brand-logo";
 import SiteHeader from "@/components/site-header";
 import type { PublicPortfolioProjectWithLinks, ProjectLinkType } from "@/lib/portfolio-types";
 
-function useReveal() {
+function useReveal(refreshKey?: string | null) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = ref.current;
@@ -24,7 +24,7 @@ function useReveal() {
     }), { threshold: 0.12 });
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
-  }, []);
+  }, [refreshKey]);
   return ref;
 }
 
@@ -54,8 +54,9 @@ const fallbackProjects: Array<Omit<ProjectCard, "category" | "description" | "st
 ];
 
 export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolioProjectWithLinks[] | null }) {
-  const wrap = useReveal();
   const { locale, messages } = useLocale();
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const wrap = useReveal(activeCategory);
   const projects: ProjectCard[] = cmsProjects
     ? cmsProjects.map((project) => ({
       title: project.title,
@@ -77,16 +78,36 @@ export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolio
         status: copy.status,
       };
     });
+  const categories = Array.from(new Set(projects.map((project) => project.category).filter(Boolean)));
+  const visibleProjects = activeCategory
+    ? projects.filter((project) => project.category === activeCategory)
+    : projects;
 
   return (
     <div ref={wrap}>
       <SiteHeader />
       <main>
         <section className="inner-hero section reveal"><p className="eyebrow">{messages.projects.eyebrow}</p><h1>{messages.projects.titleFirst}<br /><em>{messages.projects.titleSecond}</em></h1></section>
-        <section className="section project-list">
+        <section className="section project-list" aria-label={messages.projects.eyebrow}>
+          <div className="project-filters" role="group" aria-label={locale === "fr" ? "Filtrer les projets" : "Filter projects"}>
+            <button type="button" className={activeCategory === null ? "active" : undefined} aria-pressed={activeCategory === null} onClick={() => setActiveCategory(null)}>
+              {locale === "fr" ? "Tous" : "All"}<span>{String(projects.length).padStart(2, "0")}</span>
+            </button>
+            {categories.map((category) => {
+              const count = projects.filter((project) => project.category === category).length;
+              return (
+                <button type="button" className={activeCategory === category ? "active" : undefined} aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)} key={category}>
+                  {category}<span>{String(count).padStart(2, "0")}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="project-filter-count" aria-live="polite">
+            {locale === "fr" ? `${visibleProjects.length} projet${visibleProjects.length > 1 ? "s" : ""}` : `${visibleProjects.length} project${visibleProjects.length === 1 ? "" : "s"}`}
+          </p>
           <p className="project-rail-hint">{locale === "fr" ? "Faites défiler horizontalement pour explorer" : "Scroll horizontally to explore"}<span aria-hidden="true">→</span></p>
           <div className="project-list-track" tabIndex={0} aria-label={messages.home.projectRailLabel}>
-          {projects.map((project, index) => {
+          {visibleProjects.map((project, index) => {
             const copy = (
               <>
                 {project.category && <p>{project.category}</p>}<h2>{project.title}</h2>{project.description && <p>{project.description}</p>}{project.status && <span className="project-status">{project.status}</span>}
@@ -127,7 +148,7 @@ export default function Projects({ cmsProjects }: { cmsProjects: PublicPortfolio
           </div>
         </section>
       </main>
-      <footer className="site-footer reveal"><Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link><p>{messages.common.footerRights}</p><Link href="#top">{messages.common.backToTop}</Link></footer>
+      <footer className="site-footer reveal"><Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link><p>{getFooterRights(locale)}</p><Link href="#top">{messages.common.backToTop}</Link></footer>
     </div>
   );
 }

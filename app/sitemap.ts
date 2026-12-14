@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPublicProjects } from "@/lib/portfolio-data";
 
-const siteUrl = "https://saer-digital.vercel.app";
+const siteUrl = "https://saer-sarr.vercel.app";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [

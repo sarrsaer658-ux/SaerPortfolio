@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = locale === "fr" ? profile.seo_description_fr : profile.seo_description_en;
   return {
     ...metadata,
-    metadataBase: new URL("https://saer-digital.vercel.app"),
+    metadataBase: new URL("https://saer-sarr.vercel.app"),
     alternates: { canonical: "/" },
     title,
     description,
@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ...metadata.openGraph,
       title,
       description,
-      url: "https://saer-digital.vercel.app/",
+      url: "https://saer-sarr.vercel.app/",
       siteName: "SAËR · Saer Sarr",
     },
     twitter: { ...metadata.twitter, card: "summary_large_image", title, description },
@@ -66,8 +66,8 @@ export default async function RootLayout({ children }: LayoutProps) {
                 {
                   "@type": "Organization",
                   name: "SAËR",
-                  url: "https://saer-digital.vercel.app/",
-                  logo: "https://saer-digital.vercel.app/logo-saer-transparent.png",
+                  url: "https://saer-sarr.vercel.app/",
+                  logo: "https://saer-sarr.vercel.app/logo-saer-transparent.png",
                   address: { "@type": "PostalAddress", addressLocality: "Dakar", addressCountry: "SN" },
                 },
                 {
@@ -77,14 +77,14 @@ export default async function RootLayout({ children }: LayoutProps) {
                   email: profile.email,
                   telephone: profile.phone || undefined,
                   address: { "@type": "PostalAddress", addressLocality: profile.location_fr.split(",")[0]?.trim(), addressCountry: "SN" },
-                  url: "https://saer-digital.vercel.app/",
-                  image: profile.profilePhotoUrl ?? "https://saer-digital.vercel.app/saer-professionnel.png",
-                  worksFor: { "@type": "Organization", name: "SAËR", url: "https://saer-digital.vercel.app/" },
+                  url: "https://saer-sarr.vercel.app/",
+                  image: profile.profilePhotoUrl ?? "https://saer-sarr.vercel.app/saer-professionnel.png",
+                  worksFor: { "@type": "Organization", name: "SAËR", url: "https://saer-sarr.vercel.app/" },
                   sameAs: Array.isArray(profile.social_links)
                     ? profile.social_links.flatMap((item) => item && typeof item === "object" && !Array.isArray(item) && "url" in item && typeof item.url === "string" ? [item.url] : [])
                     : [],
                 },
-                { "@type": "WebSite", name: "SAËR · Saer Sarr", url: "https://saer-digital.vercel.app/", inLanguage: ["fr-SN", "en"] },
+                { "@type": "WebSite", name: "SAËR · Saer Sarr", url: "https://saer-sarr.vercel.app/", inLanguage: ["fr-SN", "en"] },
               ],
             }).replace(/</g, "\\u003c"),
           }}

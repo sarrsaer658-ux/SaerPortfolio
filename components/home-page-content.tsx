@@ -6,7 +6,8 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { useLocale } from "@/components/locale-provider";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
-import { getAboutContent } from "@/components/profile-content";
+import { getAboutContent, getProfileSocialLinks } from "@/components/profile-content";
+import { getFooterRights } from "@/components/translations";
 import { ProjectLinkIcon } from "@/components/project-link-icon";
 import { getCvDownloadUrl } from "@/lib/cv-url";
 import type { PortfolioService, ProjectLinkType, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
@@ -110,6 +111,22 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
         : project.key === "toktok" ? messages.home.toktokCategory : messages.home.karitediemaCategory,
     }));
   const skillNames = about?.skills.map((skill) => skill.name) ?? messages.home.skillTags;
+  const socialLinks = getProfileSocialLinks(profile);
+  const methodology = locale === "fr"
+    ? [
+      { title: "Comprendre", description: "Clarifier le besoin, les objectifs et les personnes concernées." },
+      { title: "Imaginer", description: "Explorer des pistes et choisir une direction cohérente." },
+      { title: "Concevoir", description: "Donner forme à la solution et à ses supports." },
+      { title: "Développer", description: "Construire, assembler et préparer la mise en ligne." },
+      { title: "Optimiser", description: "Ajuster le résultat à partir des retours et des usages." },
+    ]
+    : [
+      { title: "Understand", description: "Clarify the need, goals and people involved." },
+      { title: "Imagine", description: "Explore directions and choose a coherent concept." },
+      { title: "Design", description: "Shape the solution and its supporting materials." },
+      { title: "Develop", description: "Build, assemble and prepare the release." },
+      { title: "Refine", description: "Adjust the result using feedback and real use." },
+    ];
 
   return (
     <div ref={wrap} className="portfolio-experience">
@@ -259,6 +276,43 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
           <div className="home-service-list">{services.map(({ title, description }, index) => <article className="home-service-item reveal" key={title}><span>{String(index + 1).padStart(2, "0")}</span><h3>{title}</h3><p>{description}</p><i aria-hidden="true">↗</i></article>)}</div>
         </section>
 
+        <section className="home-method section" id="method" aria-labelledby="home-method-title">
+          <div className="home-method-heading reveal">
+            <p>{locale === "fr" ? "DU BESOIN À LA RÉALISATION" : "FROM BRIEF TO DELIVERY"}</p>
+            <h2 id="home-method-title">{locale === "fr" ? <>Une démarche claire,<br /><em>à chaque étape.</em></> : <>A clear process,<br /><em>at every step.</em></>}</h2>
+          </div>
+          <ol className="home-method-steps">
+            {methodology.map((step, index) => (
+              <li className="home-method-step reveal" key={step.title}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <div><h3>{step.title}</h3><p>{step.description}</p></div>
+                <i aria-hidden="true">↗</i>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="home-faq section" id="faq" aria-labelledby="home-faq-title">
+          <div className="home-faq-heading reveal">
+            <p>{locale === "fr" ? "QUESTIONS FRÉQUENTES" : "COMMON QUESTIONS"}</p>
+            <h2 id="home-faq-title">{locale === "fr" ? <>Avant de<br /><em>commencer.</em></> : <>Before we<br /><em>get started.</em></>}</h2>
+          </div>
+          <div className="home-faq-list">
+            <details className="home-faq-item reveal">
+              <summary>{locale === "fr" ? "Quels types de projets puis-je vous confier ?" : "What kinds of projects can I bring to you?"}<span aria-hidden="true">+</span></summary>
+              <p>{services.map((service) => service.title).join(" · ")}</p>
+            </details>
+            <details className="home-faq-item reveal">
+              <summary>{locale === "fr" ? "Comment vous présenter mon besoin ?" : "How should I share my brief?"}<span aria-hidden="true">+</span></summary>
+              <p>{locale === "fr" ? "Quelques lignes sur votre objectif, votre public et vos délais suffisent pour engager la conversation. Le formulaire et l’adresse e-mail sont sur la page contact." : "A few lines about your goal, audience and timing are enough to start a conversation. You can use the form or email address on the contact page."}</p>
+            </details>
+            <details className="home-faq-item reveal">
+              <summary>{locale === "fr" ? "Où consulter votre parcours et vos formations ?" : "Where can I see your experience and education?"}<span aria-hidden="true">+</span></summary>
+              <p>{locale === "fr" ? "La page À propos présente le parcours, les compétences et les formations ; le CV est également consultable en ligne." : "The About page presents experience, skills and education; the CV is also available to view online."} <Link href="/about">{locale === "fr" ? "Découvrir mon parcours ↗" : "Explore my background ↗"}</Link></p>
+            </details>
+          </div>
+        </section>
+
         <section className="contact section" id="contact">
           <div className="reveal">
             <p>{messages.home.contactEyebrow}</p>
@@ -272,7 +326,10 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
       <footer className="site-footer reveal">
         <Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link>
         <p className="footer-signoff">{locale === "fr" ? "Design · stratégie · mouvement" : "Design · strategy · motion"}</p>
-        <p>{messages.common.footerRights}</p>
+        <nav className="footer-socials" aria-label={locale === "fr" ? "Réseaux sociaux" : "Social links"}>
+          {socialLinks.map((social) => <a href={social.url} key={social.url} target="_blank" rel="noopener noreferrer">{social.label}<span aria-hidden="true">↗</span></a>)}
+        </nav>
+        <p>{getFooterRights(locale)}</p>
         <Link href="#top">{messages.common.backToTop}</Link>
       </footer>
     </div>

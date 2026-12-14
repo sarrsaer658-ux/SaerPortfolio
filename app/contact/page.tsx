@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useLocale } from "@/components/locale-provider";
+import { getFooterRights } from "@/components/translations";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
 import { getProfileSocialLinks } from "@/components/profile-content";
@@ -59,7 +60,7 @@ export default function Contact() {
           </div>
         </section>
       </main>
-      <footer className="site-footer reveal"><Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link><p>{messages.common.footerRights}</p><Link href="#top">{messages.common.backToTop}</Link></footer>
+      <footer className="site-footer reveal"><Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link><p>{getFooterRights(locale)}</p><Link href="#top">{messages.common.backToTop}</Link></footer>
     </div>
   );
 }

@@ -18,7 +18,7 @@ const navigation = [
   { href: "/sarr/settings", key: "settings" },
 ] as const;
 
-const publicPortfolioUrl = "https://saer-digital.vercel.app";
+const publicPortfolioUrl = "https://saer-sarr.vercel.app";
 
 export function AdminShell({ email, children }: { email: string; children: React.ReactNode }) {
   const { locale } = useLocale();

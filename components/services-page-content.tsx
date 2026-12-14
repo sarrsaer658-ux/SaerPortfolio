@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useLocale } from "@/components/locale-provider";
+import { getFooterRights } from "@/components/translations";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
 import type { PortfolioService } from "@/lib/portfolio-types";
@@ -64,7 +65,7 @@ export default function Services({ cmsServices }: { cmsServices: PortfolioServic
         </section>
         <section className="section service-cta reveal"><p>{messages.services.ctaQuestion}</p><Link className="button button-primary" href="/contact">{messages.services.ctaButton} <span>↗</span></Link></section>
       </main>
-      <footer className="site-footer reveal"><Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link><p>{messages.common.footerRights}</p><Link href="#top">{messages.common.backToTop}</Link></footer>
+      <footer className="site-footer reveal"><Link className="brand" href="/" aria-label={messages.common.homeLabel}><BrandLogo className="brand-mark" /></Link><p>{getFooterRights(locale)}</p><Link href="#top">{messages.common.backToTop}</Link></footer>
     </div>
   );
 }

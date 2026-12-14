@@ -23,7 +23,7 @@ function metadataFor(title: string, description: string, locale: Locale, path: s
     openGraph: {
       title,
       description,
-      url: `https://saer-digital.vercel.app${path === "/" ? "/" : path}`,
+      url: `https://saer-sarr.vercel.app${path === "/" ? "/" : path}`,
       locale: openGraphLocale,
       type: "website",
     },

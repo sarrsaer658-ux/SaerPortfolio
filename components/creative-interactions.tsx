@@ -19,10 +19,19 @@ function IntroSequence() {
     if (pathname !== "/" || reduceMotion || hasSeen) return;
 
     const start = performance.now();
+    let pageReady = document.readyState === "complete";
+    let fontsReady = !document.fonts;
+    const markPageReady = () => { pageReady = true; };
+    const markFontsReady = () => { fontsReady = true; };
+    if (!pageReady) window.addEventListener("load", markPageReady, { once: true });
+    if (document.fonts) void document.fonts.ready.then(markFontsReady);
     let frame = 0;
     let finishTimer = 0;
     const tick = (now: number) => {
-      const next = Math.min(100, Math.round(((now - start) / 920) * 100));
+      const elapsed = now - start;
+      const next = pageReady && fontsReady && elapsed >= 480
+        ? 100
+        : Math.min(92, Math.round((elapsed / 1400) * 92));
       setProgress(next);
       if (next < 100) frame = window.requestAnimationFrame(tick);
       else {
@@ -40,6 +49,7 @@ function IntroSequence() {
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(finishTimer);
+      window.removeEventListener("load", markPageReady);
     };
   }, [pathname]);
 

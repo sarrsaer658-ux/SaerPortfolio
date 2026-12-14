@@ -621,3 +621,8 @@ const en: Messages = {
 export type Locale = "fr" | "en";
 
 export const messages: Record<Locale, Messages> = { fr, en };
+
+export function getFooterRights(locale: Locale) {
+  const rights = locale === "fr" ? "Tous droits réservés" : "All rights reserved";
+  return `© ${new Date().getFullYear()} — ${rights}`;
+}
