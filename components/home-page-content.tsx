@@ -127,6 +127,23 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
       { title: "Develop", description: "Build, assemble and prepare the release." },
       { title: "Refine", description: "Adjust the result using feedback and real use." },
     ];
+  const toolCategories = locale === "fr"
+    ? [
+      { title: "Conception & Design", tools: ["Figma", "Adobe Photoshop", "Adobe Illustrator", "Canva"] },
+      { title: "Développement & Web", tools: ["HTML, CSS, JavaScript", "React", "WordPress", "Elementor"] },
+      { title: "Gestion de projets", tools: ["Notion", "Trello", "Jira", "ClickUp"] },
+      { title: "Communication & Collaboration", tools: ["Meta Business Suite", "Google Workspace", "Microsoft Office", "Slack"] },
+      { title: "Automatisation & Intelligence artificielle", tools: ["ChatGPT", "Zapier", "Make", "Outils d’IA générative"] },
+      { title: "Analyse & Organisation", tools: ["Google Analytics", "Google Sheets", "Tableaux de bord", "Outils de reporting"] },
+    ]
+    : [
+      { title: "Design", tools: ["Figma", "Adobe Photoshop", "Adobe Illustrator", "Canva"] },
+      { title: "Web Development", tools: ["HTML, CSS, JavaScript", "React", "WordPress", "Elementor"] },
+      { title: "Project Management", tools: ["Notion", "Trello", "Jira", "ClickUp"] },
+      { title: "Communication & Collaboration", tools: ["Meta Business Suite", "Google Workspace", "Microsoft Office", "Slack"] },
+      { title: "Automation & Artificial Intelligence", tools: ["ChatGPT", "Zapier", "Make", "Generative AI tools"] },
+      { title: "Analytics & Organization", tools: ["Google Analytics", "Google Sheets", "Dashboards", "Reporting tools"] },
+    ];
 
   return (
     <div ref={wrap} className="portfolio-experience">
@@ -290,6 +307,23 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
               </li>
             ))}
           </ol>
+        </section>
+
+        <section className="home-tools section" id="tools" aria-labelledby="home-tools-title">
+          <div className="home-tools-heading reveal">
+            <p>{locale === "fr" ? "LES OUTILS AU SERVICE DES IDÉES" : "TOOLS THAT BRING IDEAS TO LIFE"}</p>
+            <h2 id="home-tools-title">{locale === "fr" ? <>Une idée prend vie<br /><em>grâce aux bons outils.</em></> : <>Ideas come to life<br /><em>with the right tools.</em></>}</h2>
+            <p className="home-tools-intro">{locale === "fr" ? "Chaque projet commence par une idée. Je mobilise les outils numériques, créatifs et collaboratifs adaptés pour concevoir, organiser et donner vie à des solutions concrètes." : "Every project starts with an idea. I choose the right digital, creative and collaborative tools to design, organize and bring practical solutions to life."}</p>
+          </div>
+          <div className="home-tools-grid">
+            {toolCategories.map((category, index) => (
+              <article className="home-tool-category reveal" key={category.title}>
+                <p><span>{String(index + 1).padStart(2, "0")}</span>{category.title}</p>
+                <ul>{category.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+              </article>
+            ))}
+          </div>
+          <p className="home-tools-mantra reveal">{locale === "fr" ? "Imaginer. Concevoir. Organiser. Développer. Améliorer." : "Imagine. Design. Organize. Develop. Improve."}</p>
         </section>
 
         <section className="home-faq section" id="faq" aria-labelledby="home-faq-title">

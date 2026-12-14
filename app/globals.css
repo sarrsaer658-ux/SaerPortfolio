@@ -1347,6 +1347,20 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
 .home-method-step i { color: var(--orange); font-style: normal; opacity: 0; transform: translate(-4px, 4px); transition: opacity .2s ease, transform .2s var(--ease); }
 .home-method-step:hover i { opacity: 1; transform: none; }
 .home-faq { border-bottom: 1px solid var(--line); }
+.home-tools { display: grid; grid-template-columns: minmax(230px, .7fr) minmax(0, 1.3fr); gap: 40px clamp(36px, 8vw, 120px); padding-block: clamp(76px, 10vw, 138px); border-top: 1px solid var(--line); }
+.home-tools-heading > p:first-child { margin: 0; color: var(--accent-text); font-size: 10px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+.home-tools-heading h2 { margin: 18px 0 0; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: clamp(40px, 5.4vw, 72px); line-height: .98; letter-spacing: -.06em; font-weight: 400; }
+.home-tools-heading h2 em { color: var(--orange); font-weight: 400; }
+.home-tools-intro { max-width: 430px; margin: 24px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.8; }
+.home-tools-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.home-tool-category { padding: 22px 18px 24px 0; border-bottom: 1px solid var(--line); }
+.home-tool-category:nth-child(odd) { border-right: 1px solid var(--line); }
+.home-tool-category:nth-child(even) { padding-left: 22px; }
+.home-tool-category > p { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: clamp(19px, 2vw, 25px); line-height: 1.2; }
+.home-tool-category > p span { flex: 0 0 auto; color: var(--accent-text); font-family: var(--font-body), sans-serif; font-size: 10px; font-variant-numeric: tabular-nums; }
+.home-tool-category ul { display: flex; flex-wrap: wrap; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.home-tool-category li { padding: 6px 9px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-secondary); font-size: 11px; line-height: 1.35; }
+.home-tools-mantra { grid-column: 2; margin: 0; color: var(--accent-text); font-size: 11px; font-weight: 800; letter-spacing: .12em; line-height: 1.8; text-transform: uppercase; }
 .home-faq-list { border-top: 1px solid var(--line); }
 .home-faq-item { border-bottom: 1px solid var(--line); }
 .home-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 78px; cursor: pointer; list-style: none; font-family: var(--font-heading), "Bodoni Moda", serif; font-size: clamp(19px, 2.5vw, 27px); }
@@ -1386,14 +1400,18 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
 .project-gallery-next:hover { transform: translateY(-50%) scale(1.06) !important; }
 
 @media (max-width: 900px) {
-  .home-method, .home-faq { grid-template-columns: 1fr; gap: 34px; }
+  .home-method, .home-tools, .home-faq { grid-template-columns: 1fr; gap: 34px; }
   .site-footer { grid-template-columns: 1fr auto; }
   .site-footer .footer-socials { grid-column: 1 / -1; justify-content: flex-start; }
   .project-gallery-lightbox { padding-inline: 56px; }
   .project-gallery-lightbox > img { inset-inline: 56px; width: calc(100% - 112px); }
 }
 @media (max-width: 640px) {
-  .home-method, .home-faq { width: calc(100% - 36px); padding-block: 74px; }
+  .home-method, .home-tools, .home-faq { width: calc(100% - 36px); padding-block: 74px; }
+  .home-tools-grid { grid-template-columns: 1fr; }
+  .home-tool-category:nth-child(odd) { border-right: 0; }
+  .home-tool-category:nth-child(even) { padding-left: 0; }
+  .home-tools-mantra { grid-column: 1; }
   .home-method-step { grid-template-columns: 32px minmax(0, 1fr) 18px; gap: 12px; padding-block: 18px; }
   .home-method-step:hover { padding-inline: 6px; }
   .home-faq-item summary { min-height: 68px; }
