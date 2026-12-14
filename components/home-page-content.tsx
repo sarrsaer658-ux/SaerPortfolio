@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useLocale } from "@/components/locale-provider";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
@@ -68,6 +68,9 @@ function useReveal() {
 export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProjects: PublicPortfolioProjectWithLinks[] | null; cmsServices: PortfolioService[] | null }) {
   const wrap = useReveal();
   const { locale, messages, profile } = useLocale();
+  const [activeToolCategory, setActiveToolCategory] = useState(0);
+  const [hasFocusedToolCategory, setHasFocusedToolCategory] = useState(false);
+  const toolOrbitRef = useRef<HTMLDivElement>(null);
   const disciplines = messages.home.disciplines;
   const about = getAboutContent(profile, locale);
   const nameParts = profile?.professional_name.trim().split(/\s+/) ?? ["Saer", "Sarr"];
@@ -129,21 +132,111 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
     ];
   const toolCategories = locale === "fr"
     ? [
-      { title: "Conception & Design", tools: ["Figma", "Adobe Photoshop", "Adobe Illustrator", "Canva"] },
-      { title: "Développement & Web", tools: ["HTML, CSS, JavaScript", "React", "WordPress", "Elementor"] },
-      { title: "Gestion de projets", tools: ["Notion", "Trello", "Jira", "ClickUp"] },
-      { title: "Communication & Collaboration", tools: ["Meta Business Suite", "Google Workspace", "Microsoft Office", "Slack"] },
-      { title: "Automatisation & Intelligence artificielle", tools: ["ChatGPT", "Zapier", "Make", "Outils d’IA générative"] },
-      { title: "Analyse & Organisation", tools: ["Google Analytics", "Google Sheets", "Tableaux de bord", "Outils de reporting"] },
+      { title: "Conception & Design", description: "Imaginer les identités visuelles et leurs supports.", tools: ["Figma", "Adobe Photoshop", "Adobe Illustrator", "Canva"] },
+      { title: "Développement & Web", description: "Concevoir et mettre en ligne des expériences web.", tools: ["HTML, CSS, JavaScript", "React", "WordPress", "Elementor"] },
+      { title: "Gestion de projets", description: "Planifier le travail, coordonner les étapes et suivre l’avancement.", tools: ["Notion", "Trello", "Jira", "ClickUp"] },
+      { title: "Communication & Collaboration", description: "Partager les informations et faciliter le travail en équipe.", tools: ["Meta Business Suite", "Google Workspace", "Microsoft Office", "Slack"] },
+      { title: "Automatisation & Intelligence artificielle", description: "Automatiser certaines tâches et explorer de nouvelles pistes.", tools: ["ChatGPT", "Zapier", "Make", "Outils d’IA générative"] },
+      { title: "Analyse & Organisation", description: "Structurer les données, mesurer les résultats et préparer les bilans.", tools: ["Google Analytics", "Google Sheets", "Tableaux de bord", "Outils de reporting"] },
     ]
     : [
-      { title: "Design", tools: ["Figma", "Adobe Photoshop", "Adobe Illustrator", "Canva"] },
-      { title: "Web Development", tools: ["HTML, CSS, JavaScript", "React", "WordPress", "Elementor"] },
-      { title: "Project Management", tools: ["Notion", "Trello", "Jira", "ClickUp"] },
-      { title: "Communication & Collaboration", tools: ["Meta Business Suite", "Google Workspace", "Microsoft Office", "Slack"] },
-      { title: "Automation & Artificial Intelligence", tools: ["ChatGPT", "Zapier", "Make", "Generative AI tools"] },
-      { title: "Analytics & Organization", tools: ["Google Analytics", "Google Sheets", "Dashboards", "Reporting tools"] },
+      { title: "Design", description: "Shape visual identities and the materials that support them.", tools: ["Figma", "Adobe Photoshop", "Adobe Illustrator", "Canva"] },
+      { title: "Web Development", description: "Design and publish useful web experiences.", tools: ["HTML, CSS, JavaScript", "React", "WordPress", "Elementor"] },
+      { title: "Project Management", description: "Plan the work, coordinate each phase and track progress.", tools: ["Notion", "Trello", "Jira", "ClickUp"] },
+      { title: "Communication & Collaboration", description: "Share information and make teamwork easier.", tools: ["Meta Business Suite", "Google Workspace", "Microsoft Office", "Slack"] },
+      { title: "Automation & Artificial Intelligence", description: "Automate selected tasks and explore new approaches.", tools: ["ChatGPT", "Zapier", "Make", "Generative AI tools"] },
+      { title: "Analytics & Organization", description: "Structure data, measure results and prepare reports.", tools: ["Google Analytics", "Google Sheets", "Dashboards", "Reporting tools"] },
     ];
+  const toolLogoFiles: Record<string, string[]> = {
+    "Figma": ["figma.svg"],
+    "Adobe Photoshop": ["adobe-photoshop.svg"],
+    "Adobe Illustrator": ["adobe-illustrator.svg"],
+    "HTML, CSS, JavaScript": ["html5.svg", "css3.svg", "javascript.svg"],
+    "React": ["react.svg"],
+    "WordPress": ["wordpress.svg"],
+    "Notion": ["notion.svg"],
+    "Trello": ["trello.svg"],
+    "Jira": ["jira.svg"],
+    "Meta Business Suite": ["meta.svg"],
+    "Google Workspace": ["google-workspace.svg"],
+    "Slack": ["slack.svg"],
+    "ChatGPT": ["openai.svg"],
+    "Zapier": ["zapier.svg"],
+    "Google Analytics": ["google-analytics.svg"],
+    "Google Sheets": ["google-sheets.svg"],
+  };
+  const toolWordmarks: Record<string, string> = {
+    "Adobe Photoshop": "Photoshop",
+    "Adobe Illustrator": "Illustrator",
+    "Canva": "Canva",
+    "Elementor": "Elementor",
+    "ClickUp": "ClickUp",
+    "Microsoft Office": "Office",
+    "Make": "Make",
+    "Outils d’IA générative": "IA générative",
+    "Generative AI tools": "Generative AI",
+    "Tableaux de bord": "Données",
+    "Dashboards": "Data",
+    "Outils de reporting": "Rapports",
+    "Reporting tools": "Reports",
+  };
+  const toolOrbitItems = toolCategories.flatMap((category, categoryIndex) => category.tools.map((label, categoryToolIndex) => ({
+    categoryIndex,
+    label,
+    logoFiles: toolLogoFiles[label] ?? [],
+    wordmark: toolWordmarks[label] ?? label,
+    categoryToolIndex,
+  })));
+  const toolCountPerCategory = Math.ceil(toolOrbitItems.length / 2);
+
+  useEffect(() => {
+    const scene = toolOrbitRef.current;
+    if (!scene || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const nodes = Array.from(scene.querySelectorAll<HTMLElement>(".tool-orbit-node"));
+    let frame = 0;
+    let lastX = 0;
+    let lastY = 0;
+    const update = () => {
+      frame = 0;
+      const rect = scene.getBoundingClientRect();
+      const x = (lastX - rect.left) / rect.width * 2 - 1;
+      const y = (lastY - rect.top) / rect.height * 2 - 1;
+      scene.style.setProperty("--scene-tilt-x", `${-y * 2.2}deg`);
+      scene.style.setProperty("--scene-tilt-y", `${x * 2.8}deg`);
+      nodes.forEach((node) => {
+        const depth = Number(node.dataset.depth ?? 1);
+        node.style.setProperty("--mouse-x", `${x * 16 * depth}px`);
+        node.style.setProperty("--mouse-y", `${y * 13 * depth}px`);
+        node.style.setProperty("--mouse-tilt-x", `${-y * 5 * depth}deg`);
+        node.style.setProperty("--mouse-tilt-y", `${x * 7 * depth}deg`);
+      });
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    const reset = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      scene.style.setProperty("--scene-tilt-x", "0deg");
+      scene.style.setProperty("--scene-tilt-y", "0deg");
+      nodes.forEach((node) => {
+        node.style.setProperty("--mouse-x", "0px");
+        node.style.setProperty("--mouse-y", "0px");
+        node.style.setProperty("--mouse-tilt-x", "0deg");
+        node.style.setProperty("--mouse-tilt-y", "0deg");
+      });
+    };
+    scene.addEventListener("pointermove", onPointerMove, { passive: true });
+    scene.addEventListener("pointerleave", reset, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      scene.removeEventListener("pointermove", onPointerMove);
+      scene.removeEventListener("pointerleave", reset);
+    };
+  }, []);
 
   return (
     <div ref={wrap} className="portfolio-experience">
@@ -327,20 +420,58 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
         </section>
 
         <section className="home-tools section" id="tools" aria-labelledby="home-tools-title">
-          <div className="home-tools-heading reveal">
-            <p>{locale === "fr" ? "LES OUTILS AU SERVICE DES IDÉES" : "TOOLS THAT BRING IDEAS TO LIFE"}</p>
-            <h2 id="home-tools-title">{locale === "fr" ? <>Une idée prend vie<br /><em>grâce aux bons outils.</em></> : <>Ideas come to life<br /><em>with the right tools.</em></>}</h2>
-            <p className="home-tools-intro">{locale === "fr" ? "Chaque projet commence par une idée. Je mobilise les outils numériques, créatifs et collaboratifs adaptés pour concevoir, organiser et donner vie à des solutions concrètes." : "Every project starts with an idea. I choose the right digital, creative and collaborative tools to design, organize and bring practical solutions to life."}</p>
+          <div className="home-tools-copy">
+            <div className="home-tools-heading reveal">
+              <p>{locale === "fr" ? "LES OUTILS AU SERVICE DES IDÉES" : "TOOLS THAT BRING IDEAS TO LIFE"}</p>
+              <h2 id="home-tools-title">{locale === "fr" ? <>Une idée prend vie<br /><em>grâce aux bons outils.</em></> : <>Ideas come to life<br /><em>with the right tools.</em></>}</h2>
+              <p className="home-tools-intro">{locale === "fr" ? "Chaque projet commence par une idée. Je mobilise les outils numériques, créatifs et collaboratifs adaptés pour concevoir, organiser et donner vie à des solutions concrètes." : "Every project starts with an idea. I choose the right digital, creative and collaborative tools to design, organize and bring practical solutions to life."}</p>
+            </div>
+            <div className="home-tool-categories" role="group" aria-label={locale === "fr" ? "Catégories d’outils" : "Tool categories"}>
+              {toolCategories.map((category, index) => <button className={`home-tool-category-choice${activeToolCategory === index ? " is-active" : ""}`} type="button" aria-pressed={activeToolCategory === index} key={category.title} onClick={() => { setActiveToolCategory(index); setHasFocusedToolCategory(true); }}>
+                <span>{String(index + 1).padStart(2, "0")}</span><strong>{category.title}</strong><i aria-hidden="true">↗</i>
+              </button>)}
+            </div>
+            <div className="home-tool-category-detail" aria-live="polite">
+              <p>{toolCategories[activeToolCategory]?.description}</p>
+              <ul>{toolCategories[activeToolCategory]?.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+            </div>
+            <p className="home-tools-mantra reveal">{locale === "fr" ? "Imaginer. Concevoir. Organiser. Développer. Améliorer." : "Imagine. Design. Organize. Develop. Improve."}</p>
           </div>
-          <div className="home-tools-grid">
-            {toolCategories.map((category, index) => (
-              <article className="home-tool-category reveal" key={category.title}>
-                <p><span>{String(index + 1).padStart(2, "0")}</span>{category.title}</p>
-                <ul>{category.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
-              </article>
-            ))}
+          <div className="home-tool-orbit-space reveal" ref={toolOrbitRef} data-active-category={activeToolCategory} data-focus-tools={hasFocusedToolCategory ? "true" : "false"} aria-label={locale === "fr" ? "Nuage 3D interactif des outils numériques" : "Interactive 3D field of digital tools"}>
+            <div className="tool-orbit-scene">
+              <span className="tool-orbit-ring tool-orbit-ring-one" aria-hidden="true" />
+              <span className="tool-orbit-ring tool-orbit-ring-two" aria-hidden="true" />
+              <span className="tool-orbit-ring tool-orbit-ring-three" aria-hidden="true" />
+              <div className="tool-orbit-core" aria-hidden="true"><span>✳</span><strong>{locale === "fr" ? "IDÉE" : "IDEA"}</strong><small>01 — 06</small></div>
+              {toolOrbitItems.map((item, index) => {
+                const ring = index % 2;
+                const slot = Math.floor(index / 2);
+                const angle = slot * (Math.PI * 2 / toolCountPerCategory) + ring * 0.12;
+                const radiusX = ring ? 43 : 31;
+                const radiusY = ring ? 41 : 30;
+                const depth = ((index % 3) - 1) * 46;
+                const orbitStyle = {
+                  "--orbit-x": `${50 + Math.cos(angle) * radiusX}%`,
+                  "--orbit-y": `${50 + Math.sin(angle) * radiusY}%`,
+                  "--orbit-depth": `${depth}px`,
+                  "--float-duration": `${4.4 + (index % 5) * 0.47}s`,
+                  "--float-delay": `${-(index % 8) * 0.37}s`,
+                  "--float-phase": `${(index % 4) * 3}deg`,
+                  "--float-phase-reverse": `${-(index % 4) * 1.7}deg`,
+                  "--node-size": `${48 + (index % 4) * 7}px`,
+                } as CSSProperties;
+                return <button className="tool-orbit-node" type="button" key={`${item.categoryIndex}-${item.label}`} style={orbitStyle} data-depth={ring ? 1 : 0.68} data-tool-category={item.categoryIndex} data-mobile-visible={item.categoryToolIndex < 2 ? "true" : "false"} data-tablet-visible={item.categoryToolIndex < 3 ? "true" : "false"} aria-label={`${item.label} · ${toolCategories[item.categoryIndex]?.title}`} title={item.label} onClick={() => { setActiveToolCategory(item.categoryIndex); setHasFocusedToolCategory(true); }}>
+                  <span className="tool-orbit-float">
+                    <span className="tool-orbit-disc">
+                      {item.logoFiles.length ? <span className={`tool-orbit-logos${item.logoFiles.length > 1 ? " is-stack" : ""}`}>{item.logoFiles.map((logo) => <Image src={`/tool-icons/${logo}`} key={logo} alt="" width={48} height={48} loading="lazy" decoding="async" unoptimized />)}</span> : <span className="tool-orbit-wordmark">{item.wordmark}</span>}
+                    </span>
+                    <span className="tool-orbit-label">{item.label}</span>
+                  </span>
+                </button>;
+              })}
+            </div>
+            <p className="tool-orbit-instruction">{locale === "fr" ? "Survolez les logos · Sélectionnez une famille" : "Hover over a mark · Choose a tool family"}</p>
           </div>
-          <p className="home-tools-mantra reveal">{locale === "fr" ? "Imaginer. Concevoir. Organiser. Développer. Améliorer." : "Imagine. Design. Organize. Develop. Improve."}</p>
         </section>
 
         <section className="home-faq section" id="faq" aria-labelledby="home-faq-title">
