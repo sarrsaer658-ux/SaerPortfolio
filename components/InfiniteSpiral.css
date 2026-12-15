@@ -1,0 +1,121 @@
+.infinite-spiral {
+  position: relative;
+  width: 100%;
+  height: clamp(450px, 48vw, 560px);
+  min-height: 420px;
+  overflow: hidden;
+  isolation: isolate;
+  border-block: 1px solid var(--line);
+}
+
+.infinite-spiral__stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.infinite-spiral__item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card-background) 96%, var(--beige));
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--ink) 10%, transparent);
+  padding: 11px;
+  text-align: center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+  cursor: grab;
+}
+
+.infinite-spiral__item:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+.infinite-spiral__logo {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  color: var(--accent-text);
+}
+
+.infinite-spiral__logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.infinite-spiral__wordmark {
+  max-width: 100%;
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.infinite-spiral__name,
+.infinite-spiral__category {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+}
+
+.infinite-spiral__name {
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  -webkit-line-clamp: 2;
+}
+
+.infinite-spiral__category {
+  color: var(--text-secondary);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .035em;
+  line-height: 1.25;
+  -webkit-line-clamp: 2;
+}
+
+@media (max-width: 640px) {
+  .infinite-spiral {
+    height: 470px;
+    min-height: 400px;
+  }
+
+  .infinite-spiral__item {
+    gap: 4px;
+    padding: 9px;
+  }
+
+  .infinite-spiral__name {
+    font-size: 10px;
+  }
+
+  .infinite-spiral__category {
+    font-size: 7px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .infinite-spiral__item {
+    transition: none;
+  }
+}

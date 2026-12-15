@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import { type CSSProperties, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useLocale } from "@/components/locale-provider";
 import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
@@ -11,11 +11,11 @@ import { useReveal } from "@/components/use-reveal";
 import { getAboutContent, getProfileSocialLinks } from "@/components/profile-content";
 import { getFooterRights } from "@/components/translations";
 import { ProjectLinkIcon } from "@/components/project-link-icon";
-import LogoLoop from "@/components/LogoLoop";
+import OrbitImages from "@/components/orbit-images";
+import InfiniteSpiral from "@/components/InfiniteSpiral";
+import FlexCarousel from "@/components/FlexCarousel";
 import { getCvDownloadUrl } from "@/lib/cv-url";
 import type { PortfolioService, ProjectLinkType, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
-
-const Lanyard = dynamic(() => import("@/components/lanyard"), { ssr: false });
 
 type RecentProject = {
   title: string;
@@ -31,24 +31,127 @@ type RecentProject = {
   key?: "dakar" | "toktok" | "karitediema";
 };
 
-function ToolIcon({ name }: { name: string }) {
-  const paths: Record<string, ReactNode> = {
-    explorer: <><path d="M3.5 6.5h6l2 2h9v10h-17z" /><path d="M3.5 8.5v-2a1 1 0 0 1 1-1h4l2 2" /></>,
-    search: <><circle cx="10.8" cy="10.8" r="6.3" /><path d="m15.4 15.4 5 5" /><path d="M8.2 10.8h5.2M10.8 8.2v5.2" /></>,
-    git: <><circle cx="6" cy="5" r="2" /><circle cx="18" cy="7" r="2" /><circle cx="11" cy="19" r="2" /><path d="M6 7v7a5 5 0 0 0 5 5M6 10c0-3 4-4 8-4h2" /></>,
-    terminal: <><path d="m5 7 5 5-5 5" /><path d="M12 17h7" /><path d="M3.5 4.5h17v15h-17z" /></>,
-    debug: <><path d="M9 4.5 12 7l3-2.5M7 8h10v7a5 5 0 0 1-10 0z" /><path d="M4 10h3M17 10h3M4 15h3M17 15h3M8 20l-2 2M16 20l2 2" /><path d="m11 10 3 2-3 2z" /></>,
-    extensions: <><path d="M4 4h6v5h4V4h6v6h-5v4h5v6h-6v-5h-4v5H4v-6h5v-4H4z" /></>,
-    intellisense: <><path d="M12 3.5 14 9l5.5 2-5.5 2-2 5.5-2-5.5-5.5-2L10 9z" /><path d="m18.5 16 .9 2.6L22 19.5l-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" /></>,
-    projects: <><path d="M4 6.5h7l2 2h7v10H4z" /><path d="M8 12h8M8 15h5" /></>,
-    tasks: <><path d="m4.5 7 1.5 1.5L9 5.5M12 7h7.5M4.5 14l1.5 1.5 3-3M12 14h7.5" /><path d="M3.5 3.5h17v17h-17z" /></>,
-    tests: <><path d="m8 4 8 0M9 4v6l-4 7a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-4-7V4" /><path d="m8 15 2.2 2.2L15.5 12" /></>,
-    copilot: <><path d="M12 4.5c-1.6-2-5-1.5-5 1.5-3 0-4 2-4 5v4c0 3 2 5 5 5h8c3 0 5-2 5-5v-4c0-3-1-5-4-5 0-3-3.4-3.5-5-1.5z" /><path d="M8.5 12h.01M15.5 12h.01M9 16c1.8 1.2 4.2 1.2 6 0M12 5v4" /></>,
-    settings: <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.2.9-1.2 2.1-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.5h-2.4l-.3-1.5a7.8 7.8 0 0 1-1.6-.9l-1.4.5-1.2-2.1 1.2-.9a7 7 0 0 1 0-1.8l-1.2-.9 1.2-2.1 1.4.5a7.8 7.8 0 0 1 1.5-.9l.3-1.5h2.4l.2 1.5a7.8 7.8 0 0 1 1.6.9l1.4-.5 1.2 2.1-1.2.9a7 7 0 0 1-.1 1.7z" transform="translate(-1 -1) scale(1.08)" /></>,
-  };
+type FeaturedProjectDefinition = {
+  slug: string;
+  aliases: string[];
+  title: string;
+  categoryFr: string;
+  categoryEn: string;
+  descriptionFr: string;
+  descriptionEn: string;
+  fallbackImage?: string;
+};
 
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name] ?? paths.explorer}</svg>;
-}
+type ToolCategory = {
+  id: string;
+  title: string;
+  titleEn: string;
+  tools: { name: string; nameEn?: string; logoSrc?: string; logoText?: string }[];
+};
+
+const TOOL_CATEGORIES: ToolCategory[] = [
+  {
+    id: "project-management",
+    title: "Gestion de projet digital",
+    titleEn: "Digital project management",
+    tools: [
+      { name: "Trello", logoSrc: "/tool-icons/trello.svg" },
+      { name: "Slack", logoSrc: "/tool-icons/slack.svg" },
+      { name: "Jira", logoSrc: "/tool-icons/jira.svg" },
+      { name: "ClickUp", logoText: "ClickUp" },
+      { name: "Notion", logoSrc: "/tool-icons/notion.svg" },
+    ],
+  },
+  {
+    id: "graphic-design",
+    title: "Design graphique",
+    titleEn: "Graphic design",
+    tools: [
+      { name: "Adobe Illustrator", logoSrc: "/tool-icons/adobe-illustrator.svg" },
+      { name: "Adobe Photoshop", logoSrc: "/tool-icons/adobe-photoshop.svg" },
+      { name: "Figma", logoSrc: "/tool-icons/figma.svg" },
+    ],
+  },
+  {
+    id: "ui-ux-design",
+    title: "UI/UX Design et prototypage",
+    titleEn: "UI/UX design and prototyping",
+    tools: [
+      { name: "Figma", logoSrc: "/tool-icons/figma.svg" },
+      { name: "Balsamiq", logoText: "Balsamiq" },
+    ],
+  },
+  {
+    id: "community-management",
+    title: "Community Management",
+    titleEn: "Community management",
+    tools: [
+      { name: "Meta Business Suite", logoSrc: "/tool-icons/meta.svg" },
+      { name: "Agorapulse", logoText: "Agorapulse" },
+      { name: "Canva", logoText: "Canva" },
+      { name: "Brand24", logoText: "Brand24" },
+    ],
+  },
+  {
+    id: "video-editing",
+    title: "Montage vidéo et audiovisuel",
+    titleEn: "Video editing and audiovisual production",
+    tools: [
+      { name: "Adobe Premiere Pro", logoText: "Premiere Pro" },
+      { name: "Wondershare Filmora", logoText: "Filmora" },
+      { name: "DaVinci Resolve", logoText: "DaVinci Resolve" },
+    ],
+  },
+  {
+    id: "office-collaboration",
+    title: "Bureautique et collaboration",
+    titleEn: "Office productivity and collaboration",
+    tools: [
+      { name: "Suite Microsoft Office", nameEn: "Microsoft Office Suite", logoText: "Office" },
+      { name: "Google Workspace", logoSrc: "/tool-icons/google-workspace.svg" },
+    ],
+  },
+  {
+    id: "digital-marketing",
+    title: "Marketing et communication digitale",
+    titleEn: "Digital marketing and communication",
+    tools: [
+      { name: "Google Analytics", logoSrc: "/tool-icons/google-analytics.svg" },
+      { name: "Meta Business Suite", logoSrc: "/tool-icons/meta.svg" },
+      { name: "Meta Ads Manager", logoSrc: "/tool-icons/meta.svg" },
+    ],
+  },
+  {
+    id: "web-development",
+    title: "Développement web et programmation",
+    titleEn: "Web development and programming",
+    tools: [
+      { name: "Next.js", logoText: "Next.js" },
+      { name: "TypeScript", logoText: "TypeScript" },
+      { name: "Tailwind CSS", logoText: "Tailwind CSS" },
+    ],
+  },
+  {
+    id: "web-projects",
+    title: "Développement et gestion de projets web",
+    titleEn: "Web development and project management",
+    tools: [
+      { name: "Supabase", logoText: "Supabase" },
+      { name: "Git", logoText: "Git" },
+      { name: "GitHub", logoText: "GitHub" },
+      { name: "Vercel", logoText: "Vercel" },
+    ],
+  },
+  {
+    id: "other-tools",
+    title: "Autres outils",
+    titleEn: "Other tools",
+    tools: [
+      { name: "Google Forms", logoText: "Google Forms" },
+      { name: "Outils d'intelligence artificielle (IA)", nameEn: "Artificial intelligence (AI) tools", logoText: "IA" },
+    ],
+  },
+];
 
 const fallbackRecentProjects: RecentProject[] = [
   {
@@ -65,8 +168,80 @@ const fallbackRecentProjects: RecentProject[] = [
   { title: "KARITÉDIEMA", category: "Production audiovisuelle", video: "/karitediema.mp4", wide: false, href: "/projects/karitediema", key: "karitediema" },
 ];
 
-export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProjects: PublicPortfolioProjectWithLinks[] | null; cmsServices: PortfolioService[] | null }) {
+const FEATURED_PROJECTS: FeaturedProjectDefinition[] = [
+  {
+    slug: "ina-store",
+    aliases: ["ina-store"],
+    title: "INA STORE",
+    categoryFr: "UI/UX Design & E-commerce",
+    categoryEn: "UI/UX Design & E-commerce",
+    descriptionFr: "Conception d'une expérience e-commerce premium pour une marque de mode, avec direction artistique, interface desktop et mobile, design system et composants réutilisables.",
+    descriptionEn: "Design of a premium e-commerce experience for a fashion brand, including art direction, desktop and mobile interfaces, a design system, and reusable components.",
+    fallbackImage: "/ina-store.png",
+  },
+  {
+    slug: "max-it",
+    aliases: ["max-it", "max-it-week"],
+    title: "MAX IT WEEK",
+    categoryFr: "Mobile UI/UX Design",
+    categoryEn: "Mobile UI/UX Design",
+    descriptionFr: "Conception d'une application mobile avec plusieurs parcours utilisateurs, interfaces haute fidélité et prototype interactif.",
+    descriptionEn: "Design of a mobile app with multiple user journeys, high-fidelity interfaces, and an interactive prototype.",
+  },
+  {
+    slug: "ndaje",
+    aliases: ["ndaje"],
+    title: "NDAJE",
+    categoryFr: "UX Research & Product Design",
+    categoryEn: "UX Research & Product Design",
+    descriptionFr: "Application de découverte d'activités à Dakar. Recherche utilisateur, analyse des besoins, personas, parcours utilisateurs et conception d'interfaces.",
+    descriptionEn: "An app for discovering activities in Dakar, including user research, needs analysis, personas, user journeys, and interface design.",
+    fallbackImage: "/projects/ndaje/logo.svg",
+  },
+  {
+    slug: "jurisia",
+    aliases: ["jurisia"],
+    title: "JURISIA",
+    categoryFr: "Digital Product Design",
+    categoryEn: "Digital Product Design",
+    descriptionFr: "Conception d'une plateforme de gestion juridique et documentaire avec des espaces utilisateurs sécurisés, une gestion individuelle des données et des parcours adaptés aux différents profils.",
+    descriptionEn: "Design of a legal and document management platform with secure user spaces, individually managed data, and user journeys tailored to different profiles.",
+  },
+  {
+    slug: "fc-guediawaye",
+    aliases: ["fc-guediawaye", "fc-guédiawaye", "guediawaye"],
+    title: "FC GUÉDIAWAYE",
+    categoryFr: "Direction artistique & Graphic Design",
+    categoryEn: "Art Direction & Graphic Design",
+    descriptionFr: "Création de visuels sportifs, affiches de matchs, communication digitale et identité graphique autour du club.",
+    descriptionEn: "Creation of sports visuals, match posters, digital communications, and graphic identity for the club.",
+  },
+  {
+    slug: "jullig-gee",
+    aliases: ["jullig-gee"],
+    title: "JULLIG GEE",
+    categoryFr: "Audiovisuel & Content Creation",
+    categoryEn: "Audiovisual & Content Creation",
+    descriptionFr: "Production de contenus audiovisuels en wolof, conception de podcasts, scénarisation, direction des personnages et création de vidéos pédagogiques.",
+    descriptionEn: "Production of audiovisual content in Wolof, podcast design, scripting, character direction, and educational video creation.",
+  },
+];
+
+function normalizeProjectAlias(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export default function Home({ cmsProjects, cmsRecentProjects, cmsServices }: { cmsProjects: PublicPortfolioProjectWithLinks[] | null; cmsRecentProjects: PublicPortfolioProjectWithLinks[] | null; cmsServices: PortfolioService[] | null }) {
   const wrap = useReveal();
+  const router = useRouter();
+  const [selectedToolCategory, setSelectedToolCategory] = useState("all");
+  const [selectedProjectIndex, setSelectedProjectIndex] = useState(0);
+  const [orbitLayout, setOrbitLayout] = useState({ radiusX: 390, radiusY: 155, itemSize: 85, height: 590 });
   const { locale, messages, profile } = useLocale();
   const disciplines = messages.home.disciplines;
   const about = getAboutContent(profile, locale);
@@ -110,7 +285,67 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
         ? messages.home.dakarCategory
         : project.key === "toktok" ? messages.home.toktokCategory : messages.home.karitediemaCategory,
     }));
+  const carouselProjects = cmsProjects
+    ? cmsProjects.map((project) => ({
+        src: project.slug === "dakar-2026" && project.coverUrl?.endsWith("/dakar-2026/logo-dakar-2026.png")
+          ? "/projects/dakar-2026/logo-officiel-transparent.png"
+          : project.coverUrl ?? project.galleryUrls[0] ?? (project.slug === "karitediema" ? "/karitediema.png" : undefined),
+        alt: (locale === "fr" ? project.description_fr : project.description_en || project.description_fr) || project.title,
+        title: project.title,
+        subtitle: locale === "fr" ? project.category_fr : project.category_en || project.category_fr,
+        href: `/projects/${encodeURIComponent(project.slug)}`,
+    }))
+    : recentProjects.map((project) => ({
+        src: project.image ?? (project.key === "karitediema" ? "/karitediema.png" : undefined),
+        alt: project.description ?? project.title,
+        title: project.title,
+        subtitle: project.category,
+        href: project.href ?? "/projects",
+    }));
+  const orbitProjects = carouselProjects.flatMap((project) =>
+    project.src ? [{ ...project, src: project.src }] : []
+  );
+  const orbitImages = orbitProjects.map(({ src, alt }) => ({ src, alt }));
+  const featuredProjects = FEATURED_PROJECTS.map((project) => {
+    const aliases = project.aliases.map(normalizeProjectAlias);
+    const cmsProject = cmsProjects?.find((candidate) =>
+      aliases.includes(normalizeProjectAlias(candidate.slug)) || aliases.includes(normalizeProjectAlias(candidate.title))
+    );
+    const category = locale === "fr" ? project.categoryFr : project.categoryEn;
+    return {
+      ...project,
+      category,
+      description: locale === "fr" ? project.descriptionFr : project.descriptionEn,
+      src: cmsProject?.coverUrl ?? cmsProject?.galleryUrls[0] ?? project.fallbackImage,
+      alt: `${project.title} — ${category}`,
+      href: `/projects/${encodeURIComponent(cmsProject?.slug ?? project.slug)}`,
+      externalLinks: cmsProject?.externalLinks ?? [],
+    };
+  });
+  const selectedFeaturedProject = featuredProjects[selectedProjectIndex] ?? featuredProjects[0];
   const skillNames = about?.skills.map((skill) => skill.name) ?? messages.home.skillTags;
+  const localizedToolCategories = TOOL_CATEGORIES.map((category) => ({
+    ...category,
+    label: locale === "fr" ? category.title : category.titleEn,
+    tools: category.tools.map((tool) => ({
+      ...tool,
+      displayName: locale === "fr" ? tool.name : (tool.nameEn ?? tool.name),
+    })),
+  }));
+  const allToolItems = localizedToolCategories.flatMap((category) =>
+    category.tools.map((tool) => ({
+      ...tool,
+      id: `${category.id}-${tool.name}`,
+      categoryId: category.id,
+      name: tool.displayName,
+      category: category.label,
+      label: `${tool.displayName} — ${category.label}`,
+    }))
+  );
+  const activeToolCategory = localizedToolCategories.find(({ id }) => id === selectedToolCategory);
+  const visibleToolItems = selectedToolCategory === "all"
+    ? allToolItems
+    : allToolItems.filter(({ categoryId }) => categoryId === selectedToolCategory);
   const socialLinks = getProfileSocialLinks(profile);
   const methodology = locale === "fr"
     ? [
@@ -127,40 +362,23 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
       { title: "Develop", description: "Build, assemble and prepare the release." },
       { title: "Refine", description: "Adjust the result using feedback and real use." },
     ];
-  const vscodeTools = locale === "fr"
-    ? [
-      { title: "Explorateur de fichiers", description: "Gestion des fichiers, dossiers et de la structure du projet.", icon: "explorer" },
-      { title: "Recherche globale", description: "Recherche et remplacement de textes dans l'ensemble du projet.", icon: "search" },
-      { title: "Contrôle de code source (Git)", description: "Suivi des modifications, gestion des versions et historique du projet.", icon: "git" },
-      { title: "Terminal intégré", description: "Exécution des commandes directement depuis Visual Studio Code.", icon: "terminal" },
-      { title: "Débogage et exécution", description: "Identification des erreurs et exécution du code.", icon: "debug" },
-      { title: "Extensions et personnalisation", description: "Installation d'extensions, thèmes et fonctionnalités supplémentaires.", icon: "extensions" },
-      { title: "IntelliSense", description: "Suggestions intelligentes, autocomplétion et aide à la rédaction du code.", icon: "intellisense" },
-      { title: "Gestion des projets et des dossiers", description: "Organisation et navigation entre les différents projets.", icon: "projects" },
-      { title: "Gestion des tâches", description: "Configuration et exécution de tâches automatisées.", icon: "tasks" },
-      { title: "Tests et vérification", description: "Exécution et vérification des tests du projet.", icon: "tests" },
-      { title: "GitHub Copilot", description: "Assistance au développement grâce à l'intelligence artificielle.", icon: "copilot" },
-      { title: "Paramètres et raccourcis", description: "Personnalisation de l'environnement de travail et des commandes.", icon: "settings" },
-    ]
-    : [
-      { title: "File Explorer", description: "Manage files, folders and the project structure.", icon: "explorer" },
-      { title: "Global Search", description: "Search and replace text across the entire project.", icon: "search" },
-      { title: "Source Control (Git)", description: "Track changes, manage versions and review project history.", icon: "git" },
-      { title: "Integrated Terminal", description: "Run commands directly from Visual Studio Code.", icon: "terminal" },
-      { title: "Run and Debug", description: "Identify errors and run code.", icon: "debug" },
-      { title: "Extensions and Customization", description: "Install extensions, themes and additional features.", icon: "extensions" },
-      { title: "IntelliSense", description: "Smart suggestions, autocomplete and help while writing code.", icon: "intellisense" },
-      { title: "Project and Folder Management", description: "Organize and navigate between different projects.", icon: "projects" },
-      { title: "Task Management", description: "Configure and run automated tasks.", icon: "tasks" },
-      { title: "Testing and Verification", description: "Run and verify project tests.", icon: "tests" },
-      { title: "GitHub Copilot", description: "AI-powered assistance for software development.", icon: "copilot" },
-      { title: "Settings and Shortcuts", description: "Customize your workspace and commands.", icon: "settings" },
-    ];
 
-  const logoItems = ["explorer", "search", "git", "terminal", "debug", "copilot"].map((icon) => ({
-    label: vscodeTools.find((tool) => tool.icon === icon)?.title ?? "",
-    icon: <ToolIcon name={icon} />,
-  }));
+  useEffect(() => {
+    const updateOrbitLayout = () => {
+      const width = window.innerWidth;
+      const next = width <= 420
+        ? { radiusX: 145, radiusY: 105, itemSize: 52, height: 425 }
+        : width <= 760
+          ? { radiusX: 168, radiusY: 118, itemSize: 60, height: 475 }
+          : width <= 900
+            ? { radiusX: 225, radiusY: 135, itemSize: 70, height: 530 }
+            : { radiusX: 390, radiusY: 155, itemSize: 85, height: 590 };
+      setOrbitLayout((current) => current.radiusX === next.radiusX ? current : next);
+    };
+    updateOrbitLayout();
+    window.addEventListener("resize", updateOrbitLayout, { passive: true });
+    return () => window.removeEventListener("resize", updateOrbitLayout);
+  }, []);
 
   return (
     <div ref={wrap} className="portfolio-experience">
@@ -184,47 +402,46 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
             </div>
 
             <div className="home-visual-stage">
-              <div className="home-lanyard" aria-hidden="true">
-                <Lanyard
-                  frontImage="/saer-professionnel.png"
-                  backImage="/logo-original.svg"
-                  imageFit="cover"
-                  cardColor="#f5f1e9"
-                  finish="matte"
-                  size={0.48}
-                  strapLength={0.46}
-                  strapColor="#292824"
-                  metal="graphite"
-                  gravity={0.65}
-                  damping={0.72}
-                  elasticity={0.3}
-                  breeze={0.16}
-                  interactive
+              {orbitProjects.length > 0 && (
+                <OrbitImages
+                  className="home-profile-orbit"
+                  images={orbitImages}
+                  shape="ellipse"
+                  radiusX={orbitLayout.radiusX}
+                  radiusY={orbitLayout.radiusY}
+                  rotation={-8}
+                  duration={35}
+                  itemSize={orbitLayout.itemSize}
+                  depth={0.65}
+                  fill
+                  draggable
+                  clickToFront
+                  showPath
+                  pathColor="rgba(184,100,70,.2)"
+                  pathWidth={1}
+                  shadow={0.28}
+                  hoverSpeed={0.3}
                   intro
+                  onItemClick={(index) => {
+                    const href = orbitProjects[index]?.href;
+                    if (typeof href === "string" && href.startsWith("/projects/")) router.push(href);
+                  }}
+                  centerContent={
+                    <div className="home-orbit-profile">
+                      <Image
+                        src="/saer-professionnel.png"
+                        alt={`${firstName} ${lastName}`}
+                        width={190}
+                        height={190}
+                        sizes="(max-width: 420px) 80px, (max-width: 760px) 104px, 144px"
+                        priority
+                      />
+                    </div>
+                  }
+                  width="100%"
+                  height={orbitLayout.height}
                 />
-              </div>
-              <div className="home-portrait reveal" data-parallax>
-                {profile?.profilePhotoUrl?.startsWith("http") ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className="home-portrait-image" src={profile.profilePhotoUrl} alt={profile.professional_name} />
-                ) : (
-                  <Image src={profile?.profilePhotoUrl ?? "/saer-professionnel.png"} alt={profile?.professional_name ?? "Saer Sarr"} fill priority sizes="(max-width: 900px) 100vw, 42vw" />
-                )}
-              </div>
-              {recentProjects.slice(0, 2).map((project, index) => (
-                <Link className={`hero-project-orbit hero-project-orbit-${index + 1}`} href={project.href ?? "/projects"} key={`orbit-${project.title}`}>
-                  <span className="hero-project-orbit-image">
-                    {project.image && (
-                      // Project covers can come from arbitrary CMS storage URLs.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={project.image} alt="" loading="lazy" decoding="async" />
-                    )}
-                    {!project.image && <span aria-hidden="true">✳</span>}
-                  </span>
-                  <span className="hero-project-orbit-copy"><small>{locale === "fr" ? "PROJET SÉLECTIONNÉ" : "SELECTED PROJECT"}</small><strong>{project.title}</strong></span>
-                  <span className="hero-project-orbit-arrow" aria-hidden="true">↗</span>
-                </Link>
-              ))}
+              )}
               <span className="hero-stage-index" aria-hidden="true">D · 14° 41′ N</span>
             </div>
           </div>
@@ -255,61 +472,70 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
             </div>
             <Link className="text-link" href="/projects">{messages.home.allProjectsCta} <span>↗</span></Link>
           </div>
-          <p className="project-rail-hint">{locale === "fr" ? "Faites glisser pour parcourir" : "Drag to explore"}<span aria-hidden="true">→</span></p>
-          <div className="project-track" tabIndex={0} aria-label={messages.home.projectRailLabel}>
-            {recentProjects.map((project, index) => (
-              <article className={`project-card ${project.wide ? "project-card-wide" : ""}${project.imageFit === "contain" ? " project-card-contain" : ""} reveal`} key={project.title} style={{ "--project-order": index } as CSSProperties}>
-                <Link href={project.href ?? "/projects"} className="project-card-main">
-                <div className="project-preview">
-                  {project.video ? (
-                    <video className="project-video" src={project.video} muted loop playsInline preload="none" aria-hidden="true" onPointerEnter={(event) => { void event.currentTarget.play().catch(() => undefined); }} onPointerLeave={(event) => event.currentTarget.pause()} />
-                  ) : project.image ? (
-                    project.image.startsWith("/") ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={project.image}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className={`project-card-upload-image${project.imageFit === "contain" ? " project-logo-image" : ""}`}
-                        onError={(event) => {
-                          if (project.fallbackImage && event.currentTarget.getAttribute("src") !== project.fallbackImage) {
-                            event.currentTarget.src = project.fallbackImage;
-                          }
-                        }}
-                      />
-                    ) : (
-                      // Uploaded media is served from the configured Supabase project.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={project.image}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className={`project-card-upload-image${project.imageFit === "contain" ? " project-logo-image" : ""}`}
-                        onError={(event) => {
-                          if (project.fallbackImage && event.currentTarget.getAttribute("src") !== project.fallbackImage) {
-                            event.currentTarget.src = project.fallbackImage;
-                          }
-                        }}
-                      />
-                    )
-                  ) : null}
-                </div>
-                <div className="project-meta">
-                  <div>
-                    <p>{project.category}</p>
-                    <h3>{project.title}</h3>
-                    {project.description && <p className="project-card-description">{project.key === "dakar" && !cmsRecentProjects ? messages.home.dakarDescription : project.description}</p>}
-                    <span className="project-card-cta">{messages.home.discoverProject} <span aria-hidden="true">↗</span></span>
-                  </div>
-                  <span className="project-arrow">↗</span>
-                </div>
+          <p className="project-rail-hint">{locale === "fr" ? "Glissez, utilisez les flèches ou choisissez un projet" : "Drag, use the arrow keys, or choose a project"}<span aria-hidden="true">→</span></p>
+          <div className="home-projects-showcase">
+            <div className="home-projects-carousel-frame">
+              <FlexCarousel
+                items={featuredProjects.map(({ src, alt, title, category }) => ({ src, alt, title, subtitle: category }))}
+                selectedIndex={selectedProjectIndex}
+                preset="liquid"
+                intro="rise"
+                fit="portrait"
+                cardHeight={0.58}
+                gap={18}
+                radius={4}
+                squeeze={0.15}
+                focusOnClick
+                autoplay={false}
+                captions
+                captureWheel
+                ariaLabel={locale === "fr" ? "Carrousel des projets" : "Projects carousel"}
+                onChange={(index: number) => setSelectedProjectIndex(index)}
+                onSelect={(index: number) => setSelectedProjectIndex(index)}
+              />
+            </div>
+            <nav className="home-project-navigation" aria-label={locale === "fr" ? "Choisir un projet" : "Choose a project"}>
+              {featuredProjects.map((project, index) => (
+                <button
+                  type="button"
+                  key={project.slug}
+                  aria-pressed={selectedProjectIndex === index}
+                  onClick={() => setSelectedProjectIndex(index)}
+                >
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <span>{project.title}</span>
+                </button>
+              ))}
+            </nav>
+            <article className="home-project-feature" aria-live="polite" aria-atomic="true">
+              <div className="home-project-feature-copy">
+                <p className="eyebrow">{selectedFeaturedProject.category}</p>
+                <h3>{selectedFeaturedProject.title}</h3>
+                <p>{selectedFeaturedProject.description}</p>
+              </div>
+              <div className="home-project-feature-actions">
+                <Link className="home-project-discover" href={selectedFeaturedProject.href}>
+                  {locale === "fr" ? "Découvrir le projet" : "Discover the project"} <span aria-hidden="true">↗</span>
                 </Link>
-                {project.externalLinks?.length ? <div className="project-external-links">{project.externalLinks.map((externalLink) => <a href={externalLink.url} key={externalLink.id} target="_blank" rel="noopener noreferrer" aria-label={`${externalLink.label} · ${project.title}`}><ProjectLinkIcon type={externalLink.link_type} /><span>{externalLink.label}</span><i aria-hidden="true">↗</i></a>)}</div> : <Link className="project-direct-visit" href={project.href ?? "/projects"}>{messages.home.discoverProject} <span aria-hidden="true">↗</span></Link>}
-                <span className="project-card-number">{String(index + 1).padStart(2, "0")} / {String(recentProjects.length).padStart(2, "0")}</span>
-              </article>
-            ))}
+                {selectedFeaturedProject.externalLinks.length > 0 && (
+                  <div className="project-external-links">
+                    {selectedFeaturedProject.externalLinks.map((externalLink) => (
+                      <a
+                        href={externalLink.url}
+                        key={externalLink.id}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${externalLink.label} · ${selectedFeaturedProject.title}`}
+                      >
+                        <ProjectLinkIcon type={externalLink.link_type} />
+                        <span>{externalLink.label}</span>
+                        <i aria-hidden="true">↗</i>
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </article>
           </div>
         </section>
 
@@ -365,27 +591,63 @@ export default function Home({ cmsRecentProjects, cmsServices }: { cmsRecentProj
         <section className="home-tools section" id="tools" aria-labelledby="home-tools-title">
           <div className="home-tools-copy">
             <div className="home-tools-heading reveal">
-              <p>{locale === "fr" ? "ENVIRONNEMENT DE DÉVELOPPEMENT" : "DEVELOPMENT ENVIRONMENT"}</p>
-              <h2 id="home-tools-title">{locale === "fr" ? "LES OUTILS DE VISUAL STUDIO CODE" : "VISUAL STUDIO CODE TOOLS"}</h2>
-              <p className="home-tools-intro">{locale === "fr" ? "Des outils intelligents pour organiser, concevoir, développer et donner vie aux projets numériques." : "Smart tools to organize, design, develop, and bring digital projects to life."}</p>
+              <p>{locale === "fr" ? "OUTILS NUMÉRIQUES" : "DIGITAL TOOLS"}</p>
+              <h2 id="home-tools-title">{locale === "fr" ? "MES OUTILS" : "MY TOOLS"}</h2>
+              <p className="home-tools-intro">{locale === "fr" ? "Une sélection d'outils pour organiser, concevoir et développer des projets numériques." : "A selection of tools to organize, design, and develop digital projects."}</p>
             </div>
           </div>
-          <LogoLoop
-            items={logoItems}
-            duration={52}
-            ariaLabel={locale === "fr" ? "Fonctionnalités Visual Studio Code en mouvement" : "Visual Studio Code features"}
-          />
-          <div className="vscode-tools-grid" role="list" aria-label={locale === "fr" ? "Les douze outils de Visual Studio Code" : "The twelve Visual Studio Code tools"}>
-            {vscodeTools.map((tool, index) => <article className="vscode-tool-card reveal" role="listitem" key={tool.icon}>
-              <span className="vscode-tool-number">{String(index + 1).padStart(2, "0")}</span>
-              <span className="vscode-tool-icon"><ToolIcon name={tool.icon} /></span>
-              <div className="vscode-tool-copy">
-                <h3>{tool.title}</h3>
-                <p>{tool.description}</p>
-              </div>
-              <span className="vscode-tool-arrow" aria-hidden="true">↗</span>
-            </article>)}
+          <div className="infinite-spiral-controls reveal">
+            <div className="infinite-spiral-categories" role="group" aria-label={locale === "fr" ? "Filtrer les outils par domaine" : "Filter tools by category"}>
+              <button
+                type="button"
+                className={`infinite-spiral-category${selectedToolCategory === "all" ? " is-active" : ""}`}
+                aria-pressed={selectedToolCategory === "all"}
+                onClick={() => setSelectedToolCategory("all")}
+              >
+                <span>00</span>
+                <span>{locale === "fr" ? "Tous les domaines" : "All categories"}</span>
+              </button>
+              {localizedToolCategories.map((category, index) => (
+                <button
+                  type="button"
+                  className={`infinite-spiral-category${selectedToolCategory === category.id ? " is-active" : ""}`}
+                  aria-pressed={selectedToolCategory === category.id}
+                  key={category.id}
+                  onClick={() => setSelectedToolCategory(category.id)}
+                >
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <span>{category.label}</span>
+                </button>
+              ))}
+            </div>
+            <p className="infinite-spiral-summary" aria-live="polite">
+              <span>{activeToolCategory?.label ?? (locale === "fr" ? "Tous les outils" : "All tools")}</span>
+              <span aria-hidden="true"> — </span>
+              <span>{activeToolCategory
+                ? activeToolCategory.tools.map((tool) => tool.displayName).join(" · ")
+                : locale === "fr"
+                  ? `${allToolItems.length} outils · ${localizedToolCategories.length} domaines`
+                  : `${allToolItems.length} tools · ${localizedToolCategories.length} categories`}</span>
+            </p>
           </div>
+          <InfiniteSpiral
+            items={visibleToolItems}
+            speed={0.35}
+            direction="up"
+            animationMode="all"
+            radius={150}
+            cardWidth={126}
+            cardHeight={130}
+            verticalSpacing={90}
+            perspective={1100}
+            cardsPerTurn={8}
+            cardRadius={14}
+            centerScale={1.25}
+            edgeFade={0.3}
+            edgeBlur={5}
+            pauseOnHover
+            ariaLabel={locale === "fr" ? "Spirale interactive des outils numériques" : "Interactive spiral of digital tools"}
+          />
         </section>
 
         <section className="home-faq section" id="faq" aria-labelledby="home-faq-title">

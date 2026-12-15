@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
 import { useLocale } from "@/components/locale-provider";
 import SplashCursor from "@/components/SplashCursor";
+import SaerCreativeCursor from "@/components/saer-creative-cursor";
 
 function IntroSequence() {
   const { locale } = useLocale();
@@ -110,7 +111,6 @@ export function RouteTransition({ children }: { children: React.ReactNode }) {
 }
 
 export function CreativeInteractions() {
-  const cursorRef = useRef<HTMLDivElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const [theme, setTheme] = useState<"light" | "dark">("light");
@@ -129,11 +129,9 @@ export function CreativeInteractions() {
   useEffect(() => {
     const isPrivatePage = pathname.startsWith("/admin") || pathname === "/maintenance";
     if (isPrivatePage) return;
-    const root = document.documentElement;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const finePointer = window.matchMedia("(min-width: 801px) and (pointer: fine)").matches && !reduceMotion;
-    const cursor = cursorRef.current;
     const preview = previewRef.current;
     const previewImage = preview?.querySelector("img");
     const previewTitle = preview?.querySelector("span");
@@ -147,7 +145,6 @@ export function CreativeInteractions() {
       : null;
     if (parallaxObserver) parallaxTargets.forEach((element) => parallaxObserver.observe(element));
     else if (!reduceMotion) parallaxTargets.forEach((element) => visibleParallaxTargets.add(element));
-    let frame = 0;
     let pointerX = 0;
     let pointerY = 0;
     let activeMagnet: HTMLElement | null = null;
@@ -214,14 +211,6 @@ export function CreativeInteractions() {
         activePortrait.style.setProperty("--portrait-tilt-x", `${x * 2.4}deg`);
         activePortrait.style.setProperty("--portrait-tilt-y", `${y * -1.8}deg`);
       }
-
-      const interactive = target?.closest("a, button, input, textarea, select, [data-cursor-label]");
-      cursor?.classList.toggle("is-active", Boolean(interactive));
-      cursor?.classList.toggle("is-link", interactive instanceof HTMLAnchorElement);
-      if (!frame) frame = window.requestAnimationFrame(() => {
-        cursor?.style.setProperty("transform", `translate3d(${pointerX}px, ${pointerY}px, 0)`);
-        frame = 0;
-      });
     };
     const onPointerOut = (event: PointerEvent) => {
       const target = event.target instanceof Element ? event.target : null;
@@ -265,7 +254,6 @@ export function CreativeInteractions() {
     };
 
     if (finePointer) {
-      root.classList.add("has-custom-cursor");
       document.addEventListener("pointermove", updatePointer, { passive: true });
       document.addEventListener("pointermove", updatePreview, { passive: true });
       document.addEventListener("pointerover", onPointerOver, { passive: true });
@@ -286,14 +274,11 @@ export function CreativeInteractions() {
       window.removeEventListener("resize", onScroll);
       parallaxObserver?.disconnect();
       visibleParallaxTargets.clear();
-      window.cancelAnimationFrame(frame);
       window.cancelAnimationFrame(scrollFrame);
       clearMagnet();
       clearTilt();
       clearPortrait();
-      cursor?.classList.remove("is-active", "is-link");
       preview?.classList.remove("is-visible");
-      root.classList.remove("has-custom-cursor");
     };
   }, [pathname]);
 
@@ -302,7 +287,7 @@ export function CreativeInteractions() {
     <IntroSequence />
     <ScrollProgress />
     <ProjectCursorPreview previewRef={previewRef} />
-    <div className="custom-cursor" ref={cursorRef} aria-hidden="true"><span /></div>
+    <SaerCreativeCursor />
     {!splashExcluded && <SplashCursor
       colors={["#B86446", "#8E462F", "#D29A82"]}
       rainbow={false}

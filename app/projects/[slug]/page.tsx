@@ -95,6 +95,60 @@ const projects: ProjectDetail[] = [
     imageAlt: "Logo NDAJE",
   },
   {
+    slug: "jurisia",
+    title: "JURISIA",
+    category: "Digital Product Design",
+    introduction: "Conception d'une plateforme de gestion juridique et documentaire avec des espaces utilisateurs sécurisés, une gestion individuelle des données et des parcours adaptés aux différents profils.",
+    localizedCopy: {
+      fr: {
+        category: "Digital Product Design",
+        description: "Conception d'une plateforme de gestion juridique et documentaire avec des espaces utilisateurs sécurisés, une gestion individuelle des données et des parcours adaptés aux différents profils.",
+        status: "",
+      },
+      en: {
+        category: "Digital Product Design",
+        description: "Design of a legal and document management platform with secure user spaces, individually managed data, and user journeys tailored to different profiles.",
+        status: "",
+      },
+    },
+  },
+  {
+    slug: "fc-guediawaye",
+    title: "FC GUÉDIAWAYE",
+    category: "Direction artistique & Graphic Design",
+    introduction: "Création de visuels sportifs, affiches de matchs, communication digitale et identité graphique autour du club.",
+    localizedCopy: {
+      fr: {
+        category: "Direction artistique & Graphic Design",
+        description: "Création de visuels sportifs, affiches de matchs, communication digitale et identité graphique autour du club.",
+        status: "",
+      },
+      en: {
+        category: "Art Direction & Graphic Design",
+        description: "Creation of sports visuals, match posters, digital communications, and graphic identity for the club.",
+        status: "",
+      },
+    },
+  },
+  {
+    slug: "jullig-gee",
+    title: "JULLIG GEE",
+    category: "Audiovisuel & Content Creation",
+    introduction: "Production de contenus audiovisuels en wolof, conception de podcasts, scénarisation, direction des personnages et création de vidéos pédagogiques.",
+    localizedCopy: {
+      fr: {
+        category: "Audiovisuel & Content Creation",
+        description: "Production de contenus audiovisuels en wolof, conception de podcasts, scénarisation, direction des personnages et création de vidéos pédagogiques.",
+        status: "",
+      },
+      en: {
+        category: "Audiovisual & Content Creation",
+        description: "Production of audiovisual content in Wolof, podcast design, scripting, character direction, and educational video creation.",
+        status: "",
+      },
+    },
+  },
+  {
     slug: "pub-lab",
     title: "PUB LAB",
     category: "Projet audiovisuel de formation",
@@ -131,8 +185,9 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const { slug } = await params;
   const [locale, cmsProjects] = await Promise.all([getServerLocale(), getPublicProjects()]);
   const cmsProject = cmsProjects?.find((item) => item.slug === slug);
+  const fallbackProject = projects.find((item) => item.slug === slug);
 
-  if (cmsProjects && !cmsProject) notFound();
+  if (cmsProjects && !cmsProject && !fallbackProject) notFound();
   if (cmsProject) {
     const title = `${cmsProject.title} — SAËR`;
     const description = locale === "fr" ? cmsProject.description_fr : cmsProject.description_en || cmsProject.description_fr;
@@ -147,17 +202,26 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
 
   const metadataKey = metadataKeyBySlug[slug];
 
-  if (!metadataKey) notFound();
-  return getProjectSeoMetadata(locale, metadataKey);
+  if (metadataKey) return getProjectSeoMetadata(locale, metadataKey);
+  if (!fallbackProject) notFound();
+  const title = `${fallbackProject.title} — SAËR`;
+  const description = fallbackProject.localizedCopy?.[locale]?.description ?? fallbackProject.introduction;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/projects/${slug}` },
+    openGraph: { title, description, type: "article" },
+    twitter: { card: "summary_large_image", title, description },
+  };
 }
 
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const [{ slug }, cmsProjects] = await Promise.all([params, getPublicProjects()]);
   const cmsProject = cmsProjects?.find((item) => item.slug === slug);
-
-  if (cmsProjects && !cmsProject) notFound();
-  const projectLinks = cmsProject ? await getPublicProjectLinks(cmsProject.id) : [];
   const existingProject = projects.find((item) => item.slug === slug);
+
+  if (cmsProjects && !cmsProject && !existingProject) notFound();
+  const projectLinks = cmsProject ? await getPublicProjectLinks(cmsProject.id) : [];
   const project: ProjectDetail | undefined = cmsProject
     ? {
       ...(existingProject ?? {

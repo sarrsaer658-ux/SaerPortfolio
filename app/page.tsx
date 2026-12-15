@@ -1,9 +1,10 @@
 import HomePageContent from "@/components/home-page-content";
-import { getPublicRecentProjects, getPublicServices } from "@/lib/portfolio-data";
+import { getPublicProjectsWithLinks, getPublicServices } from "@/lib/portfolio-data";
 
 export const instant = false;
 
 export default async function HomePage() {
-  const [cmsRecentProjects, cmsServices] = await Promise.all([getPublicRecentProjects(), getPublicServices()]);
-  return <HomePageContent cmsRecentProjects={cmsRecentProjects} cmsServices={cmsServices} />;
+  const [cmsProjects, cmsServices] = await Promise.all([getPublicProjectsWithLinks(), getPublicServices()]);
+  const cmsRecentProjects = cmsProjects?.filter((project) => project.is_recent) ?? null;
+  return <HomePageContent cmsProjects={cmsProjects} cmsRecentProjects={cmsRecentProjects} cmsServices={cmsServices} />;
 }
