@@ -199,7 +199,7 @@ const FEATURED_PROJECTS: FeaturedProjectDefinition[] = [
     categoryEn: "UX Research & Product Design",
     descriptionFr: "Application de découverte d'activités à Dakar. Recherche utilisateur, analyse des besoins, personas, parcours utilisateurs et conception d'interfaces.",
     descriptionEn: "An app for discovering activities in Dakar, including user research, needs analysis, personas, user journeys, and interface design.",
-    fallbackImage: "/projects/ndaje/logo.svg",
+    fallbackImage: "/projects/ndaje/logo-white.svg",
   },
   {
     slug: "jurisia",

@@ -95,7 +95,7 @@ const projects: ProjectDetail[] = [
     title: "NDAJE",
     category: "Projet UX Research / UX/UI",
     introduction: "Plateforme pour découvrir des activités de loisirs à Dakar selon les intérêts, le budget, la localisation et les disponibilités. Enquête auprès de 49 répondants et 15 entretiens.",
-    image: "/projects/ndaje/logo.svg",
+    image: "/projects/ndaje/logo-white.svg",
     imageAlt: "Logo NDAJE",
   },
   {

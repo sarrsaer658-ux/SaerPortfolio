@@ -318,7 +318,7 @@ function resolveProjectMedia(project: PortfolioProject): PublicPortfolioProject 
       : project.slug === "dakar-2026"
         ? "/projects/dakar-2026/logo-officiel-transparent.png"
         : project.slug === "ndaje"
-          ? "/projects/ndaje/logo.svg"
+          ? "/projects/ndaje/logo-white.svg"
           : null,
     videoUrl: project.video_path ? getPersistentMediaPublicUrl(project.video_path) : null,
     galleryUrls: project.gallery_paths.flatMap((path) => {
