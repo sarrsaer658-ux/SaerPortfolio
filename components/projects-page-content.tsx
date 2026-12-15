@@ -90,7 +90,93 @@ export default function Projects({ cmsProjects, cmsCreations }: { cmsProjects: P
       gallery: media.slice(1),
     };
   });
-  const projects = [...adminCreations, ...projectItems];
+  const suppliedCreations: CreationProject[] = [
+    {
+      title: locale === "fr" ? "Orange Digital Center — Promotion 2027" : "Orange Digital Center — 2027 Promotion",
+      slug: "orange-digital-center-promotion-2027",
+      category: getCreationCategory("communication", locale),
+      description: locale === "fr"
+        ? "Visuel d’appel à candidatures pour la promotion 2027 d’Orange Digital Center et Sonatel."
+        : "Application campaign visual for the 2027 Orange Digital Center and Sonatel promotion.",
+      detail: locale === "fr"
+        ? "Affiche de campagne mettant en avant les candidatures et les métiers du numérique."
+        : "Campaign poster highlighting applications and digital careers.",
+      status: "",
+      image: "/creations/orange-digital-center-promotion-2027.png",
+      gallery: [],
+    },
+    {
+      title: locale === "fr" ? "Prochain match — Guédiawaye FC vs ASC HLM" : "Next Match — Guédiawaye FC vs ASC HLM",
+      slug: "guediawaye-hlm-next-match",
+      category: getCreationCategory("communication", locale),
+      description: locale === "fr"
+        ? "Visuel de communication sportive autour de l’annonce du match Guédiawaye FC contre ASC HLM."
+        : "Sports communication visual announcing the Guédiawaye FC versus ASC HLM match.",
+      detail: locale === "fr"
+        ? "Affiche promotionnelle inspirée de l’univers du football et des téléphones Nokia."
+        : "Promotional poster inspired by football and classic Nokia phones.",
+      status: "",
+      image: "/creations/guediawaye-hlm-next-match.png",
+      gallery: [],
+    },
+    {
+      title: locale === "fr" ? "Matchday — FC Annecy vs Dijon FCO" : "Matchday — FC Annecy vs Dijon FCO",
+      slug: "annecy-dijon-matchday",
+      category: getCreationCategory("communication", locale),
+      description: locale === "fr"
+        ? "Affiche de match aux couleurs de FC Annecy et Dijon FCO."
+        : "Match poster featuring FC Annecy and Dijon FCO.",
+      detail: locale === "fr"
+        ? "Composition sportive à dominante rouge, centrée sur le joueur et les identités des clubs."
+        : "Red-led sports composition focused on the player and the clubs’ identities.",
+      status: "",
+      image: "/creations/annecy-dijon-matchday.png",
+      gallery: [],
+    },
+    {
+      title: locale === "fr" ? "Coca-Cola Zero — Real Taste, Zero Compromise" : "Coca-Cola Zero — Real Taste, Zero Compromise",
+      slug: "coca-cola-zero-campaign",
+      category: getCreationCategory("communication", locale),
+      description: locale === "fr"
+        ? "Visuel de campagne publicitaire pour Coca-Cola Zero, autour du citron et de la fraîcheur."
+        : "Coca-Cola Zero campaign visual centered on lemon and refreshment.",
+      detail: locale === "fr"
+        ? "Création publicitaire aux tons jaunes et noirs, construite autour du produit et de son message."
+        : "Yellow-and-black advertising composition built around the product and its message.",
+      status: "",
+      image: "/creations/coca-cola-zero-campaign.png",
+      gallery: [],
+    },
+    {
+      title: locale === "fr" ? "The Style Shop — Supports promotionnels" : "The Style Shop — Promotional Materials",
+      slug: "the-style-shop-promo",
+      category: getCreationCategory("communication", locale),
+      description: locale === "fr"
+        ? "Mise en scène de supports promotionnels pour The Style Shop."
+        : "Promotional materials for The Style Shop, presented in a product mockup.",
+      detail: locale === "fr"
+        ? "Composition de flyers présentant l’offre de chaussures et les informations de la boutique."
+        : "Flyer composition presenting the shoe selection and store information.",
+      status: "",
+      image: "/creations/the-style-shop-promo.png",
+      gallery: [],
+    },
+    {
+      title: locale === "fr" ? "Shawnmerce — Boutique en ligne" : "Shawnmerce — Online Store",
+      slug: "shawnmerce-online-store",
+      category: getCreationCategory("communication", locale),
+      description: locale === "fr"
+        ? "Visuel promotionnel présentant une expérience de boutique en ligne pour Shawnmerce."
+        : "Promotional visual presenting an online shopping experience for Shawnmerce.",
+      detail: locale === "fr"
+        ? "Composition autour d’une interface e-commerce mobile et de la mise en avant des produits."
+        : "Composition centered on a mobile e-commerce interface and product discovery.",
+      status: "",
+      image: "/creations/shawnmerce-online-store.png",
+      gallery: [],
+    },
+  ];
+  const projects = [...adminCreations, ...suppliedCreations, ...projectItems];
 
   return (
     <div ref={wrap}>
