@@ -10,6 +10,7 @@ import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
 import { ProjectLinkIcon } from "@/components/project-link-icon";
 import { useReveal } from "@/components/use-reveal";
+import { INA_STORE_LOGO_PATH } from "@/lib/ina-store-project";
 import { MAX_IT_PROTOTYPE_LINK_ID } from "@/lib/max-it-project";
 
 function getProjectMessageKey(slug: string): keyof Messages["projects"]["items"] {
@@ -47,6 +48,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
   const isDakar = project.slug === "dakar-2026";
   const isToktok = project.slug === "toktok";
   const isMaxIt = project.slug === "max-it";
+  const isBrandLogo = project.image === INA_STORE_LOGO_PATH || project.image === "/projects/ndaje/logo.svg";
   const projectCopy = messages.projects.items[getProjectMessageKey(project.slug)];
   const paletteNames = isDakar ? detail.dakar.paletteNames : isToktok ? detail.toktok.paletteNames : [];
   const typography = isDakar
@@ -173,12 +175,12 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
                 </video>
               ) : project.image ? (
                 project.imageDimensions ? (
-                  <Image src={project.image} alt={projectImageAlt} width={project.imageDimensions.width} height={project.imageDimensions.height} />
+                  <Image src={project.image} alt={projectImageAlt} width={project.imageDimensions.width} height={project.imageDimensions.height} className={isBrandLogo ? "project-detail-logo-image" : undefined} />
                 ) : project.image.startsWith("/") ? (
-                  <Image src={project.image} alt={projectImageAlt} fill sizes="(max-width: 900px) 100vw, 52vw" unoptimized={isDakar || project.image.endsWith(".svg")} />
+                  <Image src={project.image} alt={projectImageAlt} fill sizes="(max-width: 900px) 100vw, 52vw" unoptimized={isDakar || project.image.endsWith(".svg")} className={isBrandLogo ? "project-detail-logo-image" : undefined} />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img className="project-detail-upload-image" src={project.image} alt={projectImageAlt} />
+                  <img className={`project-detail-upload-image${isBrandLogo ? " project-detail-logo-image" : ""}`} src={project.image} alt={projectImageAlt} />
                 )
               ) : (
                 <span>{detail.projectVisualPending}</span>

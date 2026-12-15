@@ -1,4 +1,4 @@
-export const INA_STORE_LOGO_PATH = "/projects/ina-store-logo-white.png";
+export const INA_STORE_LOGO_PATH = "/projects/ina-store-logo.png";
 
 const LEGACY_INA_STORE_LOGO_URL = "https://near-tag-35187907.figma.site/ina-logo.png";
 

@@ -16,7 +16,7 @@ import InfiniteSpiral from "@/components/InfiniteSpiral";
 import FlexCarousel from "@/components/FlexCarousel";
 import { getCvDownloadUrl } from "@/lib/cv-url";
 import { withMaxItPrototypeLink } from "@/lib/max-it-project";
-import { INA_STORE_LOGO_PATH } from "@/lib/ina-store-project";
+import { getInaStoreCoverImage, INA_STORE_LOGO_PATH } from "@/lib/ina-store-project";
 import type { PortfolioService, ProjectLinkType, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
 
 type RecentProject = {
@@ -199,7 +199,7 @@ const FEATURED_PROJECTS: FeaturedProjectDefinition[] = [
     categoryEn: "UX Research & Product Design",
     descriptionFr: "Application de découverte d'activités à Dakar. Recherche utilisateur, analyse des besoins, personas, parcours utilisateurs et conception d'interfaces.",
     descriptionEn: "An app for discovering activities in Dakar, including user research, needs analysis, personas, user journeys, and interface design.",
-    fallbackImage: "/projects/ndaje/logo-white.svg",
+    fallbackImage: "/projects/ndaje/logo.svg",
   },
   {
     slug: "jurisia",
@@ -292,6 +292,8 @@ export default function Home({ cmsProjects, cmsRecentProjects, cmsServices }: { 
     ? cmsProjects.map((project) => ({
         src: project.slug === "dakar-2026" && project.coverUrl?.endsWith("/dakar-2026/logo-dakar-2026.png")
           ? "/projects/dakar-2026/logo-officiel-transparent.png"
+          : project.slug === "ina-store" && project.coverUrl
+            ? getInaStoreCoverImage(project.coverUrl)
           : project.coverUrl ?? project.galleryUrls[0] ?? (project.slug === "karitediema" ? "/karitediema.png" : undefined),
         alt: (locale === "fr" ? project.description_fr : project.description_en || project.description_fr) || project.title,
         title: project.title,
@@ -321,7 +323,13 @@ export default function Home({ cmsProjects, cmsRecentProjects, cmsServices }: { 
       description: locale === "fr" ? project.descriptionFr : project.descriptionEn,
       src: project.slug === "max-it"
         ? cmsProject?.coverUrl ?? cmsProject?.galleryUrls[0] ?? project.fallbackImage
-        : project.fallbackImage ?? cmsProject?.coverUrl ?? cmsProject?.galleryUrls[0],
+        : project.slug === "ina-store"
+          ? cmsProject?.coverUrl
+            ? getInaStoreCoverImage(cmsProject.coverUrl)
+            : project.fallbackImage ?? cmsProject?.galleryUrls[0]
+          : project.slug === "ndaje"
+            ? cmsProject?.coverUrl ?? cmsProject?.galleryUrls[0] ?? project.fallbackImage
+            : project.fallbackImage ?? cmsProject?.coverUrl ?? cmsProject?.galleryUrls[0],
       alt: `${project.title} — ${category}`,
       href: `/projects/${encodeURIComponent(cmsProject?.slug ?? project.slug)}`,
       externalLinks: withMaxItPrototypeLink(project.slug, cmsProject?.externalLinks ?? [], locale),
