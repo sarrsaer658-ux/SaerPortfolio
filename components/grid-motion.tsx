@@ -1,14 +1,13 @@
 "use client";
 
-import Image from "next/image";
-import { gsap } from "gsap";
-import { useEffect, useRef } from "react";
+import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import DepthCarousel, { type DepthCarouselItem } from "@/components/depth-carousel";
+import ReactBitsImageTrail from "@/components/react-bits-image-trail";
 import "./grid-motion.css";
 
 type Tool = {
   name: string;
   icon?: string;
-  logoStyle?: "wide";
 };
 
 type ToolDomain = {
@@ -70,7 +69,7 @@ const toolDomains: ToolDomain[] = [
     title: { fr: "Bureautique et collaboration", en: "Office and collaboration" },
     tools: [
       { name: "Suite Microsoft Office" },
-      { name: "Google Workspace", icon: "/tool-icons/google-workspace.svg", logoStyle: "wide" },
+      { name: "Google Workspace", icon: "/tool-icons/google-workspace.svg" },
     ],
   },
   {
@@ -113,57 +112,83 @@ const toolDomains: ToolDomain[] = [
 
 export default function GridMotion({ locale }: { locale: "fr" | "en" }) {
   const gridRef = useRef<HTMLDivElement>(null);
+  const [activeDomainNumber, setActiveDomainNumber] = useState(toolDomains[0].number);
+  const activeDomain = toolDomains.find((domain) => domain.number === activeDomainNumber) ?? toolDomains[0];
+  const carouselText = locale === "fr"
+    ? { categories: "Catégories d’outils", carousel: "Carrousel des outils", previous: "Outil précédent", next: "Outil suivant", choose: "Choisir un outil", slide: "outil", indicator: "Afficher l’outil" }
+    : { categories: "Tool categories", carousel: "Tools carousel", previous: "Previous tool", next: "Next tool", choose: "Choose a tool", slide: "tool", indicator: "Show tool" };
+  const carouselItems = useMemo<DepthCarouselItem[]>(() => activeDomain.tools.map((tool) => ({
+    image: tool.icon,
+    alt: tool.icon ? `${tool.name} logo` : tool.name,
+    label: tool.name,
+  })), [activeDomain]);
+  const trailImages = useMemo(() => carouselItems.flatMap((item) => item.image ? [item.image] : []), [carouselItems]);
 
-  useEffect(() => {
-    const root = gridRef.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || !gridRef.current) return;
+    const bounds = gridRef.current.getBoundingClientRect();
+    const sceneX = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+    const sceneY = ((event.clientY - bounds.top) / bounds.height) * 2 - 1;
+    gridRef.current.style.setProperty("--scene-x", sceneX.toFixed(3));
+    gridRef.current.style.setProperty("--scene-y", sceneY.toFixed(3));
+  }
 
-    const animations = new Set<gsap.core.Tween>();
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        observer.unobserve(entry.target);
-        const cards = entry.target.querySelectorAll<HTMLElement>(".tools-gridmotion-card");
-        const animation = gsap.fromTo(
-          cards,
-          { autoAlpha: 0, y: 22, rotateX: -8 },
-          { autoAlpha: 1, y: 0, rotateX: 0, duration: 0.6, stagger: 0.035, ease: "power3.out" },
-        );
-        animations.add(animation);
-        animation.eventCallback("onComplete", () => animations.delete(animation));
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-
-    root.querySelectorAll(".tools-gridmotion-domain").forEach((domain) => observer.observe(domain));
-
-    return () => {
-      observer.disconnect();
-      animations.forEach((animation) => animation.kill());
-    };
-  }, []);
+  function resetPointer() {
+    gridRef.current?.style.setProperty("--scene-x", "0");
+    gridRef.current?.style.setProperty("--scene-y", "0");
+  }
 
   return (
-    <div className="tools-gridmotion" ref={gridRef}>
-      {toolDomains.map((domain) => (
-        <section className="tools-gridmotion-domain" key={domain.number} aria-labelledby={`tools-domain-${domain.number}`}>
-          <div className="tools-gridmotion-heading">
+    <div className="tools-gridmotion" ref={gridRef} onPointerMove={onPointerMove} onPointerLeave={resetPointer}>
+      <div className="tools-gridmotion-categories" role="group" aria-label={carouselText.categories}>
+        {toolDomains.map((domain) => (
+          <button
+            className={`tools-gridmotion-category${activeDomain.number === domain.number ? " is-active" : ""}`}
+            type="button"
+            key={domain.number}
+            aria-pressed={activeDomain.number === domain.number}
+            onClick={() => setActiveDomainNumber(domain.number)}
+          >
             <span>{domain.number}</span>
-            <h3 id={`tools-domain-${domain.number}`}>{domain.title[locale]}</h3>
-          </div>
-          <ul className="tools-gridmotion-items">
-            {domain.tools.map((tool) => (
-              <li className="tools-gridmotion-card" key={`${domain.number}-${tool.name}`}>
-                {tool.icon && (
-                  <span className={`tools-gridmotion-icon${tool.logoStyle ? ` tools-gridmotion-icon--${tool.logoStyle}` : ""}`}>
-                    <Image src={tool.icon} alt="" width={42} height={42} sizes="42px" />
-                  </span>
-                )}
-                <span className="tools-gridmotion-name">{tool.name}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+            <strong>{domain.title[locale]}</strong>
+            <span>{String(domain.tools.length).padStart(2, "0")}</span>
+          </button>
+        ))}
+      </div>
+      <section className="tools-gridmotion-domain" aria-labelledby={`tools-domain-${activeDomain.number}`}>
+        <div className="tools-gridmotion-heading">
+          <span>{activeDomain.number}</span>
+          <h3 id={`tools-domain-${activeDomain.number}`}>{activeDomain.title[locale]}</h3>
+        </div>
+        <div className="tools-gridmotion-carousel-stage" key={activeDomain.number}>
+          <DepthCarousel
+            items={carouselItems}
+            cardWidth={300}
+            cardHeight={380}
+            depth={190}
+            spread={72}
+            tilt={20}
+            visibleCards={3.5}
+            falloff={0.18}
+            blur={3}
+            duration={700}
+            ease="power3.out"
+            autoplay
+            autoplayDelay={4800}
+            loop
+            showControls
+            showIndicators
+            ariaLabel={carouselText.carousel}
+            previousLabel={carouselText.previous}
+            nextLabel={carouselText.next}
+            indicatorsLabel={carouselText.choose}
+            getSlideLabel={(index, count) => `${activeDomain.tools[index]?.name ?? carouselText.slide} — ${carouselText.slide} ${index + 1} / ${count}`}
+            getIndicatorLabel={(index, count) => `${carouselText.indicator} ${activeDomain.tools[index]?.name ?? ""} (${index + 1} / ${count})`}
+            className="tools-gridmotion-depth-carousel"
+          />
+          {trailImages.length > 0 && <ReactBitsImageTrail items={trailImages} size={142} threshold={92} lifetime={0.5} rotation={10} tilt={7} />}
+        </div>
+      </section>
     </div>
   );
 }

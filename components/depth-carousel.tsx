@@ -5,8 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 import "./depth-carousel.css";
 
 export type DepthCarouselItem = {
-  image: string;
+  image?: string;
   alt?: string;
+  label?: string;
 };
 
 type CarouselConfig = {
@@ -442,7 +443,7 @@ export default function DepthCarousel({
         <div className="depth-carousel__stage">
           {data.map((item, index) => (
             <div
-              key={`${item.image}-${index}`}
+              key={`${item.image ?? item.label ?? "slide"}-${index}`}
               className="depth-carousel__card"
               ref={(element) => { cardRefs.current[index] = element; }}
               style={{ width: cardWidth, height: cardHeight, borderRadius: radius }}
@@ -452,8 +453,20 @@ export default function DepthCarousel({
               aria-hidden={active !== index}
               onClick={() => onCardClick(index)}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="depth-carousel__img" src={item.image} alt={item.alt ?? ""} draggable={false} loading="lazy" decoding="async" />
+              {item.label ? (
+                <div className="tools-gridmotion-card">
+                  <span className="tools-gridmotion-card-art">
+                    {item.image && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img className="tools-gridmotion-card-logo" src={item.image} alt="" draggable={false} loading="lazy" decoding="async" />
+                    )}
+                    <span className="tools-gridmotion-card-name">{item.label}</span>
+                  </span>
+                </div>
+              ) : item.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="depth-carousel__img" src={item.image} alt={item.alt ?? ""} draggable={false} loading="lazy" decoding="async" />
+              ) : null}
               <span className="depth-carousel__tint" ref={(element) => { overlayRefs.current[index] = element; }} style={{ background: tint }} />
             </div>
           ))}
