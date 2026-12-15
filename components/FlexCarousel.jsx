@@ -499,8 +499,69 @@ const FlexCarousel = ({
         image: [1, 1],
         dispose: () => {}
       };
-      if (!item.src) {
+      const createPlaceholder = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = 900;
+        const context = canvas.getContext('2d');
+        if (!context) {
+          slot.failed = true;
+          start();
+          return;
+        }
+
+        const background = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+        background.addColorStop(0, '#f8f6f1');
+        background.addColorStop(1, '#e9e3da');
+        context.fillStyle = background;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.strokeStyle = 'rgba(184, 100, 70, 0.42)';
+        context.lineWidth = 2;
+        context.strokeRect(34, 34, canvas.width - 68, canvas.height - 68);
+        context.fillStyle = '#b86446';
+        context.fillRect(64, 72, 72, 6);
+
+        const category = String(item.subtitle || item.category || 'Portfolio project').toLocaleUpperCase();
+        context.fillStyle = '#756d64';
+        context.font = '600 19px Arial, sans-serif';
+        context.textBaseline = 'top';
+        context.fillText(category.slice(0, 46), 64, 104, canvas.width - 128);
+
+        const title = String(item.title || item.alt || `Project ${index + 1}`);
+        const words = title.split(/\s+/);
+        const lines = [];
+        let line = '';
+        context.fillStyle = '#171717';
+        context.font = '600 52px Georgia, serif';
+        for (const word of words) {
+          const nextLine = line ? `${line} ${word}` : word;
+          if (context.measureText(nextLine).width > canvas.width - 128 && line) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = nextLine;
+          }
+        }
+        if (line) lines.push(line);
+        const titleY = canvas.height * 0.42;
+        lines.slice(0, 3).forEach((text, lineIndex) => {
+          context.fillText(text, 64, titleY + lineIndex * 64, canvas.width - 128);
+        });
+
+        context.fillStyle = '#756d64';
+        context.font = '500 16px Arial, sans-serif';
+        context.fillText(String(item.placeholderLabel || 'PROJECT VISUAL TO ADD'), 64, canvas.height - 104, canvas.width - 128);
+        texture.image = canvas;
+        texture.update();
+        slot.image = [canvas.width, canvas.height];
+        slot.aspect = canvas.width / canvas.height;
         slot.failed = true;
+        slot.loaded = true;
+        dirty = true;
+        start();
+      };
+      if (!item.src) {
+        createPlaceholder();
         return slot;
       }
       const image = new Image();
@@ -537,9 +598,7 @@ const FlexCarousel = ({
       };
       image.onerror = () => {
         if (!alive) return;
-        slot.failed = true;
-        dirty = true;
-        start();
+        createPlaceholder();
       };
       image.src = item.src;
       slot.dispose = () => {

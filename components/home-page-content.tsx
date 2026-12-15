@@ -316,7 +316,7 @@ export default function Home({ cmsProjects, cmsRecentProjects, cmsServices }: { 
       ...project,
       category,
       description: locale === "fr" ? project.descriptionFr : project.descriptionEn,
-      src: cmsProject?.coverUrl ?? cmsProject?.galleryUrls[0] ?? project.fallbackImage,
+      src: project.fallbackImage ?? cmsProject?.coverUrl ?? cmsProject?.galleryUrls[0],
       alt: `${project.title} — ${category}`,
       href: `/projects/${encodeURIComponent(cmsProject?.slug ?? project.slug)}`,
       externalLinks: cmsProject?.externalLinks ?? [],
@@ -476,7 +476,13 @@ export default function Home({ cmsProjects, cmsRecentProjects, cmsServices }: { 
           <div className="home-projects-showcase">
             <div className="home-projects-carousel-frame">
               <FlexCarousel
-                items={featuredProjects.map(({ src, alt, title, category }) => ({ src, alt, title, subtitle: category }))}
+                items={featuredProjects.map(({ src, alt, title, category }) => ({
+                  src,
+                  alt,
+                  title,
+                  subtitle: category,
+                  placeholderLabel: locale === "fr" ? "VISUEL DU PROJET À AJOUTER" : "PROJECT VISUAL TO ADD",
+                }))}
                 selectedIndex={selectedProjectIndex}
                 preset="liquid"
                 intro="rise"
@@ -635,7 +641,7 @@ export default function Home({ cmsProjects, cmsRecentProjects, cmsServices }: { 
             speed={0.35}
             direction="up"
             animationMode="all"
-            radius={150}
+            radius={260}
             cardWidth={126}
             cardHeight={130}
             verticalSpacing={90}
