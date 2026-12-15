@@ -38,6 +38,19 @@ function getCreationCategory(category: string, locale: "fr" | "en") {
 export default function Projects({ cmsProjects, cmsCreations }: { cmsProjects: PublicPortfolioProjectWithLinks[] | null; cmsCreations: PublicPortfolioCreation[] | null }) {
   const { locale, messages } = useLocale();
   const wrap = useReveal();
+  const toFallbackProject = (project: (typeof fallbackProjects)[number]): CreationProject => {
+    const copy = messages.projects.items[project.key];
+    return {
+      ...project,
+      caseUrl: `/projects/${project.slug}`,
+      category: project.key === "maxIt" ? messages.detail.maxIt.category : copy.type,
+      description: project.key === "maxIt" ? messages.detail.maxIt.introduction : copy.description,
+      detail: project.key === "maxIt" ? messages.detail.maxIt.description : "",
+      status: copy.status,
+      gallery: [],
+      externalLinks: withMaxItPrototypeLink(project.slug, [], locale),
+    };
+  };
   const projectItems: CreationProject[] = cmsProjects
     ? cmsProjects.map((project) => ({
       title: project.title,
@@ -62,19 +75,15 @@ export default function Projects({ cmsProjects, cmsCreations }: { cmsProjects: P
       gallery: project.galleryUrls,
       externalLinks: withMaxItPrototypeLink(project.slug, project.externalLinks, locale),
     }))
-    : fallbackProjects.map((project) => {
-      const copy = messages.projects.items[project.key];
-      return {
-        ...project,
-        caseUrl: `/projects/${project.slug}`,
-        category: project.key === "maxIt" ? messages.detail.maxIt.category : copy.type,
-        description: project.key === "maxIt" ? messages.detail.maxIt.introduction : copy.description,
-        detail: project.key === "maxIt" ? messages.detail.maxIt.description : "",
-        status: copy.status,
-        gallery: [],
-        externalLinks: withMaxItPrototypeLink(project.slug, [], locale),
-      };
-    });
+    : fallbackProjects.map(toFallbackProject);
+  const missingBrandProjects = cmsProjects
+    ? fallbackProjects
+      .filter((project) =>
+        (project.slug === "ina-store" || project.slug === "ndaje")
+        && !cmsProjects.some((cmsProject) => cmsProject.slug === project.slug)
+      )
+      .map(toFallbackProject)
+    : [];
   const adminCreations: CreationProject[] = (cmsCreations ?? []).map((creation) => {
     const title = locale === "fr" ? creation.title_fr : creation.title_en || creation.title_fr;
     const description = locale === "fr" ? creation.description_fr : creation.description_en || creation.description_fr;
@@ -176,7 +185,7 @@ export default function Projects({ cmsProjects, cmsCreations }: { cmsProjects: P
       gallery: [],
     },
   ];
-  const projects = [...adminCreations, ...suppliedCreations, ...projectItems];
+  const projects = [...adminCreations, ...suppliedCreations, ...projectItems, ...missingBrandProjects];
 
   return (
     <div ref={wrap}>

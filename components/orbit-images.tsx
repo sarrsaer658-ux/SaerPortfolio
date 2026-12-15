@@ -3,7 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import "./orbit-images.css";
 
-type OrbitImage = string | { src: string; alt?: string };
+type OrbitImage = string | { src: string; alt?: string; className?: string };
 
 type OrbitImagesProps = {
   images?: OrbitImage[];
@@ -372,8 +372,8 @@ export default function OrbitImages({
     return ellipse(center, center, radiusX, radiusY);
   }, [shape, customPath, center, radiusX, radiusY]);
   const items = useMemo(() => images.map((image, index) => typeof image === "string"
-    ? { src: image, alt: `${altPrefix} ${index + 1}` }
-    : { src: image.src, alt: image.alt ?? `${altPrefix} ${index + 1}` }), [images, altPrefix]);
+    ? { src: image, alt: `${altPrefix} ${index + 1}`, className: "" }
+    : { src: image.src, alt: image.alt ?? `${altPrefix} ${index + 1}`, className: image.className ?? "" }), [images, altPrefix]);
   const interactive = !!onItemClick;
   const config = useRef<Record<string, unknown>>({});
   const nextConfig = useMemo(() => ({
@@ -419,7 +419,7 @@ export default function OrbitImages({
         </svg>
       )}
       {items.map((item, index) => (
-        <div key={`${item.src}-${index}`} className="orbit-item" data-orbit-item={index} data-clickable={clickToFront || interactive ? "" : undefined}
+        <div key={`${item.src}-${index}`} className={`orbit-item ${item.className}`.trim()} data-orbit-item={index} data-clickable={clickToFront || interactive ? "" : undefined}
           role={interactive ? "button" : undefined} tabIndex={interactive ? 0 : undefined} aria-label={interactive ? item.alt : undefined}>
           <div className="orbit-item-inner">
             {/* eslint-disable-next-line @next/next/no-img-element */}

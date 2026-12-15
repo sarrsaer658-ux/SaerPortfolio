@@ -77,6 +77,7 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
   const orbitImages = useMemo(() => orbitMedia.map((item) => ({
     src: item.src as string,
     alt: `${item.title}${item.category ? ` — ${item.category}` : ""}`,
+    className: item.project.slug === "ina-store" || item.project.slug === "ndaje" ? "orbit-item-brand-logo" : undefined,
   })), [orbitMedia]);
   const activeIndex = activeId ? filtered.findIndex((item) => item.id === activeId) : -1;
   const active = activeIndex >= 0 ? filtered[activeIndex] : null;

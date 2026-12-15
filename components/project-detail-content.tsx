@@ -161,7 +161,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
                 <span className="project-share-status" aria-live="polite">{shareMessage}</span>
               </div>
             </div>
-            <div data-parallax className={`project-detail-visual${project.image || project.video ? "" : " project-detail-visual-empty"}${project.imageDimensions ? " project-detail-visual-logo" : ""}${isDakar ? " project-detail-visual-dakar" : ""}`}>
+            <div data-parallax className={`project-detail-visual${project.image || project.video ? "" : " project-detail-visual-empty"}${project.imageDimensions ? " project-detail-visual-logo" : ""}${isBrandLogo ? " project-detail-visual-brand-logo" : ""}${isDakar ? " project-detail-visual-dakar" : ""}`}>
               {project.video ? (
                 <video
                   className="project-detail-video"
