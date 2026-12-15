@@ -16,6 +16,7 @@ import InfiniteSpiral from "@/components/InfiniteSpiral";
 import FlexCarousel from "@/components/FlexCarousel";
 import { getCvDownloadUrl } from "@/lib/cv-url";
 import { withMaxItPrototypeLink } from "@/lib/max-it-project";
+import { INA_STORE_LOGO_PATH } from "@/lib/ina-store-project";
 import type { PortfolioService, ProjectLinkType, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
 
 type RecentProject = {
@@ -178,7 +179,7 @@ const FEATURED_PROJECTS: FeaturedProjectDefinition[] = [
     categoryEn: "UI/UX Design & E-commerce",
     descriptionFr: "Conception d'une expérience e-commerce premium pour une marque de mode, avec direction artistique, interface desktop et mobile, design system et composants réutilisables.",
     descriptionEn: "Design of a premium e-commerce experience for a fashion brand, including art direction, desktop and mobile interfaces, a design system, and reusable components.",
-    fallbackImage: "/ina-store.png",
+    fallbackImage: INA_STORE_LOGO_PATH,
   },
   {
     slug: "max-it",

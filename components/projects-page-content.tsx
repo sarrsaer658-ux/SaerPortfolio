@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import SiteHeader from "@/components/site-header";
 import { useReveal } from "@/components/use-reveal";
 import { withMaxItPrototypeLink } from "@/lib/max-it-project";
+import { getInaStoreCoverImage, INA_STORE_LOGO_PATH } from "@/lib/ina-store-project";
 import type { PublicPortfolioCreation, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
 import CreationOrbitGallery, { type CreationProject } from "@/components/creation-orbit-gallery";
 
@@ -16,7 +17,7 @@ const fallbackProjects: Array<{ key: ProjectKey; title: string; slug: string; im
   { key: "toktok", title: "TOKTOK", slug: "toktok", image: "/projects/toktok/logo.png" },
   { key: "digijef", title: "DIGIJËF AGENCY", slug: "digijef-agency", image: "/projects/digijef-agency/logo.png" },
   { key: "maxIt", title: "MAX IT", slug: "max-it", image: "/projects/max-it-logo.png" },
-  { key: "inaStore", title: "INA STORE", slug: "ina-store", image: "/ina-store.png" },
+  { key: "inaStore", title: "INA STORE", slug: "ina-store", image: INA_STORE_LOGO_PATH },
   { key: "ndaje", title: "NDAJE", slug: "ndaje", image: "/projects/ndaje/logo.svg" },
   { key: "pubLab", title: "PUB LAB", slug: "pub-lab" },
   { key: "karitediema", title: "KARITÉDIEMA", slug: "karitediema", video: "/karitediema.mp4" },
@@ -42,7 +43,9 @@ export default function Projects({ cmsProjects, cmsCreations }: { cmsProjects: P
       title: project.title,
       slug: project.slug,
       caseUrl: `/projects/${project.slug}`,
-      image: project.coverUrl ?? (project.slug === "max-it" ? "/projects/max-it-logo.png" : undefined),
+      image: project.slug === "ina-store"
+        ? getInaStoreCoverImage(project.coverUrl)
+        : project.coverUrl ?? (project.slug === "max-it" ? "/projects/max-it-logo.png" : undefined),
       video: project.videoUrl ?? undefined,
       category: project.slug === "max-it"
         ? messages.detail.maxIt.category

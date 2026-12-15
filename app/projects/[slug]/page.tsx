@@ -7,6 +7,7 @@ import { messages, type Messages } from "@/components/translations";
 import type { ProjectDetail } from "@/components/project-detail-types";
 import { getPublicProjectLinks, getPublicProjects } from "@/lib/portfolio-data";
 import { withMaxItPrototypeLink } from "@/lib/max-it-project";
+import { getInaStoreCoverImage, INA_STORE_LOGO_PATH } from "@/lib/ina-store-project";
 
 const projects: ProjectDetail[] = [
   {
@@ -86,8 +87,8 @@ const projects: ProjectDetail[] = [
     title: "INA STORE",
     category: "UI Design Challenge · E-commerce",
     introduction: "Expérience e-commerce éditoriale et premium : accueil, catalogue, cartes produits, panier, newsletter, avis et pied de page.",
-    image: "/ina-store.png",
-    imageAlt: "Visuel du projet INA STORE",
+    image: INA_STORE_LOGO_PATH,
+    imageAlt: "Logo INA STORE",
   },
   {
     slug: "ndaje",
@@ -241,7 +242,8 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         introduction: cmsProject.description_fr,
       }),
       title: cmsProject.title,
-      image: cmsProject.coverUrl ?? existingProject?.image,
+      image: slug === "ina-store" ? getInaStoreCoverImage(cmsProject.coverUrl) : cmsProject.coverUrl ?? existingProject?.image,
+      imageAlt: slug === "ina-store" ? "Logo INA STORE" : existingProject?.imageAlt,
       video: cmsProject.videoUrl ?? existingProject?.video,
       imageDimensions: cmsProject.cover_path === existingProject?.image ? existingProject?.imageDimensions : undefined,
       localizedCopy: {
