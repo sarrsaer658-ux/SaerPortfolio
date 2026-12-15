@@ -15,6 +15,8 @@ export type CreationProject = {
   detail: string;
   status: string;
   image?: string;
+  previewImage?: string;
+  visualType?: "logo";
   video?: string;
   gallery: string[];
   externalLinks?: { id: string; label: string; url: string }[];
@@ -25,6 +27,7 @@ type Creation = {
   title: string;
   category: string;
   src?: string;
+  previewSrc?: string;
   video?: string;
   project: CreationProject;
   mediaIndex: number;
@@ -51,8 +54,8 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const creations = useMemo<Creation[]>(() => projects.flatMap((project) => {
-    const media: Array<{ src?: string; video?: string }> = [];
-    if (project.image) media.push({ src: project.image });
+    const media: Array<{ src?: string; previewSrc?: string; video?: string }> = [];
+    if (project.image) media.push({ src: project.image, previewSrc: project.previewImage });
     project.gallery.forEach((src) => { if (src && src !== project.image) media.push({ src }); });
     if (project.video) media.push({ video: project.video });
     if (!media.length) media.push({});
@@ -61,6 +64,7 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
       title: project.title,
       category: project.category,
       src: item.src,
+      previewSrc: item.previewSrc,
       video: item.video,
       project,
       mediaIndex,
@@ -72,12 +76,15 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
   const pageSize = 8;
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visible = useMemo(() => filtered.slice(page * pageSize, (page + 1) * pageSize), [filtered, page]);
-  const trailImages = useMemo(() => visible.flatMap((item) => item.src ? [item.src] : []), [visible]);
-  const orbitMedia = useMemo(() => visible.filter((item) => !!item.src), [visible]);
+  const trailImages = useMemo(() => visible.flatMap((item) => {
+    const src = item.previewSrc ?? item.src;
+    return src ? [src] : [];
+  }), [visible]);
+  const orbitMedia = useMemo(() => visible.filter((item): item is Creation & { src: string } => Boolean(item.src)), [visible]);
   const orbitImages = useMemo(() => orbitMedia.map((item) => ({
-    src: item.src as string,
+    src: item.previewSrc ?? item.src,
     alt: `${item.title}${item.category ? ` — ${item.category}` : ""}`,
-    className: item.project.slug === "ina-store" || item.project.slug === "ndaje" ? "orbit-item-brand-logo" : undefined,
+    className: item.project.visualType === "logo" || item.project.slug === "ina-store" || item.project.slug === "ndaje" ? "orbit-item-brand-logo" : undefined,
   })), [orbitMedia]);
   const activeIndex = activeId ? filtered.findIndex((item) => item.id === activeId) : -1;
   const active = activeIndex >= 0 ? filtered[activeIndex] : null;
