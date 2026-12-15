@@ -14,6 +14,13 @@ type ProjectLinkDraft = {
   url: string;
 };
 
+type DefaultPrototypeLink = {
+  id: string;
+  label: string;
+  link_type: "prototype";
+  url: string;
+};
+
 const linkTypes: ProjectLinkType[] = ["website", "figma", "prototype", "github", "drive", "other"];
 
 function newClientKey() {
@@ -23,19 +30,30 @@ function newClientKey() {
 export function ProjectLinksEditor({
   links,
   enabled,
+  defaultPrototypeLink,
 }: {
   links: PortfolioProjectLink[];
   enabled: boolean;
+  defaultPrototypeLink?: DefaultPrototypeLink;
 }) {
   const { locale } = useLocale();
   const copy = adminCopy[locale];
-  const [items, setItems] = useState<ProjectLinkDraft[]>(() => links.map((link) => ({
-    id: link.id,
-    clientKey: link.id,
-    label: link.label,
-    link_type: link.link_type,
-    url: link.url,
-  })));
+  const [items, setItems] = useState<ProjectLinkDraft[]>(() => {
+    const savedItems = links.map((link) => ({
+      id: link.id,
+      clientKey: link.id,
+      label: link.label,
+      link_type: link.link_type,
+      url: link.url,
+    }));
+    if (!defaultPrototypeLink || links.some((link) => link.link_type === "prototype")) return savedItems;
+    return [...savedItems, {
+      clientKey: defaultPrototypeLink.id,
+      label: defaultPrototypeLink.label,
+      link_type: defaultPrototypeLink.link_type,
+      url: defaultPrototypeLink.url,
+    }];
+  });
 
   function updateItem(clientKey: string, field: "label" | "link_type" | "url", value: string) {
     setItems((current) => current.map((item) => item.clientKey === clientKey ? {

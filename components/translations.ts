@@ -38,8 +38,8 @@ const fr = {
         description: "Expérience de Saer Sarr en branding, community management et coordination d’équipe chez DIGIJËF AGENCY.",
       },
       maxIt: {
-        title: "MAX IT — UI/UX | SAËR",
-        description: "Projet de hackathon autour de maquettes UI, parcours utilisateurs et prototypes interactifs.",
+        title: "MAX IT — Refonte UX/UI de l'application Orange | SAËR",
+        description: "Refonte UX/UI de l’application MAX IT d’Orange, réalisée dans le cadre d’un hackathon.",
       },
       inaStore: {
         title: "INA STORE — Design e-commerce | SAËR",
@@ -186,9 +186,9 @@ const fr = {
         status: "Chef d’équipe · Août–septembre 2026",
       },
       maxIt: {
-        type: "Hackathon · Conception UI/UX",
-        description: "Maquettes UI, structuration des interfaces et parcours utilisateurs, harmonisation des composants avec l’identité de marque et prototypes interactifs.",
-        status: "Figma · Détails et captures à compléter",
+        type: "Hackathon · Conception UI/UX · Orange",
+        description: "Refonte UX/UI de l’application MAX IT d’Orange, réalisée dans le cadre d’un hackathon.",
+        status: "Figma · Prototype interactif",
       },
       inaStore: {
         type: "UI Design Challenge · E-commerce",
@@ -249,6 +249,21 @@ const fr = {
     visitDrive: "Ouvrir le document",
     visitOther: "Consulter le lien",
     projectLinkTypes: { website: "Site web", figma: "Maquette Figma", prototype: "Prototype", github: "Dépôt de code", drive: "Document Drive", other: "Lien externe" },
+    maxIt: {
+      title: "MAX IT",
+      subtitle: "Refonte UX/UI de l'application Orange",
+      category: "Hackathon · Conception UI/UX · Orange",
+      introduction: "Projet de conception UI/UX réalisé dans le cadre d'un hackathon autour de l'application MAX IT d'Orange.",
+      description: "Conception des maquettes UI, amélioration de l'expérience utilisateur, structuration des interfaces et organisation des parcours utilisateurs. Le prototype interactif a été réalisé avec Figma, dans le respect de l'identité visuelle Orange.",
+      highlights: [
+        "Conception des maquettes UI",
+        "Amélioration de l'expérience utilisateur",
+        "Structuration des interfaces",
+        "Organisation des parcours utilisateurs",
+        "Prototype interactif Figma · identité visuelle Orange",
+      ],
+      prototypeCta: "Voir le prototype",
+    },
     dakar: {
       title: "Un système visuel pour Dakar 2026",
       logoAlt: "Logo officiel DAKAR 2026",
@@ -349,8 +364,8 @@ const en: Messages = {
         description: "Saer Sarr’s experience in branding, community management and team coordination at DIGIJËF AGENCY.",
       },
       maxIt: {
-        title: "MAX IT — UI/UX | SAËR",
-        description: "A hackathon project focused on UI designs, user journeys and interactive prototypes.",
+        title: "MAX IT — Orange App UX/UI Redesign | SAËR",
+        description: "UX/UI redesign of Orange’s MAX IT app, developed during a hackathon.",
       },
       inaStore: {
         title: "INA STORE — E-commerce design | SAËR",
@@ -497,9 +512,9 @@ const en: Messages = {
         status: "Team Lead · August–September 2026",
       },
       maxIt: {
-        type: "Hackathon · UI/UX Design",
-        description: "UI designs, interface structure and user journeys, components aligned with the brand identity, and interactive prototypes.",
-        status: "Figma · Details and screenshots to be added",
+        type: "Hackathon · UI/UX Design · Orange",
+        description: "UX/UI redesign of Orange’s MAX IT app, developed during a hackathon.",
+        status: "Figma · Interactive prototype",
       },
       inaStore: {
         type: "UI Design Challenge · E-commerce",
@@ -560,6 +575,21 @@ const en: Messages = {
     visitDrive: "Open document",
     visitOther: "Open link",
     projectLinkTypes: { website: "Website", figma: "Figma mockup", prototype: "Prototype", github: "Code repository", drive: "Drive document", other: "External link" },
+    maxIt: {
+      title: "MAX IT",
+      subtitle: "UX/UI redesign of the Orange app",
+      category: "Hackathon · UI/UX Design · Orange",
+      introduction: "A UI/UX design project developed during a hackathon for Orange’s MAX IT app.",
+      description: "UI mockups, interface structure, user journeys and experience improvements. The interactive prototype was created in Figma while respecting Orange’s visual identity.",
+      highlights: [
+        "UI mockup design",
+        "User experience improvements",
+        "Interface structure",
+        "User journey planning",
+        "Interactive Figma prototype · Orange visual identity",
+      ],
+      prototypeCta: "View the prototype",
+    },
     dakar: {
       title: "A visual identity system for Dakar 2026",
       logoAlt: "Official DAKAR 2026 logo",

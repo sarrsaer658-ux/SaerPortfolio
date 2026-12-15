@@ -10,6 +10,7 @@ import SiteHeader from "@/components/site-header";
 import { BrandLogo } from "@/components/brand-logo";
 import { ProjectLinkIcon } from "@/components/project-link-icon";
 import { useReveal } from "@/components/use-reveal";
+import { MAX_IT_PROTOTYPE_LINK_ID } from "@/lib/max-it-project";
 
 function getProjectMessageKey(slug: string): keyof Messages["projects"]["items"] {
   switch (slug) {
@@ -45,6 +46,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
   const detail = messages.detail;
   const isDakar = project.slug === "dakar-2026";
   const isToktok = project.slug === "toktok";
+  const isMaxIt = project.slug === "max-it";
   const projectCopy = messages.projects.items[getProjectMessageKey(project.slug)];
   const paletteNames = isDakar ? detail.dakar.paletteNames : isToktok ? detail.toktok.paletteNames : [];
   const typography = isDakar
@@ -62,10 +64,18 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
     : isToktok ? detail.toktok.charterTitle : project.charter?.title ?? "";
   const localizedCopy = project.localizedCopy?.[locale];
   const hasEditorialFallback = project.slug !== "saer";
-  const projectCategory = localizedCopy?.category || (hasEditorialFallback ? projectCopy.type : "");
-  const projectIntroduction = localizedCopy?.description || (hasEditorialFallback ? projectCopy.description : "");
-  const projectDetail = localizedCopy?.detail;
-  const projectStatus = localizedCopy?.status ?? projectCopy.status;
+  const projectTitle = isMaxIt ? detail.maxIt.title : project.title;
+  const projectSubtitle = isMaxIt ? detail.maxIt.subtitle : subtitle;
+  const projectShareTitle = isMaxIt ? `${detail.maxIt.title} — ${detail.maxIt.subtitle}` : project.title;
+  const projectCategory = isMaxIt
+    ? detail.maxIt.category
+    : localizedCopy?.category || (hasEditorialFallback ? projectCopy.type : "");
+  const projectIntroduction = isMaxIt
+    ? detail.maxIt.introduction
+    : localizedCopy?.description || (hasEditorialFallback ? projectCopy.description : "");
+  const projectDetail = isMaxIt ? detail.maxIt.description : localizedCopy?.detail;
+  const projectHighlights = isMaxIt ? detail.maxIt.highlights : [];
+  const projectStatus = isMaxIt ? projectCopy.status : localizedCopy?.status ?? projectCopy.status;
   const navigationIndex = projectNavigationOrder.findIndex((slug) => slug === project.slug);
   const previousProject = navigationIndex > 0 ? projectNavigationOrder[navigationIndex - 1] : null;
   const nextProject = navigationIndex >= 0 && navigationIndex < projectNavigationOrder.length - 1
@@ -86,7 +96,7 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
     const url = window.location.href;
     if (navigator.share) {
       try {
-        await navigator.share({ title: project.title, text: projectIntroduction || project.title, url });
+        await navigator.share({ title: projectShareTitle, text: projectIntroduction || projectShareTitle, url });
         return;
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") return;
@@ -131,8 +141,8 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
           <div className={`project-detail-hero reveal${isDakar ? " project-detail-hero-dakar" : ""}`}>
             <div className="project-detail-copy">
               {projectCategory && <p className="eyebrow"><span />{projectCategory}</p>}
-              <h1>{project.title}</h1>
-              {subtitle && <p className="project-detail-subtitle">{subtitle}</p>}
+              <h1>{projectTitle}</h1>
+              {projectSubtitle && <p className="project-detail-subtitle">{projectSubtitle}</p>}
               {projectIntroduction && <p className="project-detail-intro">{projectIntroduction}</p>}
               {isDakar && <Link className="button button-primary project-discover-link" href="#presentation">{detail.discover} <span aria-hidden="true">↓</span></Link>}
               {period && (
@@ -190,12 +200,21 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
                     drive: detail.visitDrive,
                     other: detail.visitOther,
                   }[item.link_type];
+                  const linkTitle = isMaxIt && item.id === MAX_IT_PROTOTYPE_LINK_ID
+                    ? detail.maxIt.prototypeCta
+                    : item.label;
+                  const actionLabel = isMaxIt && item.link_type === "prototype"
+                    ? detail.maxIt.prototypeCta
+                    : item.link_type === "website" ? detail.visitWebsite : detail.visitLink;
+                  const accessibleLabel = isMaxIt && item.link_type === "prototype"
+                    ? detail.maxIt.prototypeCta
+                    : `${visitLabel} : ${linkTitle}`;
                   return (
                     <article className="project-link-card" key={item.id}>
                       <span className="project-link-icon-badge"><ProjectLinkIcon type={item.link_type} /></span>
-                      <div className="project-link-copy"><h3>{item.label}</h3><span>{detail.projectLinkTypes[item.link_type]}</span></div>
-                      <a className="button button-secondary" href={item.url} target="_blank" rel="noopener noreferrer" aria-label={`${visitLabel} : ${item.label}`}>
-                        {item.link_type === "website" ? detail.visitWebsite : detail.visitLink} <span aria-hidden="true">↗</span>
+                      <div className="project-link-copy"><h3>{linkTitle}</h3><span>{detail.projectLinkTypes[item.link_type]}</span></div>
+                      <a className="button button-secondary" href={item.url} target="_blank" rel="noopener noreferrer" aria-label={accessibleLabel}>
+                        {actionLabel} <span aria-hidden="true">↗</span>
                       </a>
                     </article>
                   );
@@ -204,10 +223,15 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
             </section>
           )}
 
-          {projectDetail && (
+          {(projectDetail || projectHighlights.length > 0) && (
             <section className="project-detail-section">
               <p className="eyebrow">{detail.caseStudyLabel}</p>
-              <p className="project-case-copy">{projectDetail}</p>
+              {projectDetail && <p className="project-case-copy">{projectDetail}</p>}
+              {projectHighlights.length > 0 && (
+                <ul className="project-case-tags">
+                  {projectHighlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                </ul>
+              )}
             </section>
           )}
 

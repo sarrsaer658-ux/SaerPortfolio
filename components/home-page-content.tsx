@@ -15,6 +15,7 @@ import OrbitImages from "@/components/orbit-images";
 import InfiniteSpiral from "@/components/InfiniteSpiral";
 import FlexCarousel from "@/components/FlexCarousel";
 import { getCvDownloadUrl } from "@/lib/cv-url";
+import { withMaxItPrototypeLink } from "@/lib/max-it-project";
 import type { PortfolioService, ProjectLinkType, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
 
 type RecentProject = {
@@ -182,11 +183,12 @@ const FEATURED_PROJECTS: FeaturedProjectDefinition[] = [
   {
     slug: "max-it",
     aliases: ["max-it", "max-it-week"],
-    title: "MAX IT WEEK",
-    categoryFr: "Mobile UI/UX Design",
-    categoryEn: "Mobile UI/UX Design",
-    descriptionFr: "Conception d'une application mobile avec plusieurs parcours utilisateurs, interfaces haute fidélité et prototype interactif.",
-    descriptionEn: "Design of a mobile app with multiple user journeys, high-fidelity interfaces, and an interactive prototype.",
+    title: "MAX IT",
+    categoryFr: "Hackathon · Conception UI/UX · Orange",
+    categoryEn: "Hackathon · UI/UX Design · Orange",
+    descriptionFr: "Refonte UX/UI de l’application MAX IT d’Orange, réalisée dans le cadre d’un hackathon.",
+    descriptionEn: "UX/UI redesign of Orange’s MAX IT app, developed during a hackathon.",
+    fallbackImage: "/projects/max-it-logo.png",
   },
   {
     slug: "ndaje",
@@ -316,10 +318,12 @@ export default function Home({ cmsProjects, cmsRecentProjects, cmsServices }: { 
       ...project,
       category,
       description: locale === "fr" ? project.descriptionFr : project.descriptionEn,
-      src: project.fallbackImage ?? cmsProject?.coverUrl ?? cmsProject?.galleryUrls[0],
+      src: project.slug === "max-it"
+        ? cmsProject?.coverUrl ?? cmsProject?.galleryUrls[0] ?? project.fallbackImage
+        : project.fallbackImage ?? cmsProject?.coverUrl ?? cmsProject?.galleryUrls[0],
       alt: `${project.title} — ${category}`,
       href: `/projects/${encodeURIComponent(cmsProject?.slug ?? project.slug)}`,
-      externalLinks: cmsProject?.externalLinks ?? [],
+      externalLinks: withMaxItPrototypeLink(project.slug, cmsProject?.externalLinks ?? [], locale),
     };
   });
   const selectedFeaturedProject = featuredProjects[selectedProjectIndex] ?? featuredProjects[0];

@@ -10,6 +10,7 @@ import type { PortfolioProjectLink } from "@/lib/portfolio-types";
 import { ProjectLinksEditor } from "@/components/admin/project-links-editor";
 import { MediaPathField } from "@/components/admin/media-path-field";
 import { GalleryMediaEditor } from "@/components/admin/gallery-media-editor";
+import { getMaxItPrototypeLink } from "@/lib/max-it-project";
 
 export function ProjectForm({ project, links = [], linksEnabled = false }: { project?: PortfolioProject; links?: PortfolioProjectLink[]; linksEnabled?: boolean }) {
   const { locale } = useLocale();
@@ -41,7 +42,11 @@ export function ProjectForm({ project, links = [], linksEnabled = false }: { pro
         </label>
         <MediaPathField name="video_path" label={copy.videoPath} value={project?.video_path ?? ""} accept="video/mp4" />
         <GalleryMediaEditor values={project?.gallery_paths ?? []} />
-        <ProjectLinksEditor links={links} enabled={linksEnabled} />
+        <ProjectLinksEditor
+          links={links}
+          enabled={linksEnabled}
+          defaultPrototypeLink={project?.slug === "max-it" ? getMaxItPrototypeLink(locale) : undefined}
+        />
         <label className="admin-field"><span>{copy.order}</span><input name="display_order" type="number" min={0} max={10000} defaultValue={project?.display_order ?? 0} required /></label>
         <div className="admin-checkboxes">
           <label><input name="is_published" type="checkbox" defaultChecked={project?.is_published ?? false} /> {copy.projectVisible}</label>

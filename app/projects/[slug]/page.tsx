@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import ProjectDetailContent from "@/components/project-detail-content";
 import { getServerLocale } from "@/components/locale-server";
 import { getProjectSeoMetadata } from "@/components/seo-metadata";
-import type { Messages } from "@/components/translations";
+import { messages, type Messages } from "@/components/translations";
 import type { ProjectDetail } from "@/components/project-detail-types";
 import { getPublicProjectLinks, getPublicProjects } from "@/lib/portfolio-data";
+import { withMaxItPrototypeLink } from "@/lib/max-it-project";
 
 const projects: ProjectDetail[] = [
   {
@@ -76,6 +77,8 @@ const projects: ProjectDetail[] = [
     title: "MAX IT",
     category: "Hackathon · Conception UI/UX",
     introduction: "Maquettes UI, structuration des interfaces et parcours utilisateurs, harmonisation des composants avec l’identité de marque et prototypes interactifs.",
+    image: "/projects/max-it-logo.png",
+    imageAlt: "Logo MAX IT d’Orange",
     tools: ["Figma"],
   },
   {
@@ -189,8 +192,12 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
 
   if (cmsProjects && !cmsProject && !fallbackProject) notFound();
   if (cmsProject) {
-    const title = `${cmsProject.title} — SAËR`;
-    const description = locale === "fr" ? cmsProject.description_fr : cmsProject.description_en || cmsProject.description_fr;
+    const title = slug === "max-it"
+      ? messages[locale].seo.details.maxIt.title
+      : `${cmsProject.title} — SAËR`;
+    const description = slug === "max-it"
+      ? messages[locale].detail.maxIt.introduction
+      : locale === "fr" ? cmsProject.description_fr : cmsProject.description_en || cmsProject.description_fr;
     return {
       title,
       description,
@@ -221,7 +228,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const existingProject = projects.find((item) => item.slug === slug);
 
   if (cmsProjects && !cmsProject && !existingProject) notFound();
-  const projectLinks = cmsProject ? await getPublicProjectLinks(cmsProject.id) : [];
+  const projectLinks = cmsProject
+    ? await getPublicProjectLinks(cmsProject.id)
+    : existingProject?.links ?? [];
+  const resolvedProjectLinks = withMaxItPrototypeLink(slug, projectLinks, "fr");
   const project: ProjectDetail | undefined = cmsProject
     ? {
       ...(existingProject ?? {
@@ -244,9 +254,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
         },
       },
       gallery: cmsProject.galleryUrls,
-      links: projectLinks,
+      links: resolvedProjectLinks,
     }
-    : existingProject;
+    : existingProject ? { ...existingProject, links: resolvedProjectLinks } : undefined;
 
   if (!project) notFound();
   return <ProjectDetailContent project={project} />;

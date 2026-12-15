@@ -6,6 +6,7 @@ import { getFooterRights, type Messages } from "@/components/translations";
 import { BrandLogo } from "@/components/brand-logo";
 import SiteHeader from "@/components/site-header";
 import { useReveal } from "@/components/use-reveal";
+import { withMaxItPrototypeLink } from "@/lib/max-it-project";
 import type { PublicPortfolioCreation, PublicPortfolioProjectWithLinks } from "@/lib/portfolio-types";
 import CreationOrbitGallery, { type CreationProject } from "@/components/creation-orbit-gallery";
 
@@ -14,7 +15,7 @@ const fallbackProjects: Array<{ key: ProjectKey; title: string; slug: string; im
   { key: "dakar", title: "DAKAR 2026", slug: "dakar-2026", image: "/projects/dakar-2026/logo-officiel-transparent.png" },
   { key: "toktok", title: "TOKTOK", slug: "toktok", image: "/projects/toktok/logo.png" },
   { key: "digijef", title: "DIGIJËF AGENCY", slug: "digijef-agency", image: "/projects/digijef-agency/logo.png" },
-  { key: "maxIt", title: "MAX IT", slug: "max-it" },
+  { key: "maxIt", title: "MAX IT", slug: "max-it", image: "/projects/max-it-logo.png" },
   { key: "inaStore", title: "INA STORE", slug: "ina-store", image: "/ina-store.png" },
   { key: "ndaje", title: "NDAJE", slug: "ndaje", image: "/projects/ndaje/logo.svg" },
   { key: "pubLab", title: "PUB LAB", slug: "pub-lab" },
@@ -41,25 +42,34 @@ export default function Projects({ cmsProjects, cmsCreations }: { cmsProjects: P
       title: project.title,
       slug: project.slug,
       caseUrl: `/projects/${project.slug}`,
-      image: project.coverUrl ?? undefined,
+      image: project.coverUrl ?? (project.slug === "max-it" ? "/projects/max-it-logo.png" : undefined),
       video: project.videoUrl ?? undefined,
-      category: locale === "fr" ? project.category_fr : project.category_en || project.category_fr,
-      description: locale === "fr" ? project.description_fr : project.description_en || project.description_fr,
-      detail: locale === "fr" ? project.detail_fr : project.detail_en || project.detail_fr,
-      status: locale === "fr" ? project.status_fr : project.status_en || project.status_fr,
+      category: project.slug === "max-it"
+        ? messages.detail.maxIt.category
+        : locale === "fr" ? project.category_fr : project.category_en || project.category_fr,
+      description: project.slug === "max-it"
+        ? messages.detail.maxIt.introduction
+        : locale === "fr" ? project.description_fr : project.description_en || project.description_fr,
+      detail: project.slug === "max-it"
+        ? messages.detail.maxIt.description
+        : locale === "fr" ? project.detail_fr : project.detail_en || project.detail_fr,
+      status: project.slug === "max-it"
+        ? messages.projects.items.maxIt.status
+        : locale === "fr" ? project.status_fr : project.status_en || project.status_fr,
       gallery: project.galleryUrls,
-      externalLinks: project.externalLinks,
+      externalLinks: withMaxItPrototypeLink(project.slug, project.externalLinks, locale),
     }))
     : fallbackProjects.map((project) => {
       const copy = messages.projects.items[project.key];
       return {
         ...project,
         caseUrl: `/projects/${project.slug}`,
-        category: copy.type,
-        description: copy.description,
-        detail: "",
+        category: project.key === "maxIt" ? messages.detail.maxIt.category : copy.type,
+        description: project.key === "maxIt" ? messages.detail.maxIt.introduction : copy.description,
+        detail: project.key === "maxIt" ? messages.detail.maxIt.description : "",
         status: copy.status,
         gallery: [],
+        externalLinks: withMaxItPrototypeLink(project.slug, [], locale),
       };
     });
   const adminCreations: CreationProject[] = (cmsCreations ?? []).map((creation) => {
