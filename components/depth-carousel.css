@@ -1,0 +1,176 @@
+.depth-carousel {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: pan-y;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.depth-carousel:active {
+  cursor: grabbing;
+}
+
+.depth-carousel:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: -4px;
+}
+
+.depth-carousel__stage {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.depth-carousel__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  background: var(--card-background);
+  box-shadow: 0 26px 56px -20px rgba(0, 0, 0, .38), 0 8px 18px -10px rgba(0, 0, 0, .24);
+  will-change: transform, opacity, filter;
+  cursor: zoom-in;
+}
+
+.depth-carousel__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.depth-carousel__tint {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.depth-carousel__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3000;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card-background);
+  box-shadow: 0 8px 24px rgba(20, 17, 15, .12);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.depth-carousel__arrow:hover:not(:disabled) {
+  transform: translateY(-50%) scale(1.05);
+  border-color: var(--orange);
+  background: color-mix(in srgb, var(--orange) 10%, var(--card-background));
+}
+
+.depth-carousel__arrow:active:not(:disabled) {
+  transform: translateY(-50%) scale(.94);
+}
+
+.depth-carousel__arrow:disabled {
+  cursor: default;
+  opacity: .45;
+}
+
+.depth-carousel__arrow:focus-visible,
+.depth-carousel__dot:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 3px;
+}
+
+.depth-carousel__arrow--prev {
+  left: 16px;
+}
+
+.depth-carousel__arrow--next {
+  right: 16px;
+}
+
+.depth-carousel__dots {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  z-index: 3000;
+  display: flex;
+  gap: 8px;
+  padding: 9px 13px;
+  transform: translateX(-50%);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-background) 92%, transparent);
+  box-shadow: 0 8px 24px rgba(20, 17, 15, .1);
+}
+
+.depth-carousel__dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--muted);
+  cursor: pointer;
+  transition: width .25s ease, background-color .25s ease;
+}
+
+.depth-carousel__dot.is-active {
+  width: 20px;
+  background: var(--orange);
+}
+
+.depth-carousel__empty {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 540px) {
+  .depth-carousel__arrow {
+    width: 36px;
+    height: 36px;
+  }
+
+  .depth-carousel__arrow--prev {
+    left: 8px;
+  }
+
+  .depth-carousel__arrow--next {
+    right: 8px;
+  }
+
+  .depth-carousel__dots {
+    bottom: 12px;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .depth-carousel__card {
+    will-change: auto;
+  }
+
+  .depth-carousel__arrow,
+  .depth-carousel__dot {
+    transition: none;
+  }
+}

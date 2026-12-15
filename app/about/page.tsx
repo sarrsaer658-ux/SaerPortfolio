@@ -9,6 +9,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { useReveal } from "@/components/use-reveal";
 import { getCvDownloadUrl } from "@/lib/cv-url";
 import { getAboutContent } from "@/components/profile-content";
+import GridMotion from "@/components/grid-motion";
 
 export default function About() {
   const wrap = useReveal();
@@ -27,14 +28,6 @@ export default function About() {
     { period: messages.about.educationDigitalPeriod, title: messages.about.educationDigitalTitle, institution: messages.about.educationCompany },
     { period: messages.about.educationUniversityPeriod, title: messages.about.educationUniversityTitle, institution: messages.about.educationUniversity },
     { period: messages.about.educationBacPeriod, title: messages.about.educationBacTitle, institution: messages.about.educationBac },
-  ];
-  const skills = about?.skills ?? [
-    { name: messages.about.skillBranding, tools: "Adobe Illustrator · Adobe Photoshop · Canva" },
-    { name: messages.about.skillUiUx, tools: "Figma · Balsamiq" },
-    { name: messages.about.skillAudiovisual, tools: "DaVinci Resolve · Adobe Premiere · Wondershare Filmora" },
-    { name: messages.about.skillCommunication, tools: "Meta Business Suite · Agorapulse · Brand24" },
-    { name: messages.about.skillProjectManagement, tools: "Trello · Slack · Jira · ClickUp" },
-    { name: messages.about.skillCollaboration, tools: "Microsoft Office · Google Workspace · Notion" },
   ];
   const portraitUrl = profile?.profilePhotoUrl ?? "/saer-professionnel.png";
   const cvUrl = profile?.cvUrl ?? "/CV_Saer_Sarr.pdf";
@@ -91,11 +84,9 @@ export default function About() {
             {education.map((item) => <article className="timeline-item" key={`${item.period}-${item.title}`}><span className="timeline-period">{item.period}</span><div className="timeline-content"><h3>{item.title}</h3><p className="timeline-company">{item.institution}</p></div></article>)}
           </div>
         </section>
-        <section className="section skills-section reveal">
-          <div className="section-heading"><p>{messages.about.skillsEyebrow}</p><h2>{messages.about.skillsTitle}</h2></div>
-          <div className="skills-grid">
-            {skills.map(({ name, tools }) => <article key={name}><h3>{name}</h3><p>{tools}</p></article>)}
-          </div>
+        <section className="section skills-section tools-section reveal">
+          <div className="section-heading"><p>{locale === "fr" ? "OUTILS · LOGICIELS" : "TOOLS · SOFTWARE"}</p><h2>{locale === "fr" ? "Outils maîtrisés" : "Tools"}</h2></div>
+          <GridMotion locale={locale} />
         </section>
         {profile?.certifications.length ? <section className="section certification-section reveal">
           <div className="section-heading"><p>{locale === "fr" ? "PARCOURS & APPRENTISSAGE" : "LEARNING & DEVELOPMENT"}</p><h2>{locale === "fr" ? "Certifications & attestations" : "Certificates & credentials"}</h2></div>

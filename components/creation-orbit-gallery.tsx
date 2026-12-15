@@ -3,8 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import ReactBitsImageTrail from "@/components/react-bits-image-trail";
-import OrbitImages from "@/components/orbit-images";
+import DepthCarousel, { type DepthCarouselItem } from "@/components/depth-carousel";
 
 export type CreationProject = {
   title: string;
@@ -76,16 +75,11 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
   const pageSize = 8;
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visible = useMemo(() => filtered.slice(page * pageSize, (page + 1) * pageSize), [filtered, page]);
-  const trailImages = useMemo(() => visible.flatMap((item) => {
-    const src = item.previewSrc ?? item.src;
-    return src ? [src] : [];
-  }), [visible]);
-  const orbitMedia = useMemo(() => visible.filter((item): item is Creation & { src: string } => Boolean(item.src)), [visible]);
-  const orbitImages = useMemo(() => orbitMedia.map((item) => ({
-    src: item.previewSrc ?? item.src,
+  const carouselMedia = useMemo(() => visible.filter((item): item is Creation & { src: string } => Boolean(item.src)), [visible]);
+  const carouselItems = useMemo<DepthCarouselItem[]>(() => carouselMedia.map((item) => ({
+    image: item.previewSrc ?? item.src,
     alt: `${item.title}${item.category ? ` — ${item.category}` : ""}`,
-    className: item.project.visualType === "logo" || item.project.slug === "ina-store" || item.project.slug === "ndaje" ? "orbit-item-brand-logo" : undefined,
-  })), [orbitMedia]);
+  })), [carouselMedia]);
   const activeIndex = activeId ? filtered.findIndex((item) => item.id === activeId) : -1;
   const active = activeIndex >= 0 ? filtered[activeIndex] : null;
 
@@ -133,38 +127,39 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
         {pageCount > 1 && <div className="creation-gallery-pagination"><span>{String(page + 1).padStart(2, "0")} <i>/</i> {String(pageCount).padStart(2, "0")}</span><button type="button" onClick={() => movePage(-1)} aria-label={copy.previous}>←</button><button type="button" onClick={() => movePage(1)} aria-label={copy.next}>→</button></div>}
       </div>
 
-      <div className="creation-orbit-stage">
-        <span className="creation-stage-orbit creation-stage-orbit-one" aria-hidden="true" /><span className="creation-stage-orbit creation-stage-orbit-two" aria-hidden="true" />
-        <OrbitImages
+      <div className="creation-carousel-stage">
+        <DepthCarousel
           key={`${category ?? "all"}-${page}`}
-          images={orbitImages}
-          altPrefix={copy.open}
-          shape="ellipse"
-          radiusX={560}
-          radiusY={180}
-          rotation={-8}
-          duration={36}
-          itemSize={132}
-          depth={0.65}
-          showPath
-          pathColor="rgba(238,118,88,.22)"
-          pathWidth={1}
-          shadow={0.35}
-          hoverScale={1.1}
-          hoverSpeed={0.25}
-          draggable
-          clickToFront
-          intro
+          items={carouselItems}
+          cardWidth={300}
+          cardHeight={380}
+          depth={190}
+          spread={72}
+          tilt={20}
+          visibleCards={3.5}
+          falloff={0.18}
+          blur={3}
+          duration={700}
+          ease="power3.out"
+          autoplay
+          autoplayDelay={4800}
+          paused={Boolean(active)}
+          loop
+          showControls
+          showIndicators
+          ariaLabel={locale === "fr" ? "Carrousel des créations" : "Creations carousel"}
+          previousLabel={locale === "fr" ? "Création précédente" : "Previous creation"}
+          nextLabel={locale === "fr" ? "Création suivante" : "Next creation"}
+          indicatorsLabel={locale === "fr" ? "Choisir une création" : "Choose a creation"}
+          emptyLabel={copy.noMedia}
+          getSlideLabel={(index, count) => locale === "fr" ? `Création ${index + 1} sur ${count}` : `Creation ${index + 1} of ${count}`}
+          getIndicatorLabel={(index, count) => locale === "fr" ? `Afficher la création ${index + 1} sur ${count}` : `Show creation ${index + 1} of ${count}`}
           onItemClick={(index) => {
-            const item = orbitMedia[index];
+            const item = carouselMedia[index];
             if (item) setActiveId(item.id);
           }}
-          centerContent={<span className="creation-orbit-center" aria-hidden="true">SS</span>}
-          width="100%"
-          height="760px"
-          className="creation-react-orbit"
+          className="creation-depth-carousel"
         />
-        {trailImages.length > 0 && <ReactBitsImageTrail items={trailImages} size={142} threshold={92} lifetime={0.5} rotation={10} tilt={7} />}
       </div>
 
       <dialog className="creation-detail-dialog" ref={dialogRef} aria-label={locale === "fr" ? "Détail de la création" : "Creation details"} onClose={() => setActiveId(null)} onClick={(event) => { if (event.target === event.currentTarget) setActiveId(null); }}>
