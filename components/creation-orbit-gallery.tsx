@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import PaperCrumple from "@/components/paper-crumple";
-import DepthCarousel, { type DepthCarouselItem } from "@/components/depth-carousel";
+import InfiniteMenu from "@/components/infinite-menu";
 
 export type CreationProject = {
   title: string;
@@ -30,6 +30,13 @@ type Creation = {
   video?: string;
   project: CreationProject;
   mediaIndex: number;
+};
+
+type InfiniteMenuItem = {
+  image: string;
+  link?: string;
+  title?: string;
+  description?: string;
 };
 
 const frText = {
@@ -73,9 +80,13 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
   const filtered = useMemo(() => category ? creations.filter((item) => item.category === category) : creations, [category, creations]);
   const activeIndex = activeId ? filtered.findIndex((item) => item.id === activeId) : -1;
   const active = activeIndex >= 0 ? filtered[activeIndex] : null;
-  const carouselItems = useMemo<DepthCarouselItem[]>(() => filtered.map((item) => ({
-    image: item.previewSrc ?? item.src ?? item.project.previewImage ?? item.project.image,
-    alt: `${item.title}${item.category ? ` - ${item.category}` : ""}`,
+  const menuItems = useMemo<InfiniteMenuItem[]>(() => filtered.map((item) => ({
+    image: item.previewSrc
+      ?? item.src
+      ?? (item.project.slug === "karitediema" ? "/karitediema.png" : ""),
+    link: item.project.caseUrl,
+    title: item.title,
+    description: item.project.description || item.project.detail || item.category,
   })), [filtered]);
 
   useEffect(() => {
@@ -116,39 +127,50 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
         <span>{String(filtered.length).padStart(2, "0")} {locale === "fr" ? "visuels" : "visuals"}<i>·</i>{copy.hint}</span>
       </div>
 
-      <div className="creation-depth-carousel-stage">
-        <DepthCarousel
+      <div className="creation-infinite-menu-stage">
+        <InfiniteMenu
             key={category ?? "all"}
-            items={carouselItems}
-            cardWidth={420}
-            cardHeight={360}
-            radius={6}
-            depth={190}
-            spread={82}
-            tilt={18}
-            perspective={1500}
-            visibleCards={3.5}
-            falloff={0.16}
-            blur={3}
-            duration={700}
-            ease="power3.out"
-            autoplay
-            autoplayDelay={4200}
-            loop
-            showControls
-            showIndicators
-            ariaLabel={locale === "fr" ? "Carrousel des créations" : "Creations carousel"}
-            previousLabel={copy.prevItem}
-            nextLabel={copy.nextItem}
-            indicatorsLabel={locale === "fr" ? "Choisir une création" : "Choose a creation"}
-            emptyLabel={copy.noMedia}
-            getSlideLabel={(index, count) => `${filtered[index]?.title ?? ""} - ${index + 1} / ${count}`}
-            getIndicatorLabel={(index, count) => `${copy.open}: ${filtered[index]?.title ?? ""} (${index + 1} / ${count})`}
-            onItemClick={(index) => {
+            items={menuItems}
+            count={160}
+            tileSize={0.58}
+            zoom={1.65}
+            inertia={0.6}
+            autoplay={3}
+            grayscale={false}
+            dim={0.34}
+            intro
+            showInfo
+            theme="light"
+            accentColor="#B86446"
+            className="creation-infinite-menu"
+            onItemClick={(_: InfiniteMenuItem, index: number) => {
               const item = filtered[index];
               if (item) setActiveId(item.id);
             }}
-            className="creation-depth-carousel"
+            renderInfo={(item: InfiniteMenuItem, index: number, moving: boolean) => {
+              const creation = filtered[index];
+              if (!creation) return null;
+              return (
+                <div className="creation-infinite-menu-info" data-moving={moving} aria-hidden={moving}>
+                  <div className="creation-infinite-menu-info-copy">
+                    <p className="eyebrow">{creation.category}</p>
+                    <h3>{item.title}</h3>
+                  </div>
+                  <div className="creation-infinite-menu-info-detail">
+                    <p>{item.description}</p>
+                    {creation.project.caseUrl ? (
+                      <Link className="creation-infinite-menu-action" href={creation.project.caseUrl} tabIndex={moving ? -1 : 0}>
+                        {locale === "fr" ? "Découvrir le projet" : "Discover the project"} <span aria-hidden="true">↗</span>
+                      </Link>
+                    ) : (
+                      <button className="creation-infinite-menu-action" type="button" disabled={moving} onClick={() => setActiveId(creation.id)}>
+                        {locale === "fr" ? "Voir la création" : "View creation"} <span aria-hidden="true">↗</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            }}
           />
       </div>
 

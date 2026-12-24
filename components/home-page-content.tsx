@@ -13,7 +13,7 @@ import { getFooterRights } from "@/components/translations";
 import { ProjectLinkIcon } from "@/components/project-link-icon";
 import OrbitImages from "@/components/orbit-images";
 import InfiniteSpiral from "@/components/InfiniteSpiral";
-import FlexCarousel from "@/components/FlexCarousel";
+import FolderFloat from "@/components/folder-float";
 import { getCvDownloadUrl } from "@/lib/cv-url";
 import { withMaxItPrototypeLink } from "@/lib/max-it-project";
 import { getInaStoreCoverImage, INA_STORE_LOGO_PATH } from "@/lib/ina-store-project";
@@ -230,6 +230,16 @@ const FEATURED_PROJECTS: FeaturedProjectDefinition[] = [
   },
 ];
 
+const RECENT_PROJECT_FOLDER_DEFINITIONS: Array<{
+  id: string;
+  title: { fr: string; en: string };
+  slugs: string[];
+}> = [
+  { id: "digital-design", title: { fr: "Design numérique", en: "Digital design" }, slugs: ["ina-store", "max-it", "ndaje", "jurisia"] },
+  { id: "visual-identity", title: { fr: "Direction artistique", en: "Art direction" }, slugs: ["fc-guediawaye"] },
+  { id: "audiovisual", title: { fr: "Audiovisuel", en: "Audiovisual" }, slugs: ["jullig-gee"] },
+];
+
 function normalizeProjectAlias(value: string) {
   return value
     .normalize("NFD")
@@ -336,6 +346,11 @@ export default function Home({ cmsProjects, cmsRecentProjects, cmsServices }: { 
     };
   });
   const selectedFeaturedProject = featuredProjects[selectedProjectIndex] ?? featuredProjects[0];
+  const recentProjectFolders = RECENT_PROJECT_FOLDER_DEFINITIONS.map((folder) => ({
+    id: folder.id,
+    title: folder.title[locale],
+    projects: featuredProjects.filter((project) => folder.slugs.includes(project.slug)),
+  }));
   const skillNames = about?.skills.map((skill) => skill.name) ?? messages.home.skillTags;
   const localizedToolCategories = TOOL_CATEGORIES.map((category) => ({
     ...category,
@@ -485,33 +500,38 @@ export default function Home({ cmsProjects, cmsRecentProjects, cmsServices }: { 
             </div>
             <Link className="text-link" href="/projects">{messages.home.allProjectsCta} <span>↗</span></Link>
           </div>
-          <p className="project-rail-hint">{locale === "fr" ? "Glissez, utilisez les flèches ou choisissez un projet" : "Drag, use the arrow keys, or choose a project"}<span aria-hidden="true">→</span></p>
+          <p className="project-rail-hint">{locale === "fr" ? "Ouvrez un dossier, puis choisissez un projet" : "Open a folder, then choose a project"}<span aria-hidden="true">→</span></p>
           <div className="home-projects-showcase">
-            <div className="home-projects-carousel-frame">
-              <FlexCarousel
-                items={featuredProjects.map(({ src, alt, title, category }) => ({
-                  src,
-                  alt,
-                  title,
-                  subtitle: category,
-                  placeholderLabel: locale === "fr" ? "VISUEL DU PROJET À AJOUTER" : "PROJECT VISUAL TO ADD",
-                }))}
-                selectedIndex={selectedProjectIndex}
-                preset="liquid"
-                intro="rise"
-                fit="portrait"
-                cardHeight={0.58}
-                gap={18}
-                radius={4}
-                squeeze={0.15}
-                focusOnClick
-                autoplay={false}
-                captions
-                captureWheel
-                ariaLabel={locale === "fr" ? "Carrousel des projets" : "Projects carousel"}
-                onChange={(index: number) => setSelectedProjectIndex(index)}
-                onSelect={(index: number) => setSelectedProjectIndex(index)}
-              />
+            <div className="home-project-folders" role="group" aria-label={locale === "fr" ? "Dossiers des projets récents" : "Recent project folders"}>
+              {recentProjectFolders.map((folder) => (
+                <FolderFloat
+                  key={folder.id}
+                  className="home-project-folder"
+                  items={folder.projects.map((project) => ({ label: project.title, value: project.slug }))}
+                  label={folder.title}
+                  sublabel={`${folder.projects.length} ${locale === "fr" ? (folder.projects.length === 1 ? "projet" : "projets") : (folder.projects.length === 1 ? "project" : "projects")}`}
+                  trigger="hover"
+                  closeOnSelect={false}
+                  physics
+                  drift={0.3}
+                  folderColor="#8E462F"
+                  frontColor="#B86446"
+                  paperColor="#FBF8F2"
+                  itemColor="#FFFFFF"
+                  itemTextColor="#161613"
+                  labelColor="#FBF8F2"
+                  width={220}
+                  height={148}
+                  radius={4}
+                  spread={140}
+                  lift={24}
+                  tilt={5}
+                  onSelect={(slug) => {
+                    const index = featuredProjects.findIndex((project) => project.slug === slug);
+                    if (index >= 0) setSelectedProjectIndex(index);
+                  }}
+                />
+              ))}
             </div>
             <nav className="home-project-navigation" aria-label={locale === "fr" ? "Choisir un projet" : "Choose a project"}>
               {featuredProjects.map((project, index) => (
@@ -527,6 +547,14 @@ export default function Home({ cmsProjects, cmsRecentProjects, cmsServices }: { 
               ))}
             </nav>
             <article className="home-project-feature" aria-live="polite" aria-atomic="true">
+              <figure className="home-project-feature-media">
+                {selectedFeaturedProject.src ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={selectedFeaturedProject.src} alt={selectedFeaturedProject.alt} loading="lazy" decoding="async" />
+                ) : (
+                  <span>{locale === "fr" ? "VISUEL DU PROJET À AJOUTER" : "PROJECT VISUAL TO ADD"}</span>
+                )}
+              </figure>
               <div className="home-project-feature-copy">
                 <p className="eyebrow">{selectedFeaturedProject.category}</p>
                 <h3>{selectedFeaturedProject.title}</h3>

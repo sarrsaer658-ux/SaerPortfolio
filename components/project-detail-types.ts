@@ -9,6 +9,7 @@ export type ProjectDetail = {
   introduction: string;
   image?: string;
   video?: string;
+  videos?: { src: string; title: string }[];
   imageAlt?: string;
   imageDimensions?: { width: number; height: number };
   period?: string;

@@ -139,6 +139,10 @@ const projects: ProjectDetail[] = [
     title: "JULLIG GEE",
     category: "Audiovisuel & Content Creation",
     introduction: "Production de contenus audiovisuels en wolof, conception de podcasts, scénarisation, direction des personnages et création de vidéos pédagogiques.",
+    videos: [
+      { src: "/projects/jullig-gee/karitediema-1.mp4", title: "Karitédiema 1" },
+      { src: "/projects/jullig-gee/video-sans-titre-3.mp4", title: "Vidéo sans titre (3)" },
+    ],
     localizedCopy: {
       fr: {
         category: "Audiovisuel & Content Creation",

@@ -9,7 +9,6 @@ import { BrandLogo } from "@/components/brand-logo";
 import { useReveal } from "@/components/use-reveal";
 import { getCvDownloadUrl } from "@/lib/cv-url";
 import { getAboutContent } from "@/components/profile-content";
-import GridMotion from "@/components/grid-motion";
 
 export default function About() {
   const wrap = useReveal();
@@ -83,10 +82,6 @@ export default function About() {
           <div className="timeline" tabIndex={0} aria-label={messages.about.educationTitle}>
             {education.map((item) => <article className="timeline-item" key={`${item.period}-${item.title}`}><span className="timeline-period">{item.period}</span><div className="timeline-content"><h3>{item.title}</h3><p className="timeline-company">{item.institution}</p></div></article>)}
           </div>
-        </section>
-        <section className="section skills-section tools-section reveal">
-          <div className="section-heading"><p>{locale === "fr" ? "OUTILS · LOGICIELS" : "TOOLS · SOFTWARE"}</p><h2>{locale === "fr" ? "Outils maîtrisés" : "Tools"}</h2></div>
-          <GridMotion locale={locale} />
         </section>
         {profile?.certifications.length ? <section className="section certification-section reveal">
           <div className="section-heading"><p>{locale === "fr" ? "PARCOURS & APPRENTISSAGE" : "LEARNING & DEVELOPMENT"}</p><h2>{locale === "fr" ? "Certifications & attestations" : "Certificates & credentials"}</h2></div>

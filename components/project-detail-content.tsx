@@ -67,9 +67,16 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
     : isToktok ? detail.toktok.charterTitle : project.charter?.title ?? "";
   const localizedCopy = project.localizedCopy?.[locale];
   const hasEditorialFallback = project.slug !== "saer";
-  const projectTitle = isMaxIt ? detail.maxIt.title : project.title;
+  const projectTitle = isMaxIt
+    ? detail.maxIt.title
+    : project.slug === "jullig-gee"
+      ? locale === "fr" ? "Créations audiovisuelles" : "Audiovisual creations"
+      : project.title;
   const projectSubtitle = isMaxIt ? detail.maxIt.subtitle : subtitle;
   const projectShareTitle = isMaxIt ? `${detail.maxIt.title} — ${detail.maxIt.subtitle}` : project.title;
+  const featuredVideo = project.video ?? project.videos?.[0]?.src;
+  const featuredVideoTitle = project.videos?.find((video) => video.src === featuredVideo)?.title;
+  const additionalVideos = project.videos?.filter((video) => video.src !== featuredVideo) ?? [];
   const projectCategory = isMaxIt
     ? detail.maxIt.category
     : localizedCopy?.category || (hasEditorialFallback ? projectCopy.type : "");
@@ -165,15 +172,15 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
                 <span className="project-share-status" aria-live="polite">{shareMessage}</span>
               </div>
             </div>
-            <div data-parallax className={`project-detail-visual${project.image || project.video ? "" : " project-detail-visual-empty"}${project.imageDimensions ? " project-detail-visual-logo" : ""}${isBrandLogo ? " project-detail-visual-brand-logo" : ""}${isDakar ? " project-detail-visual-dakar" : ""}`}>
-              {project.video ? (
+            <div data-parallax className={`project-detail-visual${project.image || featuredVideo ? "" : " project-detail-visual-empty"}${project.imageDimensions ? " project-detail-visual-logo" : ""}${isBrandLogo ? " project-detail-visual-brand-logo" : ""}${isDakar ? " project-detail-visual-dakar" : ""}`}>
+              {featuredVideo ? (
                 <video
                   className="project-detail-video"
-                  src={project.video}
+                  src={featuredVideo}
                   controls
                   playsInline
                   preload="metadata"
-                  aria-label={`${project.title} — ${locale === "fr" ? "vidéo du projet" : "project video"}`}
+                  aria-label={`${project.title} — ${featuredVideoTitle ?? (locale === "fr" ? "vidéo du projet" : "project video")}`}
                 >
                   {locale === "fr" ? "Votre navigateur ne prend pas en charge la lecture vidéo." : "Your browser does not support video playback."}
                 </video>
@@ -234,6 +241,29 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
                     </article>
                   );
                 })}
+              </div>
+            </section>
+          )}
+
+          {additionalVideos.length > 0 && (
+            <section className="project-detail-section project-detail-videos">
+              <p className="eyebrow">{locale === "fr" ? "Vidéo complémentaire" : "Additional video"}</p>
+              <h2>{locale === "fr" ? "Autre vidéo" : "More video"}</h2>
+              <div className="project-detail-video-grid">
+                {additionalVideos.map((video) => (
+                  <figure className="project-detail-video-card" key={video.src}>
+                    <video
+                      src={video.src}
+                      controls
+                      playsInline
+                      preload="metadata"
+                      aria-label={`${project.title} — ${video.title}`}
+                    >
+                      {locale === "fr" ? "Votre navigateur ne prend pas en charge la lecture vidéo." : "Your browser does not support video playback."}
+                    </video>
+                    <figcaption>{video.title}</figcaption>
+                  </figure>
+                ))}
               </div>
             </section>
           )}
