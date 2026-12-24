@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import DepthCarousel, { type DepthCarouselItem } from "@/components/depth-carousel";
-import ReactBitsImageTrail from "@/components/react-bits-image-trail";
+import BounceCards, { type BounceCardsItem } from "@/components/bounce-cards";
 import "./grid-motion.css";
 
 type Tool = {
@@ -117,12 +116,11 @@ export default function GridMotion({ locale }: { locale: "fr" | "en" }) {
   const carouselText = locale === "fr"
     ? { categories: "Catégories d’outils", carousel: "Carrousel des outils", previous: "Outil précédent", next: "Outil suivant", choose: "Choisir un outil", slide: "outil", indicator: "Afficher l’outil" }
     : { categories: "Tool categories", carousel: "Tools carousel", previous: "Previous tool", next: "Next tool", choose: "Choose a tool", slide: "tool", indicator: "Show tool" };
-  const carouselItems = useMemo<DepthCarouselItem[]>(() => activeDomain.tools.map((tool) => ({
-    image: tool.icon,
+  const bounceItems = useMemo<BounceCardsItem[]>(() => activeDomain.tools.map((tool) => ({
+    src: tool.icon,
     alt: tool.icon ? `${tool.name} logo` : tool.name,
     label: tool.name,
   })), [activeDomain]);
-  const trailImages = useMemo(() => carouselItems.flatMap((item) => item.image ? [item.image] : []), [carouselItems]);
 
   function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.pointerType !== "mouse" || !gridRef.current) return;
@@ -161,32 +159,26 @@ export default function GridMotion({ locale }: { locale: "fr" | "en" }) {
           <h3 id={`tools-domain-${activeDomain.number}`}>{activeDomain.title[locale]}</h3>
         </div>
         <div className="tools-gridmotion-carousel-stage" key={activeDomain.number}>
-          <DepthCarousel
-            items={carouselItems}
-            cardWidth={300}
-            cardHeight={380}
-            depth={190}
-            spread={72}
-            tilt={20}
-            visibleCards={3.5}
-            falloff={0.18}
-            blur={3}
-            duration={700}
-            ease="power3.out"
-            autoplay
-            autoplayDelay={4800}
-            loop
-            showControls
-            showIndicators
-            ariaLabel={carouselText.carousel}
-            previousLabel={carouselText.previous}
-            nextLabel={carouselText.next}
-            indicatorsLabel={carouselText.choose}
-            getSlideLabel={(index, count) => `${activeDomain.tools[index]?.name ?? carouselText.slide} — ${carouselText.slide} ${index + 1} / ${count}`}
-            getIndicatorLabel={(index, count) => `${carouselText.indicator} ${activeDomain.tools[index]?.name ?? ""} (${index + 1} / ${count})`}
-            className="tools-gridmotion-depth-carousel"
+          <BounceCards
+            images={bounceItems}
+            containerWidth={760}
+            containerHeight={500}
+            cardSize={190}
+            spread={105}
+            rotation={10}
+            arc={34}
+            pushDistance={118}
+            hoverScale={1.08}
+            bounciness={0.68}
+            animationDelay={0.12}
+            animationStagger={0.07}
+            borderWidth={4}
+            borderColor="#f7f1e8"
+            radius={18}
+            shadow
+            enableHover
+            className="tools-gridmotion-bounce-cards"
           />
-          {trailImages.length > 0 && <ReactBitsImageTrail items={trailImages} size={142} threshold={92} lifetime={0.5} rotation={10} tilt={7} />}
         </div>
       </section>
     </div>

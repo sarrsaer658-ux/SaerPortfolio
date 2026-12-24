@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import "./bounce-cards.css";
 
-export type BounceCardsItem = string | { src: string; alt?: string };
+export type BounceCardsItem = string | { src?: string; alt?: string; label?: string };
 
 type BounceCardsProps = {
   images: BounceCardsItem[];
@@ -61,7 +61,7 @@ export default function BounceCards({
   });
   const clickRef = useRef(onCardClick);
   const cards = useMemo(
-    () => images.map((item) => typeof item === "string" ? { src: item, alt: "" } : item),
+    () => images.map((item) => typeof item === "string" ? { src: item, alt: "", label: "" } : { src: item.src, alt: item.alt ?? "", label: item.label ?? "" }),
     [images],
   );
   const slots = useMemo(() => {
@@ -243,9 +243,11 @@ export default function BounceCards({
             }
           } : undefined}
         >
-          {card.src && (
+          {card.src ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={card.src} alt={card.alt || ""} draggable={false} />
+            <img src={card.src} alt={card.alt || card.label || ""} draggable={false} />
+          ) : (
+            <span className="bounce-cards__label">{card.label}</span>
           )}
         </div>
       ))}

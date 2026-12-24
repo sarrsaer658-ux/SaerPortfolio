@@ -109,6 +109,26 @@
   animation: creation-stage-arrive .7s var(--ease) both;
 }
 
+.tools-gridmotion-bounce-cards {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: 100%;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 800px) {
+  .tools-gridmotion-bounce-cards {
+    transform: translate(-50%, -50%) scale(.78);
+  }
+}
+
+@media (max-width: 540px) {
+  .tools-gridmotion-bounce-cards {
+    transform: translate(-50%, -50%) scale(.56);
+  }
+}
+
 .tools-gridmotion-depth-carousel {
   min-height: 100%;
 }
