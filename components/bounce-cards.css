@@ -15,7 +15,7 @@
   border-radius: var(--bounce-cards-radius);
   background: var(--bounce-cards-border-color);
   box-shadow: var(--bounce-cards-shadow);
-  transform: translate(-50%, -50%) scale(0);
+  transform: translate(-50%, -50%) scale(1);
   transition: box-shadow 0.3s ease;
   will-change: transform;
 }

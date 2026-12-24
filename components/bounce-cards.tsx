@@ -88,7 +88,7 @@ export default function BounceCards({
       x: slots[index].x,
       y: slots[index].y,
       rotate: slots[index].rotate,
-      scale: reduce ? 1 : 0,
+      scale: 1,
       vx: 0,
       vy: 0,
       vr: 0,
