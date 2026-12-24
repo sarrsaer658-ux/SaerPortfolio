@@ -1006,6 +1006,21 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
 .creation-gallery-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 56px; color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
 .creation-gallery-toolbar > span { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
 .creation-gallery-toolbar i, .creation-gallery-pagination i { color: var(--orange); font-style: normal; }
+.creation-depth-carousel-stage {
+  height: 520px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card-background);
+}
+.creation-depth-carousel .depth-carousel__img {
+  object-fit: contain;
+  padding: 14px;
+  background: color-mix(in srgb, var(--card-background) 96%, transparent);
+}
+.creation-depth-carousel .depth-carousel__card {
+  cursor: zoom-in;
+}
 .creation-gallery-pagination { display: flex; align-items: center; gap: 10px; }
 .creation-gallery-pagination > span { margin-right: 6px; color: var(--ink); }
 .creation-gallery-pagination button, .creation-detail-nav button { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--card-background); color: var(--ink); cursor: pointer; font-size: 16px; transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease; }
@@ -1046,6 +1061,7 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
 @media (max-width: 800px) {
   .creation-gallery-section { padding-inline: 22px; }
   .creation-gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px; }
+  .creation-depth-carousel-stage { height: 440px; }
   .creation-gallery-heading { grid-template-columns: 1fr; gap: 14px; }
   .creation-gallery-heading > p { margin: 0; }
   .creation-detail-view { grid-template-columns: 1fr; gap: 20px; }
@@ -1056,6 +1072,8 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
   .creation-gallery-heading h2 { font-size: clamp(52px, 14vw, 76px); }
   .creation-gallery-toolbar { align-items: flex-start; font-size: 8px; }
   .creation-gallery-toolbar > span { gap: 5px; }
+  .creation-depth-carousel-stage { height: 390px; }
+  .creation-depth-carousel .depth-carousel__img { padding: 8px; }
   .creation-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; border-radius: 3px; }
   .creation-gallery-card-caption { gap: 5px 6px; padding: 8px; }
   .creation-gallery-card-category { font-size: 8px; }

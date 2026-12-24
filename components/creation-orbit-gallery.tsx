@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import DepthCarousel, { type DepthCarouselItem } from "@/components/depth-carousel";
 
 export type CreationProject = {
   title: string;
@@ -47,7 +48,6 @@ const enText = {
 export default function CreationOrbitGallery({ projects, locale }: { projects: CreationProject[]; locale: "fr" | "en" }) {
   const copy = locale === "fr" ? frText : enText;
   const [category, setCategory] = useState<string | null>(null);
-  const [page, setPage] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -71,11 +71,12 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
 
   const categories = useMemo(() => Array.from(new Set(creations.map((item) => item.category).filter(Boolean))), [creations]);
   const filtered = useMemo(() => category ? creations.filter((item) => item.category === category) : creations, [category, creations]);
-  const pageSize = 8;
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const visible = useMemo(() => filtered.slice(page * pageSize, (page + 1) * pageSize), [filtered, page]);
   const activeIndex = activeId ? filtered.findIndex((item) => item.id === activeId) : -1;
   const active = activeIndex >= 0 ? filtered[activeIndex] : null;
+  const carouselItems = useMemo<DepthCarouselItem[]>(() => filtered.map((item) => ({
+    image: item.previewSrc ?? item.src ?? item.project.previewImage ?? item.project.image,
+    alt: `${item.title}${item.category ? ` - ${item.category}` : ""}`,
+  })), [filtered]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -96,12 +97,7 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
 
   function chooseCategory(next: string | null) {
     setCategory(next);
-    setPage(0);
     setActiveId(null);
-  }
-
-  function movePage(direction: -1 | 1) {
-    setPage((current) => (current + direction + pageCount) % pageCount);
   }
 
   return (
@@ -118,36 +114,42 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
 
       <div className="creation-gallery-toolbar">
         <span>{String(filtered.length).padStart(2, "0")} {locale === "fr" ? "visuels" : "visuals"}<i>·</i>{copy.hint}</span>
-        {pageCount > 1 && <div className="creation-gallery-pagination"><span>{String(page + 1).padStart(2, "0")} <i>/</i> {String(pageCount).padStart(2, "0")}</span><button type="button" onClick={() => movePage(-1)} aria-label={copy.previous}>←</button><button type="button" onClick={() => movePage(1)} aria-label={copy.next}>→</button></div>}
       </div>
 
-      <div className="creation-gallery-grid">
-        {visible.map((item, index) => (
-          <button
-            className="creation-gallery-card"
-            type="button"
-            key={item.id}
-            onClick={() => setActiveId(item.id)}
-            aria-label={`${copy.open}: ${item.title}${item.mediaIndex ? `, ${item.mediaIndex + 1}` : ""}`}
-          >
-            <span className="creation-gallery-card-media">
-              {item.video ? (
-                <video src={item.video} muted playsInline preload="metadata" aria-hidden="true" />
-              ) : item.src ? (item.previewSrc ?? item.src).startsWith("/") ? (
-                <Image src={item.previewSrc ?? item.src} alt="" fill sizes="(max-width: 640px) 48vw, (max-width: 1000px) 30vw, 24vw" unoptimized={(item.previewSrc ?? item.src).endsWith(".svg")} />
-              ) : (
-                <RemoteCreationImage src={item.previewSrc ?? item.src} alt="" />
-              ) : (
-                <span className="creation-no-media">{copy.noMedia}</span>
-              )}
-            </span>
-            <span className="creation-gallery-card-caption">
-              <span className="creation-gallery-card-category">{item.category}</span>
-              <strong>{item.title}</strong>
-              <span className="creation-gallery-card-index">{String(page * pageSize + index + 1).padStart(2, "0")}</span>
-            </span>
-          </button>
-        ))}
+      <div className="creation-depth-carousel-stage">
+        <DepthCarousel
+          key={category ?? "all"}
+          items={carouselItems}
+          cardWidth={420}
+          cardHeight={360}
+          radius={6}
+          depth={190}
+          spread={82}
+          tilt={18}
+          perspective={1500}
+          visibleCards={3.5}
+          falloff={0.16}
+          blur={3}
+          duration={700}
+          ease="power3.out"
+          autoplay
+          autoplayDelay={4200}
+          loop
+          showControls
+          showIndicators
+          ariaLabel={locale === "fr" ? "Carrousel des créations" : "Creations carousel"}
+          previousLabel={copy.prevItem}
+          nextLabel={copy.nextItem}
+          indicatorsLabel={locale === "fr" ? "Choisir une création" : "Choose a creation"}
+          emptyLabel={copy.noMedia}
+          getSlideLabel={(index, count) => `${filtered[index]?.title ?? ""} - ${index + 1} / ${count}`}
+          getIndicatorLabel={(index, count) => `${copy.open}: ${filtered[index]?.title ?? ""} (${index + 1} / ${count})`}
+          onItemClick={(index) => {
+            const item = filtered[index];
+            if (item) setActiveId(item.id);
+          }}
+          className="creation-depth-carousel"
+        />
       </div>
 
       <dialog className="creation-detail-dialog" ref={dialogRef} aria-label={locale === "fr" ? "Détail de la création" : "Creation details"} onClose={() => setActiveId(null)} onClick={(event) => { if (event.target === event.currentTarget) setActiveId(null); }}>
