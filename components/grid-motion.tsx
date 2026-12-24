@@ -1,12 +1,29 @@
 "use client";
 
-import { useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import BounceCards, { type BounceCardsItem } from "@/components/bounce-cards";
+import { useMemo, useState } from "react";
+import CardSwap, { type CardSwapItem } from "@/components/card-swap";
 import "./grid-motion.css";
+
+type ToolVisual =
+  | "explorer"
+  | "search"
+  | "git"
+  | "terminal"
+  | "debug"
+  | "extensions"
+  | "intellisense"
+  | "projects"
+  | "tasks"
+  | "tests"
+  | "copilot"
+  | "settings";
 
 type Tool = {
   name: string;
   icon?: string;
+  description?: { fr: string; en: string };
+  visual?: ToolVisual;
+  visualRows?: { fr: string[]; en: string[] };
 };
 
 type ToolDomain = {
@@ -107,38 +124,104 @@ const toolDomains: ToolDomain[] = [
       { name: "Outils d'intelligence artificielle (IA)" },
     ],
   },
+  {
+    number: "11",
+    title: { fr: "Visual Studio Code", en: "Visual Studio Code" },
+    tools: [
+      {
+        name: "Explorateur de fichiers",
+        visual: "explorer",
+        description: { fr: "Parcourez et organisez les fichiers et dossiers du projet.", en: "Browse and organize project files and folders." },
+        visualRows: { fr: ["app", "components", "lib", "page.tsx"], en: ["app", "components", "lib", "page.tsx"] },
+      },
+      {
+        name: "Recherche globale",
+        visual: "search",
+        description: { fr: "Retrouvez rapidement du texte et du code dans tout le projet.", en: "Find text and code quickly across the entire project." },
+        visualRows: { fr: ["CardSwap", "GridMotion", "Portfolio"], en: ["CardSwap", "GridMotion", "Portfolio"] },
+      },
+      {
+        name: "Git et gestion des versions",
+        visual: "git",
+        description: { fr: "Suivez les changements, comparez les versions et préparez vos commits.", en: "Track changes, compare versions, and prepare commits." },
+        visualRows: { fr: ["Modifications", "Branche main", "Historique"], en: ["Changes", "Main branch", "History"] },
+      },
+      {
+        name: "Terminal intégré",
+        visual: "terminal",
+        description: { fr: "Lancez commandes, scripts et outils sans quitter l’éditeur.", en: "Run commands, scripts, and tools without leaving the editor." },
+        visualRows: { fr: ["npm run dev", "npm run lint", "Prêt"], en: ["npm run dev", "npm run lint", "Ready"] },
+      },
+      {
+        name: "Débogage et exécution",
+        visual: "debug",
+        description: { fr: "Exécutez le code et inspectez les erreurs avec des points d’arrêt.", en: "Run code and inspect issues with breakpoints." },
+        visualRows: { fr: ["Point d’arrêt", "Pile d’appels", "Variables"], en: ["Breakpoint", "Call stack", "Variables"] },
+      },
+      {
+        name: "Extensions et personnalisation",
+        visual: "extensions",
+        description: { fr: "Ajoutez des extensions et adaptez l’éditeur à votre flux de travail.", en: "Add extensions and tailor the editor to your workflow." },
+        visualRows: { fr: ["Extensions installées", "Thèmes", "Outils"], en: ["Installed extensions", "Themes", "Tools"] },
+      },
+      {
+        name: "IntelliSense",
+        visual: "intellisense",
+        description: { fr: "Profitez de suggestions contextuelles et de complétion de code.", en: "Use contextual suggestions and code completion." },
+        visualRows: { fr: ["map()", "filter()", "reduce()"], en: ["map()", "filter()", "reduce()"] },
+      },
+      {
+        name: "Gestion des projets et dossiers",
+        visual: "projects",
+        description: { fr: "Ouvrez des espaces de travail et naviguez entre les projets.", en: "Open workspaces and navigate between projects." },
+        visualRows: { fr: ["Portfolio", "Site web", "Workspace"], en: ["Portfolio", "Website", "Workspace"] },
+      },
+      {
+        name: "Gestion des tâches",
+        visual: "tasks",
+        description: { fr: "Orchestrez les commandes de build, de développement et de validation.", en: "Orchestrate build, development, and validation commands." },
+        visualRows: { fr: ["Développement", "Vérification", "Build"], en: ["Development", "Checks", "Build"] },
+      },
+      {
+        name: "Tests et vérification",
+        visual: "tests",
+        description: { fr: "Vérifiez le code avec les tests, le lint et les diagnostics.", en: "Validate code with tests, linting, and diagnostics." },
+        visualRows: { fr: ["Lint", "Types", "Résultats"], en: ["Lint", "Types", "Results"] },
+      },
+      {
+        name: "GitHub Copilot",
+        visual: "copilot",
+        description: { fr: "Accélérez l’écriture du code et explorez des solutions dans l’éditeur.", en: "Speed up coding and explore solutions right in the editor." },
+        visualRows: { fr: ["Contexte du projet", "Suggestion", "Accepter"], en: ["Project context", "Suggestion", "Accept"] },
+      },
+      {
+        name: "Paramètres et raccourcis clavier",
+        visual: "settings",
+        description: { fr: "Configurez l’éditeur et accédez rapidement aux commandes.", en: "Configure the editor and access commands quickly." },
+        visualRows: { fr: ["Préférences", "Raccourcis", "Commandes"], en: ["Preferences", "Shortcuts", "Commands"] },
+      },
+    ],
+  },
 ];
 
 export default function GridMotion({ locale }: { locale: "fr" | "en" }) {
-  const gridRef = useRef<HTMLDivElement>(null);
-  const [activeDomainNumber, setActiveDomainNumber] = useState(toolDomains[0].number);
+  const [activeDomainNumber, setActiveDomainNumber] = useState(toolDomains[toolDomains.length - 1].number);
   const activeDomain = toolDomains.find((domain) => domain.number === activeDomainNumber) ?? toolDomains[0];
-  const carouselText = locale === "fr"
-    ? { categories: "Catégories d’outils", carousel: "Carrousel des outils", previous: "Outil précédent", next: "Outil suivant", choose: "Choisir un outil", slide: "outil", indicator: "Afficher l’outil" }
-    : { categories: "Tool categories", carousel: "Tools carousel", previous: "Previous tool", next: "Next tool", choose: "Choose a tool", slide: "tool", indicator: "Show tool" };
-  const bounceItems = useMemo<BounceCardsItem[]>(() => activeDomain.tools.map((tool) => ({
-    src: tool.icon,
-    alt: tool.icon ? `${tool.name} logo` : tool.name,
-    label: tool.name,
-  })), [activeDomain]);
-
-  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== "mouse" || !gridRef.current) return;
-    const bounds = gridRef.current.getBoundingClientRect();
-    const sceneX = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
-    const sceneY = ((event.clientY - bounds.top) / bounds.height) * 2 - 1;
-    gridRef.current.style.setProperty("--scene-x", sceneX.toFixed(3));
-    gridRef.current.style.setProperty("--scene-y", sceneY.toFixed(3));
-  }
-
-  function resetPointer() {
-    gridRef.current?.style.setProperty("--scene-x", "0");
-    gridRef.current?.style.setProperty("--scene-y", "0");
-  }
+  const cardItems = useMemo<CardSwapItem[]>(() => activeDomain.tools.map((tool, index) => ({
+    id: `${activeDomain.number}-${index}`,
+    title: tool.name,
+    category: activeDomain.title[locale],
+    description: tool.description?.[locale] ?? "",
+    image: tool.icon,
+    icon: tool.visual,
+    visualRows: tool.visualRows?.[locale],
+    visual: tool.visual,
+  })), [activeDomain, locale]);
+  const categoriesLabel = locale === "fr" ? "Catégories d’outils" : "Tool categories";
 
   return (
-    <div className="tools-gridmotion" ref={gridRef} onPointerMove={onPointerMove} onPointerLeave={resetPointer}>
-      <div className="tools-gridmotion-categories" role="group" aria-label={carouselText.categories}>
+    <div className="tools-gridmotion">
+      <div className="tools-gridmotion-categories" role="group" aria-label={categoriesLabel}>
         {toolDomains.map((domain) => (
           <button
             className={`tools-gridmotion-category${activeDomain.number === domain.number ? " is-active" : ""}`}
@@ -159,25 +242,10 @@ export default function GridMotion({ locale }: { locale: "fr" | "en" }) {
           <h3 id={`tools-domain-${activeDomain.number}`}>{activeDomain.title[locale]}</h3>
         </div>
         <div className="tools-gridmotion-carousel-stage" key={activeDomain.number}>
-          <BounceCards
-            images={bounceItems}
-            containerWidth={760}
-            containerHeight={500}
-            cardSize={190}
-            spread={105}
-            rotation={10}
-            arc={34}
-            pushDistance={118}
-            hoverScale={1.08}
-            bounciness={0.68}
-            animationDelay={0.12}
-            animationStagger={0.07}
-            borderWidth={4}
-            borderColor="#f7f1e8"
-            radius={18}
-            shadow
-            enableHover
-            className="tools-gridmotion-bounce-cards"
+          <CardSwap
+            key={activeDomain.number}
+            items={cardItems}
+            locale={locale}
           />
         </div>
       </section>
