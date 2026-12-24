@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import DepthCarousel, { type DepthCarouselItem } from "@/components/depth-carousel";
+import PaperCrumple from "@/components/paper-crumple";
 
 export type CreationProject = {
   title: string;
@@ -155,7 +155,7 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
       <dialog className="creation-detail-dialog" ref={dialogRef} aria-label={locale === "fr" ? "Détail de la création" : "Creation details"} onClose={() => setActiveId(null)} onClick={(event) => { if (event.target === event.currentTarget) setActiveId(null); }}>
         {active && <div className="creation-detail-view">
           <button className="creation-detail-close" type="button" aria-label={copy.close} onClick={() => setActiveId(null)}>×</button>
-          <div className="creation-detail-media">{active.video ? <video src={active.video} controls playsInline preload="metadata" /> : active.src ? active.src.startsWith("/") ? <Image src={active.src} alt={active.title} fill sizes="(max-width: 800px) 92vw, 58vw" unoptimized={active.src.endsWith(".svg")} /> : <RemoteCreationImage src={active.src} alt={active.title} /> : <span>{copy.noMedia}</span>}</div>
+          <div className="creation-detail-media">{active.video ? <video src={active.video} controls playsInline preload="metadata" /> : active.src ? <PaperCrumple src={active.src} alt={active.title} width={420} height={360} sceneHeight={660} imageFit="contain" className="creation-paper-crumple" /> : <span>{copy.noMedia}</span>}</div>
           <div className="creation-detail-copy"><p className="eyebrow">{active.category}</p><span className="creation-detail-count">{String(activeIndex + 1).padStart(2, "0")} / {String(filtered.length).padStart(2, "0")}</span><h2>{active.title}</h2>{active.project.description && <p>{active.project.description}</p>}{active.project.detail && active.project.detail !== active.project.description && <p>{active.project.detail}</p>}{active.project.status && <span className="creation-detail-status">{active.project.status}</span>}
             <div className="creation-detail-actions">{active.project.caseUrl && <Link className="button button-primary" href={active.project.caseUrl}>{copy.detail}<span aria-hidden="true">↗</span></Link>}{active.project.externalLinks?.map((link) => <a className="text-link" key={link.id} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}<span aria-hidden="true">↗</span></a>)}</div>
           </div>
@@ -164,9 +164,4 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
       </dialog>
     </section>
   );
-}
-
-function RemoteCreationImage({ src, alt }: { src: string; alt: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} loading="lazy" decoding="async" />;
 }

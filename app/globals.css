@@ -1046,6 +1046,7 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
 .creation-detail-view { position: relative; display: grid; min-height: 480px; grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr); align-items: center; gap: clamp(24px, 5vw, 70px); padding: clamp(24px, 5vw, 72px); }
 .creation-detail-close { position: absolute; z-index: 2; top: 14px; right: 14px; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; font-size: 24px; }
 .creation-detail-media { position: relative; display: grid; min-height: 300px; height: min(66vh, 660px); place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--card-background); }
+.creation-detail-media .creation-paper-crumple { width: 100%; height: 100% !important; }
 .creation-detail-media img, .creation-detail-media video { width: 100%; height: 100%; object-fit: contain; padding: 10px; }
 .creation-detail-media video { padding: 0; }
 .creation-detail-copy { position: relative; padding-bottom: 42px; }
