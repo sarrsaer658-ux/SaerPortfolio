@@ -2,9 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import DepthCarousel, { type DepthCarouselItem } from "@/components/depth-carousel";
 import PaperCrumple from "@/components/paper-crumple";
-import BounceCards from "@/components/bounce-cards";
+import CardSwap, { type CardSwapItem } from "@/components/card-swap";
 
 export type CreationProject = {
   title: string;
@@ -74,17 +73,21 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
   const filtered = useMemo(() => category ? creations.filter((item) => item.category === category) : creations, [category, creations]);
   const activeIndex = activeId ? filtered.findIndex((item) => item.id === activeId) : -1;
   const active = activeIndex >= 0 ? filtered[activeIndex] : null;
-  const carouselItems = useMemo<DepthCarouselItem[]>(() => filtered.map((item) => ({
-    image: item.previewSrc ?? item.src ?? item.project.previewImage ?? item.project.image,
-    alt: `${item.title}${item.category ? ` - ${item.category}` : ""}`,
-  })), [filtered]);
-  const bounceCardsItems = useMemo<Array<{ src: string; alt: string }>>(() => filtered
-    .map((item) => {
-      const src = item.previewSrc ?? item.src ?? item.project.previewImage ?? item.project.image;
-      return src ? { src, alt: `${item.title}${item.category ? ` - ${item.category}` : ""}` } : null;
-    })
-    .filter((item): item is { src: string; alt: string } => item !== null)
-    .slice(0, 8), [filtered]);
+  const cardSwapItems = useMemo<CardSwapItem[]>(() => {
+    const seen = new Set<string>();
+    return filtered.flatMap((item) => {
+      if (seen.has(item.project.slug)) return [];
+      seen.add(item.project.slug);
+      return [{
+        id: item.project.slug,
+        title: item.project.title,
+        category: item.category,
+        description: item.project.description,
+        image: item.previewSrc ?? item.src ?? item.project.previewImage ?? item.project.image,
+        video: item.project.video,
+      }];
+    });
+  }, [filtered]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -124,75 +127,19 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
         <span>{String(filtered.length).padStart(2, "0")} {locale === "fr" ? "visuels" : "visuals"}<i>·</i>{copy.hint}</span>
       </div>
 
-      {bounceCardsItems.length > 1 && (
-        <div className="creation-bounce-stage">
-          <BounceCards
+      {cardSwapItems.length > 0 && (
+        <div className="creation-card-swap-stage">
+          <CardSwap
             key={category ?? "all"}
-            images={bounceCardsItems}
-            containerWidth={760}
-            containerHeight={330}
-            cardSize={190}
-            spread={82}
-            rotation={11}
-            arc={16}
-            pushDistance={118}
-            hoverScale={1.08}
-            bounciness={0.68}
-            animationDelay={0.18}
-            animationStagger={0.07}
-            borderWidth={4}
-            borderColor="#f7f1e8"
-            radius={18}
-            shadow
-            enableHover
-            onCardClick={(index) => {
-              const item = bounceCardsItems[index];
-              if (!item || typeof item === "string") return;
-              const matched = filtered.find((creation) => (
-                (creation.previewSrc ?? creation.src ?? creation.project.previewImage ?? creation.project.image) === item.src
-              ));
+            items={cardSwapItems}
+            locale={locale}
+            onCardClick={(item) => {
+              const matched = filtered.find((creation) => creation.project.slug === item.id);
               if (matched) setActiveId(matched.id);
             }}
-            className="creation-bounce-cards"
           />
         </div>
       )}
-
-      <div className="creation-depth-carousel-stage">
-        <DepthCarousel
-          key={category ?? "all"}
-          items={carouselItems}
-          cardWidth={420}
-          cardHeight={360}
-          radius={6}
-          depth={190}
-          spread={82}
-          tilt={18}
-          perspective={1500}
-          visibleCards={3.5}
-          falloff={0.16}
-          blur={3}
-          duration={700}
-          ease="power3.out"
-          autoplay
-          autoplayDelay={4200}
-          loop
-          showControls
-          showIndicators
-          ariaLabel={locale === "fr" ? "Carrousel des créations" : "Creations carousel"}
-          previousLabel={copy.prevItem}
-          nextLabel={copy.nextItem}
-          indicatorsLabel={locale === "fr" ? "Choisir une création" : "Choose a creation"}
-          emptyLabel={copy.noMedia}
-          getSlideLabel={(index, count) => `${filtered[index]?.title ?? ""} - ${index + 1} / ${count}`}
-          getIndicatorLabel={(index, count) => `${copy.open}: ${filtered[index]?.title ?? ""} (${index + 1} / ${count})`}
-          onItemClick={(index) => {
-            const item = filtered[index];
-            if (item) setActiveId(item.id);
-          }}
-          className="creation-depth-carousel"
-        />
-      </div>
 
       <dialog className="creation-detail-dialog" ref={dialogRef} aria-label={locale === "fr" ? "Détail de la création" : "Creation details"} onClose={() => setActiveId(null)} onClick={(event) => { if (event.target === event.currentTarget) setActiveId(null); }}>
         {active && <div className="creation-detail-view">

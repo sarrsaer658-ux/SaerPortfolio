@@ -1009,6 +1009,14 @@ footer > a:last-child { border-bottom: 1px solid var(--line); padding-bottom: 4p
 .creation-gallery-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 56px; color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
 .creation-gallery-toolbar > span { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
 .creation-gallery-toolbar i, .creation-gallery-pagination i { color: var(--orange); font-style: normal; }
+.creation-card-swap-stage {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(ellipse at 50% 58%, color-mix(in srgb, var(--orange) 9%, var(--card-background)) 0, transparent 44%),
+    linear-gradient(145deg, var(--paper), var(--card-background));
+}
 .creation-bounce-stage {
   display: grid;
   height: 350px;
