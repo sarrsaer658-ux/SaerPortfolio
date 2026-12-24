@@ -241,6 +241,8 @@ img { object-fit: cover; }
 .project-detail-visual-logo img { position: static; width: 76px; height: 47px; padding: 0; }
 .project-detail-visual-dakar { min-height: 460px; background: var(--logo-surface); }
 .project-detail-visual-dakar img { padding: 24px; }
+.project-detail-folder { position: absolute; right: 28px; bottom: 26px; z-index: 6; }
+.project-detail-folder[data-open] { z-index: 20; }
 .project-case-copy, .project-case-gallery-note { max-width: 760px; color: var(--text-secondary); font-size: 17px; line-height: 1.75; }
 .project-media-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .project-media-gallery img { width: 100%; height: 260px; border: 1px solid var(--line); border-radius: 5px; background: var(--beige); object-fit: contain; padding: 8px; }
@@ -653,6 +655,7 @@ footer .brand-mark { width: 132px; }
 
 @media (max-width: 640px) {
   .section, .home-hero, footer { width: calc(100% - 36px); }
+  .project-detail-folder { right: 12px; bottom: 12px; transform: scale(.82); transform-origin: right bottom; }
   .site-header { width: calc(100% - 24px); height: 66px; padding: 0 12px 0 16px; }
   .brand-mark { width: 112px; }
   .header-actions { gap: 7px; }
