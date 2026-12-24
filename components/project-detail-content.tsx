@@ -12,7 +12,7 @@ import { ProjectLinkIcon } from "@/components/project-link-icon";
 import { useReveal } from "@/components/use-reveal";
 import { INA_STORE_LOGO_PATH } from "@/lib/ina-store-project";
 import { MAX_IT_PROTOTYPE_LINK_ID } from "@/lib/max-it-project";
-import FolderFloat from "@/components/folder-float";
+import Folder from "@/components/folder";
 
 function getProjectMessageKey(slug: string): keyof Messages["projects"]["items"] {
   switch (slug) {
@@ -189,24 +189,14 @@ export default function ProjectDetailContent({ project }: { project: ProjectDeta
               ) : (
                 <span>{detail.projectVisualPending}</span>
               )}
-              <FolderFloat
+              <Folder
                 className="project-detail-folder"
-                items={folderItems}
+                items={folderItems.slice(0, 6)}
                 label={locale === "fr" ? "Dossier du projet" : "Project folder"}
-                sublabel={projectTitle}
-                trigger="click"
-                closeOnSelect
-                physics
-                drift={0.5}
-                width={220}
-                height={150}
-                spread={170}
-                folderColor="#d86624"
-                frontColor="#ef7a34"
+                color="#d86624"
                 paperColor="#f7f1e8"
-                itemColor="#fffaf4"
-                itemTextColor="#201d1a"
-                labelColor="#fffaf4"
+                size={0.85}
+                theme="light"
               />
             </div>
           </div>
