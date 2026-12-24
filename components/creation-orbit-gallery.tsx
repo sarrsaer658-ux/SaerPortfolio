@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import DepthCarousel, { type DepthCarouselItem } from "@/components/depth-carousel";
 import PaperCrumple from "@/components/paper-crumple";
+import BounceCards from "@/components/bounce-cards";
 
 export type CreationProject = {
   title: string;
@@ -77,6 +78,13 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
     image: item.previewSrc ?? item.src ?? item.project.previewImage ?? item.project.image,
     alt: `${item.title}${item.category ? ` - ${item.category}` : ""}`,
   })), [filtered]);
+  const bounceCardsItems = useMemo<Array<{ src: string; alt: string }>>(() => filtered
+    .map((item) => {
+      const src = item.previewSrc ?? item.src ?? item.project.previewImage ?? item.project.image;
+      return src ? { src, alt: `${item.title}${item.category ? ` - ${item.category}` : ""}` } : null;
+    })
+    .filter((item): item is { src: string; alt: string } => item !== null)
+    .slice(0, 8), [filtered]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -115,6 +123,40 @@ export default function CreationOrbitGallery({ projects, locale }: { projects: C
       <div className="creation-gallery-toolbar">
         <span>{String(filtered.length).padStart(2, "0")} {locale === "fr" ? "visuels" : "visuals"}<i>·</i>{copy.hint}</span>
       </div>
+
+      {bounceCardsItems.length > 1 && (
+        <div className="creation-bounce-stage">
+          <BounceCards
+            key={category ?? "all"}
+            images={bounceCardsItems}
+            containerWidth={760}
+            containerHeight={330}
+            cardSize={190}
+            spread={82}
+            rotation={11}
+            arc={16}
+            pushDistance={118}
+            hoverScale={1.08}
+            bounciness={0.68}
+            animationDelay={0.18}
+            animationStagger={0.07}
+            borderWidth={4}
+            borderColor="#f7f1e8"
+            radius={18}
+            shadow
+            enableHover
+            onCardClick={(index) => {
+              const item = bounceCardsItems[index];
+              if (!item || typeof item === "string") return;
+              const matched = filtered.find((creation) => (
+                (creation.previewSrc ?? creation.src ?? creation.project.previewImage ?? creation.project.image) === item.src
+              ));
+              if (matched) setActiveId(matched.id);
+            }}
+            className="creation-bounce-cards"
+          />
+        </div>
+      )}
 
       <div className="creation-depth-carousel-stage">
         <DepthCarousel
